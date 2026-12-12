@@ -21,8 +21,10 @@ function Shell({ email }: { email: string | null }) {
       )}
       <main>
         <Routes>
-          <Route path="/" element={<RecipesPage />} />
-          <Route path="/favoris" element={<RecipesPage favorites />} />
+          <Route path="/" element={<RecipesPage key="recettes" />} />
+          <Route path="/gateaux" element={<RecipesPage key="gateaux" mode="gateaux" />} />
+          <Route path="/gateaux/nouveau" element={<RecipeEditPage key="new-cake" kind="gateau" />} />
+          <Route path="/favoris" element={<RecipesPage key="favoris" mode="favoris" />} />
           <Route path="/nouvelle" element={<RecipeEditPage key="new" />} />
           <Route path="/recette/:id" element={<RecipeDetailPage />} />
           <Route path="/recette/:id/modifier" element={<RecipeEditPage />} />

@@ -38,7 +38,7 @@ const now = () => new Date().toISOString()
 // ---------------------------------------------------------------------------
 // Mode démo (localStorage)
 // ---------------------------------------------------------------------------
-const DEMO_KEY = 'cook4me-demo-v1'
+const DEMO_KEY = 'cook4me-demo-v2'
 
 type SeedRecipe = (typeof seed.recipes)[number]
 
@@ -47,7 +47,7 @@ function seedToRecipe(r: SeedRecipe): Recipe {
     id: r.slug, slug: r.slug, kind: 'recette', title: r.title, category: r.category as Recipe['category'],
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
     rest_min: null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, mold_size: null, steps: r.steps,
-    notes: null, image_url: null, source: null, liked: false, pinned: false, archived: false, is_seed: true,
+    notes: null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
     created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
   }
@@ -106,7 +106,7 @@ export async function loadAll(): Promise<AllData> {
   return { ingredients, recipes, settings }
 }
 
-export async function setRecipeFlags(id: string, flags: Partial<Pick<Recipe, 'liked' | 'pinned' | 'archived'>>) {
+export async function setRecipeFlags(id: string, flags: Partial<Pick<Recipe, 'liked' | 'disliked' | 'pinned' | 'hidden' | 'archived'>>) {
   if (!supabase) {
     const d = demoLoad()
     d.recipes = d.recipes.map((r) => (r.id === id ? { ...r, ...flags, updated_at: now() } : r))
@@ -135,7 +135,7 @@ export async function saveRecipe(draft: RecipeDraft): Promise<Recipe> {
     const existing = draft.id ? d.recipes.find((r) => r.id === draft.id) : undefined
     const slug = existing?.slug ?? uniqueSlug(draft.title, new Set(d.recipes.map((r) => r.slug)))
     const recipe: Recipe = {
-      liked: false, pinned: false, archived: false, is_seed: false, created_at: now(),
+      liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: false, created_at: now(),
       ...existing, ...fields, id: existing?.id ?? slug, slug, updated_at: now(), ingredients: cleanIngredients,
     }
     d.recipes = existing ? d.recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...d.recipes, recipe]

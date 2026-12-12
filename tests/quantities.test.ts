@@ -70,3 +70,11 @@ describe('base de recettes', () => {
     }
   })
 })
+
+describe('exclusions demandées', () => {
+  it('pas de quinoa, de risotto ni d’endives', () => {
+    for (const r of recipes) {
+      expect(JSON.stringify(r).toLowerCase(), r.title).not.toMatch(/quinoa|risotto|endive/)
+    }
+  })
+})

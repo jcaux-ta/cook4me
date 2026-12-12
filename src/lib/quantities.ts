@@ -151,11 +151,11 @@ export function formatMinutes(min: number | null | undefined): string {
 }
 
 /** Note sur le plat quand on change beaucoup les portions. Les temps de cuisson ne changent pas. */
-export function vesselNote(vessel: string | null, baseServings: number, servings: number): string | null {
+export function vesselNote(vessel: string | null, baseServings: number, servings: number, unit = 'portions'): string | null {
   const ratio = servings / baseServings
   if (!vessel) return null
-  if (ratio > 1.25) return `Pour ${servings} portions, prends un contenant plus grand que : ${vessel} (ou deux). Les temps de cuisson ne changent pas.`
-  if (ratio < 0.75) return `Pour ${servings} portions, un contenant plus petit que : ${vessel} suffit. Surveille la cuisson, les temps ne changent pas.`
+  if (ratio > 1.25) return `Pour ${servings} ${unit}, prends un contenant plus grand que : ${vessel} (ou deux). Les temps de cuisson ne changent pas.`
+  if (ratio < 0.75) return `Pour ${servings} ${unit}, un contenant plus petit que : ${vessel} suffit. Surveille la cuisson, les temps ne changent pas.`
   return null
 }
 

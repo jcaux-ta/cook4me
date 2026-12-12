@@ -51,7 +51,11 @@ export interface Recipe {
   image_url: string | null
   source: string | null
   liked: boolean
+  /** « Je n'aime pas » : proposée moins souvent dans les menus */
+  disliked: boolean
   pinned: boolean
+  /** Masquée : n'apparaît plus dans les listes ni dans les menus (récupérable) */
+  hidden: boolean
   archived: boolean
   is_seed: boolean
   created_at: string
@@ -59,7 +63,7 @@ export interface Recipe {
   ingredients: RecipeIngredient[]
 }
 
-export type RecipeDraft = Omit<Recipe, 'id' | 'slug' | 'created_at' | 'updated_at' | 'liked' | 'pinned' | 'archived' | 'is_seed'> & {
+export type RecipeDraft = Omit<Recipe, 'id' | 'slug' | 'created_at' | 'updated_at' | 'liked' | 'disliked' | 'pinned' | 'hidden' | 'archived' | 'is_seed'> & {
   id?: string
   slug?: string
 }

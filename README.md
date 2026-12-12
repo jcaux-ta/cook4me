@@ -9,7 +9,7 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Fiches recettes, likes et épingles, coût estimé, sélecteur de portions, ajout à la main ou par texte collé | ✅ |
-| 2 | Onglet Gâteaux | schéma prêt (`recipes.kind = 'gateau'`) |
+| 2 | Onglet Gâteaux : fiches à remplir, likes, sélecteur de parts | ✅ |
 | 3 | Frigo | table `pantry_items` prête |
 | 4 | Générateur du menu de la semaine | tables `menus`, `menu_days` prêtes |
 | 5 | Liste de courses et budget | tables `shopping_items`, `receipts` prêtes |
@@ -36,7 +36,7 @@ Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. 
 ## Base Supabase
 
 1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
-2. `supabase/seed.sql` : 141 ingrédients avec prix et formats d’achat, 107 recettes de départ.
+2. `supabase/seed.sql` : ingrédients avec prix et formats d’achat, 102 recettes de départ.
 3. `supabase/members.sql` : vos deux e-mails (à adapter).
 
 Les trois fichiers se relancent sans créer de doublons.
@@ -44,7 +44,7 @@ Les trois fichiers se relancent sans créer de doublons.
 ## Données de départ
 
 Les recettes sont écrites dans `data/recipes-*.mjs` et les ingrédients dans `data/ingredients.mjs`.
-`npm run seed` vérifie les restrictions (pas de poivron, truffe ni abats ;
+`npm run seed` vérifie les restrictions (pas de poivron, truffe, abats, quinoa, risotto ni endives ;
 pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénère
 `src/seed/seed.json` et `supabase/seed.sql`.
 
@@ -56,3 +56,8 @@ pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénè
 - **Coût d’une fiche** : quantités × prix moyens (€/kg, €/L, €/pièce) × coefficient du magasin.
   Les produits de base (huile, épices…) sont affichés à part. L’arrondi au paquet entier se fera au niveau
   de la semaine (étape 5), grâce à `pack_size` sur chaque ingrédient.
+
+## Mettre à jour une base existante
+
+Les fichiers `supabase/mise-a-jour-N.sql` se collent en entier dans SQL Editor : ils ajoutent les colonnes
+manquantes, retirent les recettes de départ supprimées et ajoutent les nouvelles, sans toucher à vos likes ni à vos fiches.

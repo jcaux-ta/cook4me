@@ -176,3 +176,10 @@ img.illu.hero { display: block; }
 .login { max-width: 360px; margin: 0 auto; padding: calc(var(--safe-top) + 60px) 24px 40px; text-align: center; }
 .login .logo { font-size: 64px; }
 .login .form { text-align: left; margin-top: 24px; }
+.flag.dislike.on { filter: none; opacity: 1; border-color: #c9c2ba; background: #efe9e2; }
+.flag.static { cursor: default; font-size: 14px; }
+.hidden-note { background: var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.settings-links { list-style: none; padding: 0; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.settings-links a { display: flex; justify-content: space-between; padding: 12px; text-decoration: none; }
+.big-emoji { font-size: 56px; margin: 0; }
+.empty .btn { margin-top: 8px; }
