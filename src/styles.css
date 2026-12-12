@@ -268,3 +268,4 @@ img.illu.hero { display: block; }
 .ok { color: #1e6b37; }
 .script-box { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
 .ing-row .suggestions { right: auto; width: min(360px, calc(100vw - 32px)); }
+.buy-mode { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
