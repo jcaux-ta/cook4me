@@ -30,7 +30,7 @@ export function SettingsPage({ email }: { email: string | null }) {
         <label>Coefficient de prix du magasin
           <input inputMode="decimal" defaultValue={settings.price_coefficient} onBlur={num('price_coefficient')} />
         </label>
-        <p className="muted small">1 = prix moyens. Il sera ajusté tout seul quand vous saisirez le montant réel de vos tickets (étape 5). Exemple : 1,1 si votre magasin est 10 % plus cher.</p>
+        <p className="muted small">1 = prix moyens. Il s’ajuste tout seul quand vous saisissez le montant de vos tickets dans Courses. Exemple : 1,1 si votre magasin est 10 % plus cher.</p>
         {msg && <p className="muted small">{msg}</p>}
       </section>
 
@@ -65,12 +65,16 @@ export function SettingsPage({ email }: { email: string | null }) {
       <section>
         <h2>Installer sur iPhone</h2>
         <ol className="small">
-          <li>Ouvrir l’app dans Safari.</li>
-          <li>Toucher Partager (carré avec une flèche).</li>
-          <li>Choisir « Sur l’écran d’accueil », puis Ajouter.</li>
+          <li>Ouvrir <strong>cook4me-ten.vercel.app</strong> dans <strong>Safari</strong> (pas Chrome).</li>
+          <li>Toucher <strong>Partager</strong> (le carré avec une flèche vers le haut), en bas de l’écran.</li>
+          <li>Faire défiler et choisir <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.</li>
+          <li>Ouvrir cook4me depuis sa nouvelle icône et se connecter.</li>
         </ol>
+        <ul className="settings-links">
+          <li><Link to="/widget"><span>📱 Ajouter le widget « menu du jour »</span><span>›</span></Link></li>
+        </ul>
       </section>
-      <p className="muted small center">cook4me · étape 1 {supabase ? '' : '(démo)'}</p>
+      <p className="muted small center">cook4me {supabase ? '' : '(démo)'}</p>
     </div>
   )
 }

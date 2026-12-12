@@ -7,6 +7,7 @@ import { RecipesPage } from './pages/RecipesPage'
 import { MenuPage } from './pages/MenuPage'
 import { FridgePage } from './pages/FridgePage'
 import { CoursesPage } from './pages/CoursesPage'
+import { WidgetPage } from './pages/WidgetPage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipeEditPage } from './pages/RecipeEditPage'
 import { PricesPage } from './pages/PricesPage'
@@ -28,6 +29,7 @@ function Shell({ email }: { email: string | null }) {
           <Route path="/recettes" element={<RecipesPage key="recettes" />} />
           <Route path="/frigo" element={<FridgePage />} />
           <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/widget" element={<WidgetPage />} />
           <Route path="/gateaux" element={<RecipesPage key="gateaux" mode="gateaux" />} />
           <Route path="/gateaux/nouveau" element={<RecipeEditPage key="new-cake" kind="gateau" />} />
           <Route path="/favoris" element={<RecipesPage key="favoris" mode="favoris" />} />
