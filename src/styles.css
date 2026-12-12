@@ -183,3 +183,41 @@ img.illu.hero { display: block; }
 .settings-links a { display: flex; justify-content: space-between; padding: 12px; text-decoration: none; }
 .big-emoji { font-size: 56px; margin: 0; }
 .empty .btn { margin-top: 8px; }
+
+/* Menu */
+.week-nav { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.round.small { width: 32px; height: 32px; font-size: 18px; }
+.budget { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+.budget-top { display: flex; justify-content: space-between; align-items: baseline; }
+.budget-top strong { font-size: 24px; }
+.bar { position: relative; height: 8px; background: var(--line); border-radius: 99px; margin: 8px 0 6px; overflow: visible; }
+.bar span { display: block; height: 100%; border-radius: 99px; background: var(--good); }
+.bar i { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--ink); opacity: .4; }
+.budget.warnb .bar span { background: var(--warn); }
+.budget.over .bar span { background: #c0392b; }
+.budget.over strong { color: #c0392b; }
+.guests-line { margin: 6px 0 0; color: var(--poisson); }
+.days { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.day, .cake-line { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.cake-line { margin-top: 12px; }
+.cake-line h2 { margin: 0 0 8px; font-size: 16px; }
+.day-head { display: flex; align-items: baseline; gap: 6px; }
+.day-head .lock { margin-left: auto; border: 0; background: none; font-size: 16px; cursor: pointer; opacity: .45; }
+.day-head .lock.on { opacity: 1; }
+.lunch { margin: 2px 0 6px; }
+.day-recipe { display: flex; gap: 10px; align-items: center; text-decoration: none; margin: 6px 0; }
+.day-recipe .illu.thumb { width: 56px; height: 56px; font-size: 28px; }
+.day-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.portions { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-right: auto; }
+.link:disabled { opacity: .4; }
+.guest-box { background: var(--bg); border-radius: 12px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.guest-box .row { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+.guest-box .row input[type=number] { width: 70px; }
+.guest-box .row.check input { width: auto; }
+.cost-details { margin-top: 16px; }
+.cost-details summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }
+.sheet { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 24px); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.pantry-row { cursor: default !important; align-items: center; }
+.pantry-actions { display: flex; align-items: center; gap: 6px; }
+.pantry-actions input { width: 80px; padding: 6px 8px; font-size: 15px; }

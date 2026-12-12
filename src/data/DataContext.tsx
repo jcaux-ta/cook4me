@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Ingredient, Recipe, RecipeDraft } from '../lib/types'
 import * as store from '../lib/store'
+import type { PantryItem } from '../lib/menu'
 
 interface DataState {
   loading: boolean
@@ -9,6 +10,9 @@ interface DataState {
   ingredients: Ingredient[]
   ingredientMap: Map<string, Ingredient>
   settings: store.Settings
+  pantry: PantryItem[]
+  savePantryItem: (p: Omit<PantryItem, 'id'> & { id?: string }) => Promise<void>
+  deletePantryItem: (id: string) => Promise<void>
   reload: () => Promise<void>
   toggleLike: (r: Recipe) => Promise<void>
   togglePin: (r: Recipe) => Promise<void>
@@ -28,10 +32,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [settings, setSettings] = useState<store.Settings>(store.DEFAULT_SETTINGS)
+  const [pantry, setPantry] = useState<PantryItem[]>([])
 
   const reload = useCallback(async () => {
     try {
-      const d = await store.loadAll()
+      const [d, p] = await Promise.all([store.loadAll(), store.loadPantry()])
+      setPantry(p)
       setRecipes(d.recipes)
       setIngredients(d.ingredients)
       setSettings(d.settings)
@@ -54,7 +60,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const patch = (id: string, p: Partial<Recipe>) => setRecipes((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
 
   const value = useMemo<DataState>(() => ({
-    loading, error, recipes, ingredients, settings, reload,
+    loading, error, recipes, ingredients, settings, pantry, reload,
     ingredientMap: new Map(ingredients.map((i) => [i.id, i])),
     async toggleLike(r) {
       const next = { liked: !r.liked, disliked: r.liked ? r.disliked : false }
@@ -96,11 +102,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
         return (exists ? is.map((x) => (x.id === i.id ? i : x)) : [...is, i]).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
       })
     },
+    async savePantryItem(p) {
+      const saved = await store.savePantryItem(p)
+      setPantry((ps) => (ps.some((x) => x.id === saved.id) ? ps.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...ps]))
+    },
+    async deletePantryItem(id) {
+      await store.deletePantryItem(id)
+      setPantry((ps) => ps.filter((x) => x.id !== id))
+    },
     async saveSetting(k, v) {
       await store.saveSetting(k, v)
       setSettings((s) => ({ ...s, [k]: v }))
     },
-  }), [loading, error, recipes, ingredients, settings, reload])
+  }), [loading, error, recipes, ingredients, settings, pantry, reload])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

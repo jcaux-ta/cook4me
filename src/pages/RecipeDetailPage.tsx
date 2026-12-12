@@ -44,7 +44,7 @@ export function RecipeDetailPage() {
   const archive = async () => {
     if (!confirm(`Supprimer définitivement « ${recipe.title} » ?`)) return
     await archiveRecipe(recipe.id)
-    nav(isCake ? '/gateaux' : '/')
+    nav(isCake ? '/gateaux' : '/recettes')
   }
 
   return (

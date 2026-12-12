@@ -4,6 +4,8 @@ import type { Session } from '@supabase/supabase-js'
 import { DataProvider, useData } from './data/DataContext'
 import { TabBar } from './components/TabBar'
 import { RecipesPage } from './pages/RecipesPage'
+import { MenuPage } from './pages/MenuPage'
+import { FridgePage } from './pages/FridgePage'
 import { RecipeDetailPage } from './pages/RecipeDetailPage'
 import { RecipeEditPage } from './pages/RecipeEditPage'
 import { PricesPage } from './pages/PricesPage'
@@ -21,7 +23,9 @@ function Shell({ email }: { email: string | null }) {
       )}
       <main>
         <Routes>
-          <Route path="/" element={<RecipesPage key="recettes" />} />
+          <Route path="/" element={<MenuPage />} />
+          <Route path="/recettes" element={<RecipesPage key="recettes" />} />
+          <Route path="/frigo" element={<FridgePage />} />
           <Route path="/gateaux" element={<RecipesPage key="gateaux" mode="gateaux" />} />
           <Route path="/gateaux/nouveau" element={<RecipeEditPage key="new-cake" kind="gateau" />} />
           <Route path="/favoris" element={<RecipesPage key="favoris" mode="favoris" />} />

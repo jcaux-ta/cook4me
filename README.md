@@ -10,8 +10,8 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 |---|---|---|
 | 1 | Fiches recettes, likes et épingles, coût estimé, sélecteur de portions, ajout à la main ou par texte collé | ✅ |
 | 2 | Onglet Gâteaux : fiches à remplir, likes, sélecteur de parts | ✅ |
-| 3 | Frigo | table `pantry_items` prête |
-| 4 | Générateur du menu de la semaine | tables `menus`, `menu_days` prêtes |
+| 3 | Frigo (frigo, placard, congélateur) | ✅ |
+| 4 | Générateur du menu de la semaine (règles v1, budget au paquet, invités, gâteau) | ✅ |
 | 5 | Liste de courses et budget | tables `shopping_items`, `receipts` prêtes |
 | 6 | Widget Scriptable, installation | à faire |
 

@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js'
 import type { Ingredient, Recipe, RecipeDraft } from './types'
 import seed from '../seed/seed.json'
+import type { Menu, MenuDay, MenuHistory, PantryItem } from './menu'
+import { addDays } from './menu'
 
 // Projet Supabase du foyer. La clé « publishable » est faite pour être publique : la sécurité
 // repose sur les règles d'accès (table members). Ne JAMAIS mettre ici la clé secrète / service_role.
@@ -211,4 +213,104 @@ async function resizeImage(file: File, max: number): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale)
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   return await new Promise((res) => canvas.toBlob((b) => res(b!), 'image/jpeg', 0.82))
+}
+
+// ---------------------------------------------------------------------------
+// Frigo et menus
+// ---------------------------------------------------------------------------
+
+const DEMO_PANTRY = 'cook4me-demo-pantry'
+const DEMO_MENUS = 'cook4me-demo-menus'
+const demoGet = <T,>(k: string, d: T): T => { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : d }
+const demoSet = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v))
+const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
+
+export async function loadPantry(): Promise<PantryItem[]> {
+  if (!supabase) return demoGet<PantryItem[]>(DEMO_PANTRY, [])
+  const { data, error } = await supabase.from('pantry_items').select('*').order('updated_at', { ascending: false })
+  if (error) throw new Error(error.message)
+  return (data as PantryItem[]).map((p) => ({ ...p, quantity: num(p.quantity) }))
+}
+
+export async function savePantryItem(item: Omit<PantryItem, 'id'> & { id?: string }): Promise<PantryItem> {
+  if (!supabase) {
+    const list = demoGet<PantryItem[]>(DEMO_PANTRY, [])
+    const saved = { ...item, id: item.id ?? crypto.randomUUID() } as PantryItem
+    demoSet(DEMO_PANTRY, item.id ? list.map((p) => (p.id === item.id ? saved : p)) : [saved, ...list])
+    return saved
+  }
+  const { data, error } = await supabase.from('pantry_items').upsert(item).select('*').single()
+  if (error) throw new Error(error.message)
+  return { ...(data as PantryItem), quantity: num((data as PantryItem).quantity) }
+}
+
+export async function deletePantryItem(id: string) {
+  if (!supabase) return demoSet(DEMO_PANTRY, demoGet<PantryItem[]>(DEMO_PANTRY, []).filter((p) => p.id !== id))
+  const { error } = await supabase.from('pantry_items').delete().eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+type MenuRow = Omit<Menu, 'days'> & { id: string; menu_days: (MenuDay & { menu_id: string })[] }
+
+function rowToMenu(r: MenuRow): Menu {
+  const days = [...r.menu_days].sort((a, b) => a.day.localeCompare(b.day))
+    .map(({ day, recipe_id, servings, guests, include_leftovers, locked }) => ({ day, recipe_id, servings, guests, include_leftovers, locked }))
+  return { id: r.id, week_start: r.week_start, cake_recipe_id: r.cake_recipe_id, no_cake: r.no_cake, cake_servings: r.cake_servings, status: r.status, days }
+}
+
+export async function loadMenu(weekStart: string): Promise<Menu | null> {
+  if (!supabase) return demoGet<Record<string, Menu>>(DEMO_MENUS, {})[weekStart] ?? null
+  const { data, error } = await supabase.from('menus').select('*, menu_days(*)').eq('week_start', weekStart).maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? rowToMenu(data as MenuRow) : null
+}
+
+export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: number }): Promise<Menu> {
+  if (!supabase) {
+    const all = demoGet<Record<string, Menu>>(DEMO_MENUS, {})
+    const saved = { ...menu, id: menu.id ?? menu.week_start }
+    all[menu.week_start] = saved
+    demoSet(DEMO_MENUS, all)
+    return saved
+  }
+  const row = {
+    week_start: menu.week_start, cake_recipe_id: menu.cake_recipe_id, no_cake: menu.no_cake, cake_servings: menu.cake_servings,
+    status: menu.status, estimated_cost: costs?.estimated ?? null, guests_extra_cost: costs?.guests ?? 0,
+  }
+  const { data, error } = await supabase.from('menus').upsert(row, { onConflict: 'week_start' }).select('id').single()
+  if (error) throw new Error(error.message)
+  const id = data.id as string
+  const del = await supabase.from('menu_days').delete().eq('menu_id', id)
+  if (del.error) throw new Error(del.error.message)
+  const ins = await supabase.from('menu_days').insert(menu.days.map((d) => ({ ...d, menu_id: id })))
+  if (ins.error) throw new Error(ins.error.message)
+  return { ...menu, id }
+}
+
+export async function deleteMenu(weekStart: string) {
+  if (!supabase) {
+    const all = demoGet<Record<string, Menu>>(DEMO_MENUS, {})
+    delete all[weekStart]
+    return demoSet(DEMO_MENUS, all)
+  }
+  const { error } = await supabase.from('menus').delete().eq('week_start', weekStart)
+  if (error) throw new Error(error.message)
+}
+
+/** Ce qui a été servi avant cette semaine : recettes des 4 dernières semaines, et gâteaux. */
+export async function loadHistory(weekStart: string): Promise<MenuHistory> {
+  let menus: Menu[]
+  if (!supabase) {
+    menus = Object.values(demoGet<Record<string, Menu>>(DEMO_MENUS, {}))
+  } else {
+    const { data, error } = await supabase.from('menus').select('*, menu_days(*)').lt('week_start', weekStart).order('week_start', { ascending: false }).limit(26)
+    if (error) throw new Error(error.message)
+    menus = (data as MenuRow[]).map(rowToMenu)
+  }
+  const past = menus.filter((m) => m.week_start < weekStart).sort((a, b) => b.week_start.localeCompare(a.week_start))
+  const from = addDays(weekStart, -28)
+  const recentRecipeIds = new Set<string>()
+  for (const m of past) if (m.week_start >= from) for (const d of m.days) if (d.recipe_id) recentRecipeIds.add(d.recipe_id)
+  const pastCakeIds = past.map((m) => m.cake_recipe_id).filter(Boolean) as string[]
+  return { recentRecipeIds, pastCakeIds }
 }

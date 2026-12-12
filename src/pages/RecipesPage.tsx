@@ -51,6 +51,7 @@ export function RecipesPage({ mode = 'recettes' }: { mode?: Mode }) {
       <header className="page-head">
         <h1>{flag === 'hidden' ? `${TITLES[mode]} masqué${isCakes ? 's' : 'es'}` : TITLES[mode]}</h1>
         {isCakes ? <Link className="btn small" to="/gateaux/nouveau">+ Ajouter</Link>
+          : mode === 'recettes' ? <Link className="btn small" to="/nouvelle">+ Ajouter</Link>
           : <span className="muted">{list.length} fiche{list.length > 1 ? 's' : ''}</span>}
       </header>
       {(pool.length > 0 || !isCakes) && (
@@ -62,7 +63,7 @@ export function RecipesPage({ mode = 'recettes' }: { mode?: Mode }) {
               <button key={c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(cat === c ? null : c)}>{CATEGORY_LABEL[c]}</button>
             ))}
             {!isCakes && mode === 'recettes' && <button className={`chip ${seasonal ? 'on' : ''}`} onClick={() => setSeasonal(!seasonal)}>De saison ({SEASON_LABEL[season].toLowerCase()})</button>}
-            {mode !== 'recettes' && (
+            {(
               <>
                 <button className={`chip ${flag === 'liked' ? 'on' : ''}`} onClick={() => toggle('liked')}>♥ Likées</button>
                 <button className={`chip ${flag === 'pinned' ? 'on' : ''}`} onClick={() => toggle('pinned')}>📌 Épinglées</button>
