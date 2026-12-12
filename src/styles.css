@@ -221,3 +221,8 @@ img.illu.hero { display: block; }
 .pantry-row { cursor: default !important; align-items: center; }
 .pantry-actions { display: flex; align-items: center; gap: 6px; }
 .pantry-actions input { width: 80px; padding: 6px 8px; font-size: 15px; }
+
+.regen { display: inline-flex; align-items: center; gap: 6px; }
+.help-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 700; font-size: 15px; padding: 0; }
+.help-btn[aria-expanded="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.help-text { text-align: right; margin-top: 8px; }

@@ -30,6 +30,7 @@ export function MenuPage() {
   const [error, setError] = useState<string | null>(null)
   const [picking, setPicking] = useState<number | null>(null)
   const [guestEdit, setGuestEdit] = useState<number | null>(null)
+  const [regenHelp, setRegenHelp] = useState(false)
 
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
   const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden)
@@ -215,11 +216,19 @@ export function MenuPage() {
           )}
 
           <div className="actions">
-            <button className="btn ghost" onClick={() => { if (confirm('Régénérer la semaine ? Les plats verrouillés 🔒 sont gardés.')) generate() }}>🔄 Régénérer la semaine</button>
+            <span className="regen">
+              <button className="btn ghost" onClick={() => generate()}>🔄 Régénérer la semaine</button>
+              <button className="help-btn" aria-label="Aide : régénérer la semaine" aria-expanded={regenHelp} onClick={() => setRegenHelp((v) => !v)}>?</button>
+            </span>
             {menu.status === 'brouillon'
               ? <button className="btn" onClick={validate}>Valider le menu</button>
               : <span className="tag good">✓ Menu validé</span>}
           </div>
+          {regenHelp && (
+            <p className="muted small help-text">
+              « Régénérer la semaine » tire de nouveaux plats pour tous les jours. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.
+            </p>
+          )}
         </>
       )}
 
