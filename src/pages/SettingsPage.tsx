@@ -36,7 +36,10 @@ export function SettingsPage({ email }: { email: string | null }) {
 
       <section>
         <h2>Ingrédients</h2>
-        <ul className="settings-links"><li><Link to="/prix"><span>🏷️ Prix et formats d’achat</span><span>›</span></Link></li></ul>
+        <ul className="settings-links">
+          <li><Link to="/prix"><span>🏷️ Prix et formats d’achat</span><span>›</span></Link></li>
+          <li><Link to="/favoris"><span>♥ Favoris (recettes et gâteaux)</span><span>›</span></Link></li>
+        </ul>
       </section>
 
       <section>

@@ -1,0 +1,270 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useData } from '../data/DataContext'
+import * as store from '../lib/store'
+import {
+  DAY_NAMES, addDays, baseServings, emptyWeek, generateMenu, isMenuCandidate, menuBudget, mondayOf, nextCake,
+  parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
+} from '../lib/menu'
+import { currentSeason, formatEuro, formatMinutes, formatQuantity, recipeCost } from '../lib/quantities'
+import { CATEGORY_LABEL, familyLabel } from '../lib/meta'
+import { normalize } from '../lib/parser'
+import { Illustration } from '../components/Illustration'
+import type { Recipe } from '../lib/types'
+
+function defaultWeek(): string {
+  const today = new Date()
+  const dow = (today.getDay() + 6) % 7
+  // Le week-end, on prépare plutôt la semaine suivante
+  return dow >= 5 ? addDays(mondayOf(today), 7) : mondayOf(today)
+}
+
+const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+
+export function MenuPage() {
+  const { recipes, ingredientMap, settings, pantry, togglePin } = useData()
+  const [week, setWeek] = useState(defaultWeek)
+  const [menu, setMenu] = useState<Menu | null>(null)
+  const [history, setHistory] = useState<MenuHistory>({ recentRecipeIds: new Set(), pastCakeIds: [] })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [picking, setPicking] = useState<number | null>(null)
+  const [guestEdit, setGuestEdit] = useState<number | null>(null)
+
+  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden)
+  const opts = { budgetTarget: settings.budget_target, budgetCap: settings.budget_cap, coefficient: settings.price_coefficient }
+
+  useEffect(() => {
+    let cancel = false
+    setLoading(true)
+    Promise.all([store.loadMenu(week), store.loadHistory(week)])
+      .then(([m, h]) => { if (!cancel) { setMenu(m); setHistory(h); setError(null) } })
+      .catch((e) => !cancel && setError(e.message))
+      .finally(() => !cancel && setLoading(false))
+    return () => { cancel = true }
+  }, [week])
+
+  const budget = useMemo(() => (menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient) : null), [menu, byId, ingredientMap, pantry, settings])
+
+  const persist = useCallback(async (m: Menu) => {
+    setMenu(m)
+    try {
+      const b = menuBudget(m, byId, ingredientMap, pantry, settings.price_coefficient)
+      const saved = await store.saveMenu(m, { estimated: Math.round(b.budget.total * 100) / 100, guests: Math.round(b.guestsExtra * 100) / 100 })
+      setMenu(saved)
+      setError(null)
+    } catch (e) { setError((e as Error).message) }
+  }, [byId, ingredientMap, pantry, settings])
+
+  const generate = (onlyDay?: number) => {
+    const base: Menu = menu ?? { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week) }
+    persist(generateMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay))
+  }
+
+  const updateDay = (i: number, patch: Partial<MenuDay>) => {
+    if (!menu) return
+    persist({ ...menu, days: menu.days.map((d, k) => (k === i ? { ...d, ...patch } : d)) })
+  }
+
+  const validate = async () => {
+    if (!menu) return
+    // Les recettes et le gâteau épinglés ont été imposés : on retire l'épingle.
+    const used = [...menu.days.map((d) => d.recipe_id), menu.cake_recipe_id].filter(Boolean) as string[]
+    for (const id of used) { const r = byId.get(id); if (r?.pinned) await togglePin(r) }
+    await persist({ ...menu, status: 'valide' })
+  }
+
+  const pinnedCount = recipes.filter((r) => r.pinned && !r.hidden).length
+
+  return (
+    <div className="page menu-page">
+      <header className="page-head">
+        <h1>Menu</h1>
+        <div className="week-nav">
+          <button className="round small" aria-label="Semaine précédente" onClick={() => setWeek(addDays(week, -7))}>‹</button>
+          <span>Semaine du {fmtDate(week)}</span>
+          <button className="round small" aria-label="Semaine suivante" onClick={() => setWeek(addDays(week, 7))}>›</button>
+        </div>
+      </header>
+      {error && <p className="error">{error}</p>}
+
+      {loading ? <p className="muted">Chargement…</p> : !menu ? (
+        <div className="empty">
+          <p className="big-emoji">🗓️</p>
+          <p>Pas encore de menu pour cette semaine.</p>
+          {pinnedCount > 0 && <p className="small">📌 {pinnedCount} recette{pinnedCount > 1 ? 's' : ''} épinglée{pinnedCount > 1 ? 's' : ''} sera placée en premier.</p>}
+          {pantry.length > 0 && <p className="small">🧊 Le menu privilégie ce qu’il y a dans le frigo ({pantry.length} produit{pantry.length > 1 ? 's' : ''}).</p>}
+          <button className="btn" onClick={() => generate()}>Générer le menu</button>
+        </div>
+      ) : (
+        <>
+          {budget && (
+            <div className={`budget ${budget.budget.total > settings.budget_cap ? 'over' : budget.budget.total > settings.budget_target ? 'warnb' : ''}`}>
+              <div className="budget-top">
+                <span>Courses estimées</span>
+                <strong>{formatEuro(budget.budget.total)}</strong>
+              </div>
+              <div className="bar"><span style={{ width: `${Math.min(100, (budget.budget.total / settings.budget_cap) * 100)}%` }} /><i style={{ left: `${(settings.budget_target / settings.budget_cap) * 100}%` }} /></div>
+              <small className="muted">Objectif {formatEuro(settings.budget_target)} · plafond {formatEuro(settings.budget_cap)} · paquets entiers, frigo déduit · dont produits de base {formatEuro(budget.budget.staples)}</small>
+              {budget.guestsByDay.map((g) => (
+                <p key={g.day} className="small guests-line">+{formatEuro(g.extra)} pour les invités de {DAY_NAMES[(parseISODate(g.day).getDay() + 6) % 7].toLowerCase()} (hors budget)</p>
+              ))}
+            </div>
+          )}
+
+          <ol className="days">
+            {menu.days.map((d, i) => {
+              const r = d.recipe_id ? byId.get(d.recipe_id) : undefined
+              const prev = i > 0 && menu.days[i - 1].include_leftovers ? byId.get(menu.days[i - 1].recipe_id ?? '') : undefined
+              const cost = r ? recipeCost(r, ingredientMap, d.servings, settings.price_coefficient).total : 0
+              return (
+                <li key={d.day} className="day">
+                  <div className="day-head">
+                    <strong>{DAY_NAMES[i]}</strong> <span className="muted small">{fmtDate(d.day)}</span>
+                    <button className={`lock ${d.locked ? 'on' : ''}`} title={d.locked ? 'Imposé : ne change pas quand on régénère' : 'Garder ce plat'} onClick={() => updateDay(i, { locked: !d.locked })}>{d.locked ? '🔒' : '🔓'}</button>
+                  </div>
+                  {prev && <p className="small muted lunch">Midi : restes de {prev.title.toLowerCase()}</p>}
+                  {r ? (
+                    <Link to={`/recette/${r.id}`} className="day-recipe">
+                      <Illustration recipe={r} size="thumb" />
+                      <span>
+                        <span className="small muted">Ce soir</span><br />
+                        <b>{r.title}</b><br />
+                        <span className="small muted">{r.category && CATEGORY_LABEL[r.category]} · {familyLabel(r.family)} · ⏱ {formatMinutes((r.prep_min ?? 0) + (r.cook_min ?? 0))} · {formatEuro(cost)}</span>
+                        {r.pinned && <span className="small"> · 📌</span>}{r.disliked && <span className="small"> · 👎</span>}
+                      </span>
+                    </Link>
+                  ) : <p className="muted">Aucun plat.</p>}
+                  <div className="day-actions">
+                    <span className="portions">
+                      <button className="round small" onClick={() => updateDay(i, { servings: Math.max(1, d.servings - 1), guests: 0 })}>−</button>
+                      <b>{d.servings}</b> portions
+                      <button className="round small" onClick={() => updateDay(i, { servings: d.servings + 1, guests: 0 })}>+</button>
+                    </span>
+                    <button className="link small" onClick={() => setGuestEdit(guestEdit === i ? null : i)}>{d.guests ? `👥 ${d.guests} invité${d.guests > 1 ? 's' : ''}` : '👥 On reçoit…'}</button>
+                    <button className="link small" onClick={() => generate(i)} disabled={d.locked}>🔄 Autre</button>
+                    <button className="link small" onClick={() => setPicking(i)}>Choisir</button>
+                  </div>
+                  {guestEdit === i && (
+                    <div className="guest-box">
+                      <label className="row">On reçoit
+                        <input type="number" min={0} value={d.guests} onChange={(e) => { const g = Math.max(0, Number(e.target.value) || 0); updateDay(i, { guests: g, servings: servingsForGuests(g, d.include_leftovers) }) }} />
+                        personne(s)
+                      </label>
+                      <label className="row check"><input type="checkbox" checked={d.include_leftovers}
+                        onChange={(e) => updateDay(i, { include_leftovers: e.target.checked, servings: servingsForGuests(d.guests, e.target.checked) })} /> 2 portions pour le déjeuner du lendemain</label>
+                      <small className="muted">{d.guests} invité(s) + nous 2{d.include_leftovers ? ' + 2 pour demain midi' : ''} = {servingsForGuests(d.guests, d.include_leftovers)} portions. Le surplus est compté à part du budget.</small>
+                    </div>
+                  )}
+                  {d.servings > baseServings(d) && guestEdit !== i && <small className="muted">Surplus de {d.servings - baseServings(d)} portion(s) hors budget.</small>}
+                </li>
+              )
+            })}
+          </ol>
+
+          <section className="cake-line">
+            <h2>🍰 Gâteau de la semaine</h2>
+            {cakes.length === 0 ? (
+              <p className="muted small">Pas de gâteau tant qu’il n’y a aucune fiche. <Link to="/gateaux/nouveau">Ajouter un gâteau</Link></p>
+            ) : menu.no_cake ? (
+              <p>Pas de gâteau cette semaine. <button className="link" onClick={() => persist({ ...menu, no_cake: false, cake_recipe_id: nextCake({ ...menu, cake_recipe_id: null }, recipes, ingredientMap, pantry, history) })}>En proposer un</button></p>
+            ) : (() => {
+              const c = menu.cake_recipe_id ? byId.get(menu.cake_recipe_id) : undefined
+              const parts = menu.cake_servings ?? c?.servings ?? 8
+              return (
+                <>
+                  {c ? (
+                    <Link to={`/recette/${c.id}`} className="day-recipe">
+                      <Illustration recipe={c} size="thumb" />
+                      <span><b>{c.title}</b><br /><span className="small muted">{parts} parts · {formatEuro(recipeCost(c, ingredientMap, parts, settings.price_coefficient).total)}{c.pinned ? ' · 📌' : ''}</span></span>
+                    </Link>
+                  ) : <p className="muted">Aucun gâteau choisi.</p>}
+                  <div className="day-actions">
+                    <span className="portions">
+                      <button className="round small" onClick={() => persist({ ...menu, cake_servings: Math.max(2, parts - 1) })}>−</button>
+                      <b>{parts}</b> parts
+                      <button className="round small" onClick={() => persist({ ...menu, cake_servings: parts + 1 })}>+</button>
+                    </span>
+                    <button className="link small" onClick={() => persist({ ...menu, cake_recipe_id: nextCake(menu, recipes, ingredientMap, pantry, history), cake_servings: null })}>🔄 Changer</button>
+                    <button className="link small" onClick={() => setPicking(-1)}>Choisir</button>
+                    <button className="link small" onClick={() => persist({ ...menu, no_cake: true, cake_recipe_id: null })}>Pas de gâteau</button>
+                  </div>
+                </>
+              )
+            })()}
+          </section>
+
+          {budget && budget.real.lines.length > 0 && (
+            <details className="cost-details">
+              <summary>Détail du coût ({budget.real.lines.length} produits)</summary>
+              <ul className="price-list">
+                {budget.real.lines.map((l) => (
+                  <li key={l.ingredient.id}>
+                    <span>{l.ingredient.name}<br /><small className="muted">
+                      besoin {formatQuantity(Math.round(l.need), l.ingredient.unit, l.ingredient)}
+                      {l.fromPantry > 0 && <> · {formatQuantity(Math.round(l.fromPantry), l.ingredient.unit, l.ingredient)} au frigo</>}
+                      {l.packs !== null && <> · {l.packs} × {l.ingredient.pack_label}</>}
+                    </small></span>
+                    <span className="price">{formatEuro(l.cost)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">La vraie liste de courses, à cocher en magasin, arrive à l’étape 5.</p>
+            </details>
+          )}
+
+          <div className="actions">
+            <button className="btn ghost" onClick={() => { if (confirm('Régénérer la semaine ? Les plats verrouillés 🔒 sont gardés.')) generate() }}>🔄 Régénérer la semaine</button>
+            {menu.status === 'brouillon'
+              ? <button className="btn" onClick={validate}>Valider le menu</button>
+              : <span className="tag good">✓ Menu validé</span>}
+          </div>
+        </>
+      )}
+
+      {picking !== null && menu && (
+        <Picker
+          title={picking === -1 ? 'Choisir le gâteau' : `Choisir le plat de ${DAY_NAMES[picking].toLowerCase()}`}
+          items={picking === -1 ? cakes : recipes.filter(isMenuCandidate)}
+          onClose={() => setPicking(null)}
+          onPick={(r) => {
+            if (picking === -1) persist({ ...menu, cake_recipe_id: r.id, cake_servings: null, no_cake: false })
+            else updateDay(picking, { recipe_id: r.id, locked: true })
+            setPicking(null)
+          }}
+          neighbours={picking >= 0 ? [menu.days[picking - 1]?.recipe_id, menu.days[picking + 1]?.recipe_id].map((x) => (x ? byId.get(x)?.family : null)) : []}
+          recent={history.recentRecipeIds}
+        />
+      )}
+    </div>
+  )
+}
+
+function Picker({ title, items, onPick, onClose, neighbours, recent }: {
+  title: string; items: Recipe[]; onPick: (r: Recipe) => void; onClose: () => void; neighbours: (string | null | undefined)[]; recent: Set<string>
+}) {
+  const [q, setQ] = useState('')
+  const nq = normalize(q)
+  const list = items.filter((r) => !nq || normalize(r.title).includes(nq)).sort((a, b) => Number(b.liked) - Number(a.liked) || a.title.localeCompare(b.title, 'fr'))
+  return (
+    <div className="sheet" role="dialog" aria-label={title}>
+      <div className="sheet-head">
+        <h2>{title}</h2>
+        <button className="link" onClick={onClose}>Fermer</button>
+      </div>
+      <input className="search" type="search" autoFocus placeholder="Chercher…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <ul className="price-list">
+        {list.map((r) => (
+          <li key={r.id} onClick={() => onPick(r)}>
+            <span>{r.liked && '♥ '}{r.title}<br /><small className="muted">
+              {familyLabel(r.family)}
+              {r.family && neighbours.includes(r.family) && <span className="warn"> · même famille que la veille ou le lendemain</span>}
+              {recent.has(r.id) && <span className="warn"> · servi ces 4 dernières semaines</span>}
+            </small></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
