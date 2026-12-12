@@ -27,6 +27,7 @@ export function R(title, category, family, starch, seasons, prep, cook, ingredie
     seasons: parseSeasons(seasons), prep_min: prep, cook_min: cook,
     ingredients: ingredients.map(parseIngredientToken), steps,
     vessel: opts.vessel ?? null,
+    equipment: opts.equipment ?? null, // sinon déduit des étapes
     lunchbox: opts.lunchbox ?? true, reheats: opts.reheats ?? true,
   }
 }

@@ -8,7 +8,7 @@ import {
   effectiveUnit, formatEuro, formatMinutes, formatQuantity, ingredientDisplayName,
   recipeCost, scaleRecipeIngredient, vesselNote, currentSeason,
 } from '../lib/quantities'
-import { CATEGORY_LABEL, SEASON_LABEL, familyLabel } from '../lib/meta'
+import { CATEGORY_LABEL, SEASON_LABEL, canMake, equipmentEmoji, equipmentLabel, familyLabel } from '../lib/meta'
 
 export function RecipeDetailPage() {
   const { id } = useParams()
@@ -62,7 +62,11 @@ export function RecipeDetailPage() {
         {!isCake && recipe.lunchbox && <span className="tag good">🥡 Boîte à lunch</span>}
         {!isCake && recipe.reheats && <span className="tag good">♨️ Se réchauffe bien</span>}
         {!isCake && recipe.seasons.length < 4 && <span className={`tag ${recipe.seasons.includes(currentSeason()) ? 'good' : ''}`}>{recipe.seasons.map((s) => SEASON_LABEL[s]).join(', ')}</span>}
+        {(recipe.equipment ?? []).map((e) => <span key={e} className={`tag ${settings.equipment && !settings.equipment.includes(e) ? 'bad' : ''}`}>{equipmentEmoji(e)} {equipmentLabel(e)}</span>)}
       </p>
+      {!canMake(recipe, settings.equipment) && (
+        <p className="warn small">Il vous manque : {(recipe.equipment ?? []).filter((e) => !settings.equipment!.includes(e)).map(equipmentLabel).join(', ')}. Cette fiche n’est pas proposée dans les menus.</p>
+      )}
 
       {recipe.hidden && (
         <div className="hidden-note">

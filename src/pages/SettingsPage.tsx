@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { isDemo, resetDemo, signOut, supabase } from '../lib/store'
+import { EQUIPMENT, canMake } from '../lib/meta'
 
 export function SettingsPage({ email }: { email: string | null }) {
   const { settings, saveSetting, recipes } = useData()
@@ -16,6 +17,10 @@ export function SettingsPage({ email }: { email: string | null }) {
   const disliked = recipes.filter((r) => r.disliked).length
   const liked = recipes.filter((r) => r.liked).length
   const pinned = recipes.filter((r) => r.pinned).length
+  // Tant que rien n'est réglé, on considère qu'on a tout.
+  const owned = settings.equipment ?? EQUIPMENT.map((e) => e.id)
+  const toggleOwned = (id: string, on: boolean) => saveSetting('equipment', on ? [...owned, id] : owned.filter((x) => x !== id)).then(() => setMsg(null))
+  const blocked = recipes.filter((r) => !r.hidden && !canMake(r, settings.equipment)).length
 
   return (
     <div className="page">
@@ -32,6 +37,17 @@ export function SettingsPage({ email }: { email: string | null }) {
         </label>
         <p className="muted small">1 = prix moyens. Il s’ajuste tout seul quand vous saisissez le montant de vos tickets dans Courses. Exemple : 1,1 si votre magasin est 10 % plus cher.</p>
         {msg && <p className="muted small">{msg}</p>}
+      </section>
+
+      <section>
+        <h2>Notre équipement</h2>
+        <p className="muted small">Décoche ce que vous n’avez pas : le menu ne proposera que les recettes faisables avec le reste. Plaques, casseroles et poêles sont toujours comptées.</p>
+        <div className="checks equipment-checks">
+          {EQUIPMENT.map((e) => (
+            <label key={e.id}><input type="checkbox" checked={owned.includes(e.id)} onChange={(x) => toggleOwned(e.id, x.target.checked)} /> {e.emoji} {e.label}</label>
+          ))}
+        </div>
+        {settings.equipment && <p className="small">{blocked > 1 ? `${blocked} fiches mises` : `${blocked} fiche mise`} de côté faute d’appareil.</p>}
       </section>
 
       <section>

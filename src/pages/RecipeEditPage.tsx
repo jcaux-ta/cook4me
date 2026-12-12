@@ -1,11 +1,23 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { parseRecipeText } from '../lib/parser'
-import { FAMILIES, STARCHES, SEASON_LABEL, CATEGORY_LABEL } from '../lib/meta'
+import { matchIngredient, normalize, parseRecipeText } from '../lib/parser'
+import { EQUIPMENT, FAMILIES, STARCHES, SEASON_LABEL, CATEGORY_LABEL, detectEquipment, equipmentLabel, familyLabel } from '../lib/meta'
 import { uploadPhoto } from '../lib/store'
 import type { Category, Ingredient, QtyUnit, Recipe, RecipeDraft, RecipeIngredient } from '../lib/types'
 import { Illustration } from '../components/Illustration'
+import { ProductInput, SuggestInput, resolveProduct, suggest } from '../components/ProductInput'
+
+const FAMILY_OPTIONS = Object.entries(FAMILIES).filter(([k]) => k !== 'gateau').map(([k, v]) => ({ value: k, label: v.label, hint: v.emoji }))
+const STARCH_OPTIONS = STARCHES.map((s) => ({ value: s, label: s }))
+
+/** « Riz sauté » ou « riz-saute » → riz-saute ; un nom libre est gardé tel quel. */
+function familyFromText(text: string): string | null {
+  const t = normalize(text)
+  if (!t) return null
+  const hit = Object.entries(FAMILIES).find(([k, v]) => normalize(v.label) === t || normalize(k) === t)
+  return hit ? hit[0] : text.trim().toLowerCase()
+}
 
 interface Row { text: string; ingredient_id: string | null; quantity: string; unit: QtyUnit; note: string }
 
@@ -30,7 +42,7 @@ function toRows(list: RecipeIngredient[], map: Map<string, Ingredient>): Row[] {
 const emptyDraft = (kind: 'recette' | 'gateau'): RecipeDraft => ({
   kind, title: '', category: kind === 'gateau' ? null : 'vegetarien', family: kind === 'gateau' ? 'gateau' : null, starch: null,
   seasons: [...ALL_SEASONS], servings: kind === 'gateau' ? 8 : 4,
-  prep_min: null, cook_min: null, rest_min: null, lunchbox: kind === 'recette', reheats: kind === 'recette', vessel: null, mold_size: null,
+  prep_min: null, cook_min: null, rest_min: null, lunchbox: kind === 'recette', reheats: kind === 'recette', vessel: null, equipment: [], mold_size: null,
   steps: [], notes: null, image_url: null, source: null, ingredients: [],
 })
 
@@ -50,7 +62,12 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
 
-  const byName = useMemo(() => new Map(ingredients.map((i) => [i.name.toLowerCase(), i])), [ingredients])
+  const resolve = (text: string) => resolveProduct(text, ingredients, matchIngredient)
+  const [familyText, setFamilyText] = useState(() => (existing?.family ? familyLabel(existing.family) : ''))
+  const familySuggestions = useMemo(() => suggest(familyText, FAMILY_OPTIONS), [familyText])
+  const starchSuggestions = useMemo(() => suggest(draft.starch ?? '', STARCH_OPTIONS), [draft.starch])
+  const detected = useMemo(() => detectEquipment(stepsText.split('\n')).filter((e) => !(draft.equipment ?? []).includes(e)), [stepsText, draft.equipment])
+  const toggleEquipment = (id: string, on: boolean) => set('equipment', on ? [...(draft.equipment ?? []), id] : (draft.equipment ?? []).filter((x) => x !== id))
   const set = <K extends keyof RecipeDraft>(k: K, v: RecipeDraft[K]) => setDraft((d) => ({ ...d, [k]: v }))
 
   const isCake = draft.kind === 'gateau'
@@ -58,6 +75,7 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
     const p = parseRecipeText(paste, ingredients, isCake ? null : 4)
     setDraft((d) => ({ ...d, title: p.title, prep_min: p.prep_min, cook_min: p.cook_min, rest_min: p.rest_min, source: paste,
       servings: isCake ? p.servingsFound ?? d.servings : d.servings,
+      equipment: [...new Set([...(d.equipment ?? []), ...detectEquipment(p.steps)])],
       mold_size: isCake ? (paste.match(/moule[^\n]*?(\d{2}\s*(?:x|×)?\s*\d{0,2}\s*cm)/i)?.[1] ?? d.mold_size) : d.mold_size }))
     setRows(toRows(p.ingredients, ingredientMap))
     setStepsText(p.steps.join('\n'))
@@ -74,7 +92,7 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
     if (k !== i) return r
     const next = { ...r, ...patch }
     if (patch.text !== undefined) {
-      const ing = byName.get(patch.text.trim().toLowerCase())
+      const ing = resolve(patch.text)
       next.ingredient_id = ing?.id ?? null
       if (ing && !r.ingredient_id && (r.unit === 'piece' || r.unit === 'g' || r.unit === 'ml')) next.unit = ing.unit
     }
@@ -95,7 +113,7 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
     try {
       const ingredientsOut: RecipeIngredient[] = rows.filter((r) => r.text.trim()).map((r, position) => {
         let ing = r.ingredient_id ? ingredientMap.get(r.ingredient_id) : undefined
-        if (!ing) ing = byName.get(r.text.trim().toLowerCase())
+        if (!ing) ing = resolve(r.text)
         const q = r.quantity.trim() === '' ? null : Number(r.quantity.replace(',', '.'))
         return {
           position,
@@ -172,12 +190,12 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
               </select>
             </label>
             <label>Famille du plat
-              <input list="families" value={draft.family ?? ''} onChange={(e) => set('family', e.target.value || null)} placeholder="curry, gratin…" />
-              <datalist id="families">{Object.entries(FAMILIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</datalist>
+              <SuggestInput value={familyText} showOnFocus suggestions={familySuggestions} placeholder="curry, gratin…"
+                onChange={(t) => { setFamilyText(t); set('family', familyFromText(t)) }} />
             </label>
             <label>Féculent
-              <input list="starches" value={draft.starch ?? ''} onChange={(e) => set('starch', e.target.value || null)} />
-              <datalist id="starches">{STARCHES.map((s) => <option key={s} value={s} />)}</datalist>
+              <SuggestInput value={draft.starch ?? ''} showOnFocus suggestions={starchSuggestions} placeholder="riz, pâtes…"
+                onChange={(t) => set('starch', t.trim() ? t.trim().toLowerCase() : null)} />
             </label>
             <label>Portions de la fiche
               <input type="number" min={1} value={draft.servings} onChange={(e) => set('servings', Number(e.target.value) || 4)} />
@@ -200,12 +218,22 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
           </div>
           </>)}
 
+          <h2>Appareils nécessaires <small className="muted">plaques et poêles inutiles à cocher</small></h2>
+          <div className="checks equipment-checks">
+            {EQUIPMENT.map((e) => (
+              <label key={e.id}><input type="checkbox" checked={(draft.equipment ?? []).includes(e.id)} onChange={(x) => toggleEquipment(e.id, x.target.checked)} /> {e.emoji} {e.label}</label>
+            ))}
+          </div>
+          {detected.length > 0 && (
+            <p className="note small">Les étapes parlent de : {detected.map(equipmentLabel).join(', ')}.{' '}
+              <button type="button" className="link" onClick={() => set('equipment', [...(draft.equipment ?? []), ...detected])}>Cocher</button></p>
+          )}
+
           <h2>Ingrédients <small className="muted">pour {draft.servings} {isCake ? 'parts' : 'portions'}</small></h2>
-          <datalist id="catalogue">{ingredients.map((i) => <option key={i.id} value={i.name} />)}</datalist>
           <div className="rows">
             {rows.map((r, i) => (
               <div className={`ing-row ${r.ingredient_id ? '' : 'unknown'}`} key={i}>
-                <input list="catalogue" value={r.text} placeholder="Ingrédient" onChange={(e) => updateRow(i, { text: e.target.value })} />
+                <ProductInput value={r.text} catalogue={ingredients} placeholder="Ingrédient" onChange={(t) => updateRow(i, { text: t })} />
                 <input inputMode="decimal" value={r.quantity} placeholder="Qté" disabled={r.unit === 'qs'} onChange={(e) => updateRow(i, { quantity: e.target.value })} />
                 <select value={r.unit} onChange={(e) => updateRow(i, { unit: e.target.value as QtyUnit })}>
                   {UNITS.map(([u, l]) => <option key={u} value={u}>{l}</option>)}

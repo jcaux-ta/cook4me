@@ -76,6 +76,7 @@ create table if not exists recipes (
   lunchbox boolean not null default true,       -- se transporte en boîte à lunch
   reheats boolean not null default true,        -- se réchauffe bien
   vessel text,                       -- plat ou moule utilisé
+  equipment text[] not null default '{}',  -- appareils nécessaires : four, mixeur…
   mold_size text,                    -- taille du moule (gâteaux)
   steps jsonb not null default '[]'::jsonb,     -- liste d'étapes (texte)
   notes text,                        -- nos notes perso
@@ -94,6 +95,7 @@ create table if not exists recipes (
 -- Colonnes ajoutées après la première version (sans effet si elles existent déjà)
 alter table recipes add column if not exists disliked boolean not null default false;
 alter table recipes add column if not exists hidden boolean not null default false;
+alter table recipes add column if not exists equipment text[] not null default '{}';
 
 create index if not exists recipes_kind_idx on recipes (kind) where not archived;
 
