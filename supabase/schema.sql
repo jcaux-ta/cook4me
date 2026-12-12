@@ -217,3 +217,12 @@ create policy "membres modifient des photos" on storage.objects for update to au
 drop policy if exists "membres suppriment des photos" on storage.objects;
 create policy "membres suppriment des photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and is_member());
+
+-- ---------------------------------------------------------------------
+-- Droits d'accès pour l'app (les nouveaux projets Supabase ne les donnent
+-- plus automatiquement). Les règles « membres du foyer » ci-dessus filtrent
+-- toujours ce que chacun voit : un compte hors `members` ne voit rien.
+-- ---------------------------------------------------------------------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function is_member() to authenticated;
