@@ -89,3 +89,21 @@ describe('après les courses', () => {
     expect(save.filter((s) => !s.id).every((s) => s.origin === 'reste_paquet' && s.unit)).toBe(true)
   })
 })
+
+describe('achat au poids', () => {
+  it('ne compte que le poids nécessaire, et les pièces à l’unité entières', async () => {
+    const { weekCost } = await import('../src/lib/menu')
+    const carotte = { ...ings.get('carotte')!, pack_size: null }
+    const oignon = { ...ings.get('oignon')!, pack_size: null }
+    const r = { ...base[0], servings: 4, ingredients: [
+      { position: 0, ingredient_id: 'carotte', name: null, quantity: 300, unit: null, note: null },
+      { position: 1, ingredient_id: 'oignon', name: null, quantity: 1.5, unit: null, note: null },
+    ] } as Recipe
+    const m = new Map([['carotte', carotte], ['oignon', oignon]])
+    const c = weekCost([{ recipe: r, servings: 4 }], m, [])
+    const l = (id: string) => c.lines.find((x) => x.ingredient.id === id)!
+    expect(l('carotte').packs).toBeNull()
+    expect(l('carotte').cost).toBeCloseTo(0.3 * carotte.price!, 5)
+    expect(l('oignon').cost).toBeCloseTo(2 * oignon.price!, 5)
+  })
+})

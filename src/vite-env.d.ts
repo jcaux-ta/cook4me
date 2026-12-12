@@ -6,3 +6,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
 }
+
+/** Date de construction de l'app (UTC), affichée dans Réglages */
+declare const __APP_BUILD__: string

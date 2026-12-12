@@ -90,7 +90,7 @@ export function SettingsPage({ email }: { email: string | null }) {
           <li><Link to="/widget"><span>📱 Ajouter le widget « menu du jour »</span><span>›</span></Link></li>
         </ul>
       </section>
-      <p className="muted small center">cook4me {supabase ? '' : '(démo)'}</p>
+      <p className="muted small center">cook4me · version du {new Date(__APP_BUILD__).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} {supabase ? '' : '(démo)'}</p>
     </div>
   )
 }
