@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import * as store from '../lib/store'
 import {
-  DAY_NAMES, addDays, baseServings, emptyWeek, generateMenu, isMenuCandidate, menuBudget, mondayOf, nextCake,
+  DAY_NAMES, addDays, baseServings, defaultWeek, emptyWeek, generateMenu, isMenuCandidate, menuBudget, nextCake,
   parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
 } from '../lib/menu'
 import { currentSeason, formatEuro, formatMinutes, formatQuantity, recipeCost } from '../lib/quantities'
@@ -12,12 +12,6 @@ import { normalize } from '../lib/parser'
 import { Illustration } from '../components/Illustration'
 import type { Recipe } from '../lib/types'
 
-function defaultWeek(): string {
-  const today = new Date()
-  const dow = (today.getDay() + 6) % 7
-  // Le week-end, on prépare plutôt la semaine suivante
-  return dow >= 5 ? addDays(mondayOf(today), 7) : mondayOf(today)
-}
 
 const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -106,6 +100,7 @@ export function MenuPage() {
                 <span>Courses estimées</span>
                 <strong>{formatEuro(budget.budget.total)}</strong>
               </div>
+              {menu.receipt_amount != null && <p className="small">🧾 Ticket de caisse : <strong>{formatEuro(menu.receipt_amount)}</strong></p>}
               <div className="bar"><span style={{ width: `${Math.min(100, (budget.budget.total / settings.budget_cap) * 100)}%` }} /><i style={{ left: `${(settings.budget_target / settings.budget_cap) * 100}%` }} /></div>
               <small className="muted">Objectif {formatEuro(settings.budget_target)} · plafond {formatEuro(settings.budget_cap)} · paquets entiers, frigo déduit · dont produits de base {formatEuro(budget.budget.staples)}</small>
               {budget.guestsByDay.map((g) => (
@@ -211,7 +206,9 @@ export function MenuPage() {
                   </li>
                 ))}
               </ul>
-              <p className="muted small">La vraie liste de courses, à cocher en magasin, arrive à l’étape 5.</p>
+              {menu.status === 'brouillon'
+                ? <p className="muted small">Valide le menu pour obtenir la liste de courses à cocher en magasin.</p>
+                : <p className="small"><Link to={`/courses?semaine=${week}`}>Voir la liste de courses →</Link></p>}
             </details>
           )}
 
@@ -222,7 +219,7 @@ export function MenuPage() {
             </span>
             {menu.status === 'brouillon'
               ? <button className="btn" onClick={validate}>Valider le menu</button>
-              : <span className="tag good">✓ Menu validé</span>}
+              : <Link className="btn" to={`/courses?semaine=${week}`}>🛒 Liste de courses</Link>}
           </div>
           {regenHelp && (
             <div className="modal-backdrop" onClick={() => setRegenHelp(false)}>

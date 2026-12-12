@@ -12,7 +12,7 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | 2 | Onglet Gâteaux : fiches à remplir, likes, sélecteur de parts | ✅ |
 | 3 | Frigo (frigo, placard, congélateur) | ✅ |
 | 4 | Générateur du menu de la semaine (règles v1, budget au paquet, invités, gâteau) | ✅ |
-| 5 | Liste de courses et budget | tables `shopping_items`, `receipts` prêtes |
+| 5 | Liste de courses par rayon, hors menu, ticket de caisse → coefficient de prix, restes de paquets au frigo | ✅ |
 | 6 | Widget Scriptable, installation | à faire |
 
 ## Lancer en local

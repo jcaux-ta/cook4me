@@ -3,6 +3,7 @@ import type { Ingredient, Recipe, RecipeDraft } from './types'
 import seed from '../seed/seed.json'
 import type { Menu, MenuDay, MenuHistory, PantryItem } from './menu'
 import { addDays } from './menu'
+import type { ShoppingItem } from './shopping'
 
 // Projet Supabase du foyer. La clé « publishable » est faite pour être publique : la sécurité
 // repose sur les règles d'accès (table members). Ne JAMAIS mettre ici la clé secrète / service_role.
@@ -255,7 +256,7 @@ type MenuRow = Omit<Menu, 'days'> & { id: string; menu_days: (MenuDay & { menu_i
 function rowToMenu(r: MenuRow): Menu {
   const days = [...r.menu_days].sort((a, b) => a.day.localeCompare(b.day))
     .map(({ day, recipe_id, servings, guests, include_leftovers, locked }) => ({ day, recipe_id, servings, guests, include_leftovers, locked }))
-  return { id: r.id, week_start: r.week_start, cake_recipe_id: r.cake_recipe_id, no_cake: r.no_cake, cake_servings: r.cake_servings, status: r.status, days }
+  return { id: r.id, week_start: r.week_start, cake_recipe_id: r.cake_recipe_id, no_cake: r.no_cake, cake_servings: r.cake_servings, status: r.status, receipt_amount: num(r.receipt_amount), days }
 }
 
 export async function loadMenu(weekStart: string): Promise<Menu | null> {
@@ -313,4 +314,97 @@ export async function loadHistory(weekStart: string): Promise<MenuHistory> {
   for (const m of past) if (m.week_start >= from) for (const d of m.days) if (d.recipe_id) recentRecipeIds.add(d.recipe_id)
   const pastCakeIds = past.map((m) => m.cake_recipe_id).filter(Boolean) as string[]
   return { recentRecipeIds, pastCakeIds }
+}
+
+// ---------------------------------------------------------------------------
+// Étape 5 : liste de courses et tickets
+// ---------------------------------------------------------------------------
+
+const DEMO_SHOPPING = 'cook4me-demo-shopping'
+const DEMO_RECEIPTS = 'cook4me-demo-receipts'
+
+export interface Receipt { menu_id: string | null; estimated: number; actual: number; created_at: string }
+
+const rowToItem = (r: ShoppingItem): ShoppingItem => ({ ...r, quantity: num(r.quantity), packs: num(r.packs), estimated_cost: num(r.estimated_cost), aisle: r.aisle ?? 'Divers' })
+
+export async function loadShopping(menuId: string): Promise<ShoppingItem[]> {
+  if (!supabase) return demoGet<Record<string, ShoppingItem[]>>(DEMO_SHOPPING, {})[menuId] ?? []
+  const { data, error } = await supabase.from('shopping_items').select('*').eq('menu_id', menuId).order('created_at')
+  if (error) throw new Error(error.message)
+  return (data as ShoppingItem[]).map(rowToItem)
+}
+
+/** Remplace toute la liste d'un menu (génération ou mise à jour). */
+export async function replaceShopping(menuId: string, items: ShoppingItem[]): Promise<ShoppingItem[]> {
+  const rows = items.map(({ id: _id, ...i }) => ({ ...i, menu_id: menuId }))
+  if (!supabase) {
+    const all = demoGet<Record<string, ShoppingItem[]>>(DEMO_SHOPPING, {})
+    all[menuId] = rows.map((r) => ({ ...r, id: crypto.randomUUID() }))
+    demoSet(DEMO_SHOPPING, all)
+    return all[menuId]
+  }
+  const del = await supabase.from('shopping_items').delete().eq('menu_id', menuId)
+  if (del.error) throw new Error(del.error.message)
+  if (!rows.length) return []
+  const { data, error } = await supabase.from('shopping_items').insert(rows).select('*')
+  if (error) throw new Error(error.message)
+  return (data as ShoppingItem[]).map(rowToItem)
+}
+
+export async function addShoppingItem(menuId: string, item: ShoppingItem): Promise<ShoppingItem> {
+  if (!supabase) {
+    const all = demoGet<Record<string, ShoppingItem[]>>(DEMO_SHOPPING, {})
+    const saved = { ...item, menu_id: menuId, id: crypto.randomUUID() }
+    all[menuId] = [...(all[menuId] ?? []), saved]
+    demoSet(DEMO_SHOPPING, all)
+    return saved
+  }
+  const { id: _id, ...row } = item
+  const { data, error } = await supabase.from('shopping_items').insert({ ...row, menu_id: menuId }).select('*').single()
+  if (error) throw new Error(error.message)
+  return rowToItem(data as ShoppingItem)
+}
+
+export async function updateShoppingItem(menuId: string, id: string, patch: Partial<ShoppingItem>) {
+  if (!supabase) {
+    const all = demoGet<Record<string, ShoppingItem[]>>(DEMO_SHOPPING, {})
+    all[menuId] = (all[menuId] ?? []).map((i) => (i.id === id ? { ...i, ...patch } : i))
+    return demoSet(DEMO_SHOPPING, all)
+  }
+  const { error } = await supabase.from('shopping_items').update(patch).eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+export async function deleteShoppingItem(menuId: string, id: string) {
+  if (!supabase) {
+    const all = demoGet<Record<string, ShoppingItem[]>>(DEMO_SHOPPING, {})
+    all[menuId] = (all[menuId] ?? []).filter((i) => i.id !== id)
+    return demoSet(DEMO_SHOPPING, all)
+  }
+  const { error } = await supabase.from('shopping_items').delete().eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+/** Derniers tickets, du plus récent au plus ancien. */
+export async function loadReceipts(limit = 8): Promise<Receipt[]> {
+  if (!supabase) return demoGet<Receipt[]>(DEMO_RECEIPTS, []).slice(0, limit)
+  const { data, error } = await supabase.from('receipts').select('*').order('created_at', { ascending: false }).limit(limit)
+  if (error) throw new Error(error.message)
+  return (data as Receipt[]).map((r) => ({ ...r, estimated: Number(r.estimated), actual: Number(r.actual) }))
+}
+
+/** Enregistre le ticket et marque les courses comme faites. */
+export async function finishShopping(menu: Menu, receipt: { estimated: number; actual: number } | null): Promise<void> {
+  if (!supabase) {
+    if (receipt) demoSet(DEMO_RECEIPTS, [{ menu_id: menu.id ?? null, ...receipt, created_at: new Date().toISOString() }, ...demoGet<Receipt[]>(DEMO_RECEIPTS, [])])
+    const all = demoGet<Record<string, Menu>>(DEMO_MENUS, {})
+    if (all[menu.week_start]) all[menu.week_start] = { ...all[menu.week_start], status: 'termine', receipt_amount: receipt?.actual ?? null }
+    return demoSet(DEMO_MENUS, all)
+  }
+  if (receipt) {
+    const r = await supabase.from('receipts').insert({ menu_id: menu.id, estimated: receipt.estimated, actual: receipt.actual })
+    if (r.error) throw new Error(r.error.message)
+  }
+  const { error } = await supabase.from('menus').update({ status: 'termine', receipt_amount: receipt?.actual ?? null }).eq('id', menu.id)
+  if (error) throw new Error(error.message)
 }

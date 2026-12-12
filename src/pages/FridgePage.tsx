@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../data/DataContext'
 import { formatQuantity } from '../lib/quantities'
+import { matchIngredient } from '../lib/parser'
+import { ProductInput, resolveProduct, suggestProducts } from '../components/ProductInput'
 import type { PantryItem } from '../lib/menu'
 import type { BaseUnit } from '../lib/types'
 
@@ -17,8 +19,7 @@ export function FridgePage() {
   const [qty, setQty] = useState('')
   const [loc, setLoc] = useState<PantryItem['location']>('frigo')
   const [error, setError] = useState<string | null>(null)
-  const byName = useMemo(() => new Map(ingredients.map((i) => [i.name.toLowerCase(), i])), [ingredients])
-  const ing = byName.get(text.trim().toLowerCase())
+  const ing = useMemo(() => resolveProduct(text, ingredients, matchIngredient), [text, ingredients])
 
   const usage = useMemo(() => {
     const m = new Map<string, number>()
@@ -54,8 +55,7 @@ export function FridgePage() {
       <p className="muted small">Ce que vous avez déjà. Le menu privilégie les recettes qui l’utilisent, et ces quantités comptent 0 € dans le budget.</p>
 
       <form className="form card-form" onSubmit={add}>
-        <datalist id="catalogue-frigo">{ingredients.map((i) => <option key={i.id} value={i.name} />)}</datalist>
-        <label>Produit<input list="catalogue-frigo" value={text} onChange={(e) => setText(e.target.value)} placeholder="Carottes, lait de coco…" /></label>
+        <label>Produit<ProductInput value={text} onChange={setText} catalogue={ingredients} placeholder="Carottes, lait de coco…" /></label>
         <div className="grid2">
           <label>Quantité {ing ? `(${UNIT_LABEL[ing.unit]})` : ''}<input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} placeholder={ing?.unit === 'piece' ? '2' : '500'} /></label>
           <label>Où
@@ -64,8 +64,8 @@ export function FridgePage() {
             </select>
           </label>
         </div>
-        {text && !ing && <p className="warn small">Hors catalogue : il sera noté, mais le menu ne pourra pas s’en servir.</p>}
-        {ing && <p className="muted small">Utilisé dans {usage.get(ing.id) ?? 0} recette(s).</p>}
+        {text && !ing && suggestProducts(text, ingredients).length === 0 && <p className="warn small">Hors catalogue : il sera noté, mais le menu ne pourra pas s’en servir.</p>}
+        {ing && <p className="muted small">{ing.name !== text.trim() && <>Reconnu : <strong>{ing.name}</strong>. </>}Utilisé dans {usage.get(ing.id) ?? 0} recette(s).</p>}
         {error && <p className="error">{error}</p>}
         <button className="btn" disabled={!text.trim()}>Ajouter</button>
       </form>

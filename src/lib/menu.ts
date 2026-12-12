@@ -32,6 +32,8 @@ export interface Menu {
   no_cake: boolean
   cake_servings: number | null
   status: 'brouillon' | 'valide' | 'termine'
+  /** montant réel du ticket, une fois les courses faites */
+  receipt_amount?: number | null
   days: MenuDay[]
 }
 
@@ -77,6 +79,12 @@ export function addDays(iso: string, n: number): string {
   const d = parseISODate(iso)
   d.setDate(d.getDate() + n)
   return toISODate(d)
+}
+
+/** Semaine affichée par défaut : le week-end, on prépare plutôt la semaine suivante. */
+export function defaultWeek(today = new Date()): string {
+  const dow = (today.getDay() + 6) % 7
+  return dow >= 5 ? addDays(mondayOf(today), 7) : mondayOf(today)
 }
 
 export const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
