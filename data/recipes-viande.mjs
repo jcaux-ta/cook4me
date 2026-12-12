@@ -39,7 +39,7 @@ export const VIANDE = [
       'Cuire les pommes de terre à la vapeur ou à l’eau et servir avec le bourguignon (encore meilleur réchauffé).']),
 
   R('Chili con carne', 'viande', 'chili', 'riz', '*', 15, 40,
-    ['boeuf-hache 500', 'oignon 2', 'ail 2', 'haricots-rouges 2', 'tomates-concassees 2', 'concentre-tomate 30', 'mais 1', 'cumin 2cc', 'piment 0.5cc', 'origan 1cc', 'riz 300', 'huile-neutre 1cs', 'sel 1cc'],
+    ['boeuf-hache 500', 'oignon 2', 'ail 2', 'haricots-rouges 2', 'tomates-concassees 2', 'concentre-tomate 30', 'mais 1', 'cumin 2cc', 'paprika 1cc', 'piment 0.5cc', 'origan 1cc', 'riz 300', 'huile-neutre 1cs', 'sel 1cc'],
     ['Faire revenir les oignons émincés 5 min dans l’huile, puis l’ail.',
       'Ajouter le bœuf et le faire dorer en l’émiettant.',
       'Ajouter le cumin, le piment, l’origan, le concentré et les tomates. Saler et mijoter 20 min.',
@@ -314,4 +314,18 @@ export const VIANDE = [
       'Ajouter l’huile et les gnocchis, les faire dorer 8 min en remuant.',
       'Ajouter l’ail, les tomates cerises et les épinards, cuire 3 min jusqu’à ce que les épinards tombent.',
       'Poivrer et parsemer de parmesan.']),
+
+  R('Pâtes au chorizo et à la tomate', 'viande', 'pates', 'pâtes', '*', 10, 20,
+    ['pates 400', 'chorizo 150', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'epinards-frais 100', 'parmesan 30', 'huile-olive 1cs', 'sel 0.5cc'],
+    ['Faire revenir le chorizo en rondelles à sec 3 min, puis l\u2019oignon et l\u2019ail dans l\u2019huile.',
+      'Ajouter les tomates et mijoter 12 min.',
+      'Ajouter les épinards et les laisser tomber 2 min.',
+      'Mélanger avec les pâtes cuites al dente et parsemer de parmesan.']),
+
+  R('Riz au poulet et chorizo', 'viande', 'riz-plat', 'riz', '*', 15, 35,
+    ['riz 300', 'poulet-haut-cuisse 800', 'chorizo 120', 'oignon 1', 'ail 2', 'tomates-concassees 1', 'petits-pois 200', 'paprika 1cc', 'bouillon 1', 'citron 1', 'huile-olive 2cs', 'sel 0.5cc'],
+    ['Dorer le poulet en morceaux dans l\u2019huile, puis le chorizo en rondelles. Réserver.',
+      'Faire revenir l\u2019oignon et l\u2019ail, ajouter le paprika, le riz et les tomates.',
+      'Verser 70 cl de bouillon chaud, remettre le poulet et le chorizo, cuire 18 min à couvert.',
+      'Ajouter les petits pois, cuire 5 min et servir avec le citron.']),
 ]

@@ -30,7 +30,7 @@ et la clé **publique** (publishable ou anon). La clé secrète / service_role n
 ## Base Supabase
 
 1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
-2. `supabase/seed.sql` : 139 ingrédients avec prix et formats d’achat, 101 recettes de départ.
+2. `supabase/seed.sql` : 141 ingrédients avec prix et formats d’achat, 103 recettes de départ.
 3. `supabase/members.sql` : vos deux e-mails (à adapter).
 
 Les trois fichiers se relancent sans créer de doublons.
@@ -38,7 +38,7 @@ Les trois fichiers se relancent sans créer de doublons.
 ## Données de départ
 
 Les recettes sont écrites dans `data/recipes-*.mjs` et les ingrédients dans `data/ingredients.mjs`.
-`npm run seed` vérifie les restrictions (pas de poivron, paprika, chorizo, truffe ni abats ;
+`npm run seed` vérifie les restrictions (pas de poivron, truffe ni abats ;
 pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénère
 `src/seed/seed.json` et `supabase/seed.sql`.
 

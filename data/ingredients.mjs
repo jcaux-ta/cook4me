@@ -44,6 +44,7 @@ export const INGREDIENTS = [
   ing('saucisse-toulouse', 'Saucisses de Toulouse', A.BO, 'g', 9, 600, 'barquette de 6 (600 g)'),
   ing('saucisse-morteau', 'Saucisse de Morteau', A.BO, 'g', 15, 350, 'pièce de 350 g'),
   ing('lardons', 'Lardons fumés', A.BO, 'g', 11, 200, 'barquette de 2 × 100 g'),
+  ing('chorizo', 'Chorizo doux', A.BO, 'g', 15, 250, 'pièce de 250 g'),
   ing('jambon-blanc', 'Jambon blanc', A.BO, 'g', 14, 240, 'paquet de 6 tranches (240 g)'),
   ing('canard-confit', 'Cuisses de canard confites', A.BO, 'piece', 3.5, 4, 'boîte de 4 cuisses', { plural: 'Cuisses de canard confites', piece: ['cuisse', 'cuisses'] }),
 
@@ -158,6 +159,7 @@ export const INGREDIENTS = [
   ing('garam-masala', 'Garam masala', A.ES, 'g', 35, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2 }),
   ing('ras-el-hanout', 'Ras el hanout', A.ES, 'g', 30, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2 }),
   ing('colombo', 'Poudre de colombo', A.ES, 'g', 30, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2 }),
+  ing('paprika', 'Paprika', A.ES, 'g', 30, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2.5 }),
   ing('cannelle', 'Cannelle moulue', A.ES, 'g', 30, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2 }),
   ing('muscade', 'Noix de muscade moulue', A.ES, 'g', 50, 30, 'pot de 30 g', { staple: true, seasoning: true, ccG: 2 }),
   ing('cinq-epices', 'Cinq-épices', A.ES, 'g', 35, 40, 'pot de 40 g', { staple: true, seasoning: true, ccG: 2 }),

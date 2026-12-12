@@ -12,8 +12,8 @@ const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 const errors = []
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
-const FORBIDDEN = [/poivron/i, /paprika/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
-  /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i, /chorizo/i]
+const FORBIDDEN = [/poivron/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
+  /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i]
 // Produits laitiers : seuls les fromages, le lait sans lactose et la crème de riz sont permis.
 const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
 

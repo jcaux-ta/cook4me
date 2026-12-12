@@ -1,4 +1,4 @@
--- Données de départ cook4me : 139 ingrédients et 101 recettes.
+-- Données de départ cook4me : 141 ingrédients et 103 recettes.
 -- Généré par scripts/build-seed.mjs. À exécuter après schema.sql. Peut être relancé sans doublon.
 
 begin;
@@ -19,6 +19,7 @@ insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is
   ('saucisse-toulouse', 'Saucisses de Toulouse', 'Boucherie et volaille', 'g', 9, 600, 'barquette de 6 (600 g)', false, false, null, null, null, null),
   ('saucisse-morteau', 'Saucisse de Morteau', 'Boucherie et volaille', 'g', 15, 350, 'pièce de 350 g', false, false, null, null, null, null),
   ('lardons', 'Lardons fumés', 'Boucherie et volaille', 'g', 11, 200, 'barquette de 2 × 100 g', false, false, null, null, null, null),
+  ('chorizo', 'Chorizo doux', 'Boucherie et volaille', 'g', 15, 250, 'pièce de 250 g', false, false, null, null, null, null),
   ('jambon-blanc', 'Jambon blanc', 'Boucherie et volaille', 'g', 14, 240, 'paquet de 6 tranches (240 g)', false, false, null, null, null, null),
   ('canard-confit', 'Cuisses de canard confites', 'Boucherie et volaille', 'piece', 3.5, 4, 'boîte de 4 cuisses', false, false, 'Cuisses de canard confites', 'cuisse', 'cuisses', null),
   ('colin', 'Filets de colin d’Alaska (surgelés)', 'Surgelés', 'g', 9, 1000, 'sachet de 1 kg', false, false, null, null, null, null),
@@ -121,6 +122,7 @@ insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is
   ('garam-masala', 'Garam masala', 'Épices et condiments', 'g', 35, 40, 'pot de 40 g', true, true, null, null, null, 2),
   ('ras-el-hanout', 'Ras el hanout', 'Épices et condiments', 'g', 30, 40, 'pot de 40 g', true, true, null, null, null, 2),
   ('colombo', 'Poudre de colombo', 'Épices et condiments', 'g', 30, 40, 'pot de 40 g', true, true, null, null, null, 2),
+  ('paprika', 'Paprika', 'Épices et condiments', 'g', 30, 40, 'pot de 40 g', true, true, null, null, null, 2.5),
   ('cannelle', 'Cannelle moulue', 'Épices et condiments', 'g', 30, 40, 'pot de 40 g', true, true, null, null, null, 2),
   ('muscade', 'Noix de muscade moulue', 'Épices et condiments', 'g', 50, 30, 'pot de 30 g', true, true, null, null, null, 2),
   ('cinq-epices', 'Cinq-épices', 'Épices et condiments', 'g', 35, 40, 'pot de 40 g', true, true, null, null, null, 2),
@@ -239,11 +241,12 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (5, 'concentre-tomate', 30::numeric, null, null),
   (6, 'mais', 1::numeric, null, null),
   (7, 'cumin', 2::numeric, 'cc', null),
-  (8, 'piment', 0.5::numeric, 'cc', null),
-  (9, 'origan', 1::numeric, 'cc', null),
-  (10, 'riz', 300::numeric, null, null),
-  (11, 'huile-neutre', 1::numeric, 'cs', null),
-  (12, 'sel', 1::numeric, 'cc', null)
+  (8, 'paprika', 1::numeric, 'cc', null),
+  (9, 'piment', 0.5::numeric, 'cc', null),
+  (10, 'origan', 1::numeric, 'cc', null),
+  (11, 'riz', 300::numeric, null, null),
+  (12, 'huile-neutre', 1::numeric, 'cs', null),
+  (13, 'sel', 1::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'chili-con-carne' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
@@ -916,6 +919,43 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (7, 'poivre', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'gnocchis-poeles-saucisse-et-epinards' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
+
+insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
+values ('pates-au-chorizo-et-a-la-tomate', 'recette', 'Pâtes au chorizo et à la tomate', 'viande', 'pates', 'pâtes', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 20, true, true, null, '["Faire revenir le chorizo en rondelles à sec 3 min, puis l’oignon et l’ail dans l’huile.","Ajouter les tomates et mijoter 12 min.","Ajouter les épinards et les laisser tomber 2 min.","Mélanger avec les pâtes cuites al dente et parsemer de parmesan."]'::jsonb, true)
+on conflict (slug) do nothing;
+insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
+select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
+  (0, 'pates', 400::numeric, null, null),
+  (1, 'chorizo', 150::numeric, null, null),
+  (2, 'tomates-concassees', 2::numeric, null, null),
+  (3, 'oignon', 1::numeric, null, null),
+  (4, 'ail', 2::numeric, null, null),
+  (5, 'epinards-frais', 100::numeric, null, null),
+  (6, 'parmesan', 30::numeric, null, null),
+  (7, 'huile-olive', 1::numeric, 'cs', null),
+  (8, 'sel', 0.5::numeric, 'cc', null)
+) as v(position, ingredient_id, quantity, unit, note)
+where recipes.slug = 'pates-au-chorizo-et-a-la-tomate' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
+
+insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
+values ('riz-au-poulet-et-chorizo', 'recette', 'Riz au poulet et chorizo', 'viande', 'riz-plat', 'riz', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 35, true, true, null, '["Dorer le poulet en morceaux dans l’huile, puis le chorizo en rondelles. Réserver.","Faire revenir l’oignon et l’ail, ajouter le paprika, le riz et les tomates.","Verser 70 cl de bouillon chaud, remettre le poulet et le chorizo, cuire 18 min à couvert.","Ajouter les petits pois, cuire 5 min et servir avec le citron."]'::jsonb, true)
+on conflict (slug) do nothing;
+insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
+select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
+  (0, 'riz', 300::numeric, null, null),
+  (1, 'poulet-haut-cuisse', 800::numeric, null, null),
+  (2, 'chorizo', 120::numeric, null, null),
+  (3, 'oignon', 1::numeric, null, null),
+  (4, 'ail', 2::numeric, null, null),
+  (5, 'tomates-concassees', 1::numeric, null, null),
+  (6, 'petits-pois', 200::numeric, null, null),
+  (7, 'paprika', 1::numeric, 'cc', null),
+  (8, 'bouillon', 1::numeric, null, null),
+  (9, 'citron', 1::numeric, null, null),
+  (10, 'huile-olive', 2::numeric, 'cs', null),
+  (11, 'sel', 0.5::numeric, 'cc', null)
+) as v(position, ingredient_id, quantity, unit, note)
+where recipes.slug = 'riz-au-poulet-et-chorizo' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('curry-de-crevettes-au-lait-de-coco', 'recette', 'Curry de crevettes au lait de coco', 'poisson', 'curry', 'riz', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 20, true, true, null, '["Faire revenir l’oignon, l’ail et le gingembre dans l’huile, ajouter le curry.","Ajouter les tomates et le lait de coco, saler et mijoter 10 min.","Ajouter les crevettes décongelées et les épinards, chauffer 4 min (pas plus, elles durciraient).","Ajouter le jus de citron vert et la coriandre. Servir avec le riz."]'::jsonb, true)
