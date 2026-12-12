@@ -225,9 +225,13 @@ export function MenuPage() {
               : <span className="tag good">✓ Menu validé</span>}
           </div>
           {regenHelp && (
-            <p className="muted small help-text">
-              « Régénérer la semaine » tire de nouveaux plats pour tous les jours. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.
-            </p>
+            <div className="modal-backdrop" onClick={() => setRegenHelp(false)}>
+              <div className="modal" role="dialog" aria-modal="true" aria-label="Régénérer la semaine" onClick={(e) => e.stopPropagation()}>
+                <h3>🔄 Régénérer la semaine</h3>
+                <p>Tire de nouveaux plats pour tous les jours. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.</p>
+                <div className="actions"><button className="btn" onClick={() => setRegenHelp(false)}>Compris</button></div>
+              </div>
+            </div>
           )}
         </>
       )}
