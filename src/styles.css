@@ -225,4 +225,8 @@ img.illu.hero { display: block; }
 .regen { display: inline-flex; align-items: center; gap: 6px; }
 .help-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 700; font-size: 15px; padding: 0; }
 .help-btn[aria-expanded="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.help-text { text-align: right; margin-top: 8px; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.modal { background: var(--card); border-radius: 20px; padding: 20px; max-width: 360px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.modal h3 { margin: 0 0 8px; }
+.modal p { margin: 0; }
+.modal .actions { margin-top: 16px; }
