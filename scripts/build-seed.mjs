@@ -1,0 +1,62 @@
+// Valide les données de départ et génère :
+//  - src/seed/seed.json  (mode démo hors ligne de l'app)
+//  - supabase/seed.sql   (à exécuter une fois dans Supabase, après schema.sql)
+import { writeFileSync } from 'node:fs'
+import { INGREDIENTS } from '../data/ingredients.mjs'
+import { VIANDE } from '../data/recipes-viande.mjs'
+import { POISSON } from '../data/recipes-poisson.mjs'
+import { VEGE } from '../data/recipes-vege.mjs'
+
+const recipes = [...VIANDE, ...POISSON, ...VEGE]
+const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
+const errors = []
+
+// Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
+const FORBIDDEN = [/poivron/i, /paprika/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
+  /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i, /chorizo/i]
+// Produits laitiers : seuls les fromages, le lait sans lactose et la crème de riz sont permis.
+const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
+
+const seen = new Set()
+for (const r of recipes) {
+  if (seen.has(r.slug)) errors.push(`Slug en double : ${r.slug}`)
+  seen.add(r.slug)
+  for (const it of r.ingredients) {
+    const ing = byId.get(it.ingredient_id)
+    if (!ing) { errors.push(`${r.title} : ingrédient inconnu "${it.ingredient_id}"`); continue }
+    if (it.unit && ['cs', 'cc', 'pincee'].includes(it.unit) && ing.unit === 'piece') errors.push(`${r.title} : ${ing.id} en cuillère alors qu'il se compte à la pièce`)
+  }
+  const text = [r.title, ...r.steps].join(' ')
+  for (const re of FORBIDDEN) if (re.test(text)) errors.push(`${r.title} : mot interdit (${re})`)
+  if (!['viande', 'poisson', 'vegetarien'].includes(r.category)) errors.push(`${r.title} : catégorie ${r.category}`)
+}
+for (const i of INGREDIENTS) {
+  for (const re of FORBIDDEN) if (re.test(i.name)) errors.push(`Ingrédient ${i.id} : mot interdit (${re})`)
+  const name = i.name.replace(/\(sans beurre\)|\(sans lactose\)/g, '')
+  for (const re of DAIRY) if (re.test(name)) errors.push(`Ingrédient ${i.id} : produit laitier non permis (${re})`)
+}
+
+if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
+
+const toRow = (i) => ({ id: i.id, name: i.name, aisle: i.aisle, unit: i.unit, price: i.price, pack_size: i.pack, pack_label: i.packLabel,
+  is_staple: i.staple, is_seasoning: i.seasoning, plural_name: i.plural, piece_singular: i.piece?.[0] ?? null, piece_plural: i.piece?.[1] ?? null, grams_per_cc: i.ccG })
+const seed = { ingredients: INGREDIENTS.map(toRow), recipes }
+writeFileSync(new URL('../src/seed/seed.json', import.meta.url), JSON.stringify(seed))
+
+// --- SQL ---
+const q = (v) => v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? String(v) : `'${String(v).replace(/'/g, "''")}'`
+const arr = (a) => `array[${a.map(q).join(', ')}]::text[]`
+let sql = `-- Données de départ cook4me : ${INGREDIENTS.length} ingrédients et ${recipes.length} recettes.\n-- Généré par scripts/build-seed.mjs. À exécuter après schema.sql. Peut être relancé sans doublon.\n\nbegin;\n\n`
+sql += `insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is_staple, is_seasoning, plural_name, piece_singular, piece_plural, grams_per_cc) values\n`
+sql += INGREDIENTS.map((i) => `  (${[i.id, i.name, i.aisle, i.unit, i.price, i.pack, i.packLabel, i.staple, i.seasoning, i.plural, i.piece?.[0] ?? null, i.piece?.[1] ?? null, i.ccG].map(q).join(', ')})`).join(',\n')
+sql += `\non conflict (id) do nothing;\n\n`
+for (const r of recipes) {
+  sql += `insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)\nvalues (${[r.slug, 'recette', r.title, r.category, r.family, r.starch].map(q).join(', ')}, ${arr(r.seasons)}, 4, ${r.prep_min}, ${r.cook_min}, ${r.lunchbox}, ${r.reheats}, ${q(r.vessel)}, ${q(JSON.stringify(r.steps))}::jsonb, true)\non conflict (slug) do nothing;\n`
+  sql += `insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)\nselect id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values\n`
+  sql += r.ingredients.map((it, n) => `  (${n}, ${q(it.ingredient_id)}, ${it.quantity === null ? 'null::numeric' : it.quantity + '::numeric'}, ${q(it.unit)}, ${q(it.note)})`).join(',\n')
+  sql += `\n) as v(position, ingredient_id, quantity, unit, note)\nwhere recipes.slug = ${q(r.slug)} and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);\n\n`
+}
+sql += 'commit;\n'
+writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)
+const counts = recipes.reduce((a, r) => ({ ...a, [r.category]: (a[r.category] || 0) + 1 }), {})
+console.log(`OK : ${INGREDIENTS.length} ingrédients, ${recipes.length} recettes`, counts)
