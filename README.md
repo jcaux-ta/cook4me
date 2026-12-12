@@ -19,13 +19,19 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 
 ```bash
 npm install
-npm run dev        # sans clés Supabase : « mode démo », données sur l’appareil
+npm run dev                # branché sur le projet Supabase du foyer
+VITE_DEMO=1 npm run dev    # « mode démo » : données sur l’appareil, sans compte
 npm test           # arrondis, coûts, lecture de texte collé, contrôle de la base de recettes
 npm run build
 ```
 
-Pour se brancher sur Supabase, copier `.env.example` en `.env.local` et y mettre l’URL du projet
-et la clé **publique** (publishable ou anon). La clé secrète / service_role ne va jamais dans l’app.
+L’URL du projet Supabase et sa clé **publishable** sont dans `src/lib/store.ts` (elles sont faites pour être
+publiques ; la sécurité vient des règles d’accès). Pour un autre projet, les surcharger dans `.env.local`
+(voir `.env.example`). La clé secrète / service_role ne va jamais dans l’app.
+
+## Mise en ligne (Vercel, gratuit)
+
+Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. Chaque push sur `main` redéploie.
 
 ## Base Supabase
 

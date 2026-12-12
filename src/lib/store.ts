@@ -2,9 +2,14 @@ import { createClient, type SupabaseClient, type Session } from '@supabase/supab
 import type { Ingredient, Recipe, RecipeDraft } from './types'
 import seed from '../seed/seed.json'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-// Clé publique : « publishable key » (sb_publishable_…) ou ancienne clé « anon ». Jamais la clé secrète.
-const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined
+// Projet Supabase du foyer. La clé « publishable » est faite pour être publique : la sécurité
+// repose sur les règles d'accès (table members). Ne JAMAIS mettre ici la clé secrète / service_role.
+// VITE_DEMO=1 force le mode démo (données locales), par exemple pour tester sans compte.
+const DEFAULT_URL = 'https://yoelvayfyxcwuxygjtnx.supabase.co'
+const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_dAnH0TbFVtyExkBQVN7AXw_3hw296Sn'
+const demoForced = import.meta.env.VITE_DEMO === '1'
+const url = demoForced ? undefined : ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? DEFAULT_URL)
+const anonKey = demoForced ? undefined : ((import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? DEFAULT_PUBLISHABLE_KEY) as string | undefined)
 
 export const supabase: SupabaseClient | null = url && anonKey
   ? createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } })
