@@ -45,6 +45,8 @@ export interface Recipe {
   lunchbox: boolean
   reheats: boolean
   vessel: string | null
+  /** appareils nécessaires (four, mixeur…), voir EQUIPMENT */
+  equipment: string[]
   mold_size: string | null
   steps: string[]
   notes: string | null

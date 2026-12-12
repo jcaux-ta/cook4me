@@ -7,7 +7,22 @@ import { VIANDE } from '../data/recipes-viande.mjs'
 import { POISSON } from '../data/recipes-poisson.mjs'
 import { VEGE } from '../data/recipes-vege.mjs'
 
-const recipes = [...VIANDE, ...POISSON, ...VEGE]
+// Appareils (même liste que src/lib/meta.ts)
+const EQUIPMENT_WORDS = [
+  ['four', /\bfour\b|enfourn|préchauff|\d+\s*°\s*C|gratiner|th\.\s*\d/i],
+  ['micro-ondes', /micro-?ondes?/i],
+  ['mixeur', /\bmix(er|ez|eur)\b|blender/i],
+  ['batteur', /batteur|fouet électrique|batte[rz].*(neige|mousse)|en neige/i],
+  ['cocotte-minute', /cocotte-minute|autocuiseur|sous pression/i],
+  ['gaufrier', /gaufrier/i],
+  ['crepiere', /crêpière/i],
+  ['raclette', /appareil à raclette/i],
+  ['plancha', /plancha/i],
+  ['friteuse-air', /friteuse (sans huile|à air)|air ?fryer/i],
+]
+const detectEquipment = (steps) => EQUIPMENT_WORDS.filter(([, re]) => re.test(steps.join(' '))).map(([id]) => id)
+
+const recipes = [...VIANDE, ...POISSON, ...VEGE].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 const errors = []
 
@@ -51,7 +66,7 @@ sql += `insert into ingredients (id, name, aisle, unit, price, pack_size, pack_l
 sql += INGREDIENTS.map((i) => `  (${[i.id, i.name, i.aisle, i.unit, i.price, i.pack, i.packLabel, i.staple, i.seasoning, i.plural, i.piece?.[0] ?? null, i.piece?.[1] ?? null, i.ccG].map(q).join(', ')})`).join(',\n')
 sql += `\non conflict (id) do nothing;\n\n`
 for (const r of recipes) {
-  sql += `insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)\nvalues (${[r.slug, 'recette', r.title, r.category, r.family, r.starch].map(q).join(', ')}, ${arr(r.seasons)}, 4, ${r.prep_min}, ${r.cook_min}, ${r.lunchbox}, ${r.reheats}, ${q(r.vessel)}, ${q(JSON.stringify(r.steps))}::jsonb, true)\non conflict (slug) do nothing;\n`
+  sql += `insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, equipment, steps, is_seed)\nvalues (${[r.slug, 'recette', r.title, r.category, r.family, r.starch].map(q).join(', ')}, ${arr(r.seasons)}, 4, ${r.prep_min}, ${r.cook_min}, ${r.lunchbox}, ${r.reheats}, ${q(r.vessel)}, ${arr(r.equipment)}, ${q(JSON.stringify(r.steps))}::jsonb, true)\non conflict (slug) do nothing;\n`
   sql += `insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)\nselect id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values\n`
   sql += r.ingredients.map((it, n) => `  (${n}, ${q(it.ingredient_id)}, ${it.quantity === null ? 'null::numeric' : it.quantity + '::numeric'}, ${q(it.unit)}, ${q(it.note)})`).join(',\n')
   sql += `\n) as v(position, ingredient_id, quantity, unit, note)\nwhere recipes.slug = ${q(r.slug)} and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);\n\n`
@@ -59,7 +74,13 @@ for (const r of recipes) {
 sql += 'commit;\n'
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)
 // Fichier unique à coller dans Supabase pour passer à la version actuelle
-const migration = readFileSync(new URL('../supabase/migrations/002_gateaux_masquer.sql', import.meta.url), 'utf8')
-writeFileSync(new URL('../supabase/mise-a-jour-2.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n\n${migration}\n${sql}`)
+const migration2 = readFileSync(new URL('../supabase/migrations/002_gateaux_masquer.sql', import.meta.url), 'utf8')
+writeFileSync(new URL('../supabase/mise-a-jour-2.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n\n${migration2}\n${sql}`)
+// Mise à jour 3 : équipement des recettes de départ (ne touche pas aux recettes modifiées à la main)
+let m3 = readFileSync(new URL('../supabase/migrations/003_equipement.sql', import.meta.url), 'utf8')
+m3 += '\n-- Appareils nécessaires pour les recettes de départ\nbegin;\n'
+for (const r of recipes) if (r.equipment.length) m3 += `update recipes set equipment = ${arr(r.equipment)} where slug = ${q(r.slug)} and is_seed and equipment = '{}';\n`
+m3 += 'commit;\n'
+writeFileSync(new URL('../supabase/mise-a-jour-3.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n\n${m3}`)
 const counts = recipes.reduce((a, r) => ({ ...a, [r.category]: (a[r.category] || 0) + 1 }), {})
-console.log(`OK : ${INGREDIENTS.length} ingrédients, ${recipes.length} recettes`, counts)
+console.log(`OK : ${INGREDIENTS.length} ingrédients, ${recipes.length} recettes`, counts, 'équipement :', recipes.filter((r) => r.equipment.length).length)

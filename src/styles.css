@@ -100,6 +100,7 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color:
 .meta.wrap { flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
 .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
 .tag.good { color: var(--good); }
+.tag.bad { color: #c0392b; border-color: #f0c4bd; text-decoration: line-through; }
 .tag.cat-viande { color: var(--viande); } .tag.cat-poisson { color: var(--poisson); } .tag.cat-vegetarien { color: var(--vegetarien); }
 .card .flags { position: absolute; top: 8px; right: 8px; flex-direction: column; }
 
@@ -254,7 +255,7 @@ img.illu.hero { display: block; }
 
 /* Saisie de produit avec suggestions */
 .product-input { position: relative; flex: 1; }
-.suggestions { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px 0;
+.suggestions { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px 0;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-height: 280px; overflow-y: auto; }
 .suggestions li { padding: 10px 12px; cursor: pointer; font-size: 15px; }
 .suggestions li + li { border-top: 1px solid var(--line); }
@@ -266,3 +267,4 @@ img.illu.hero { display: block; }
 .steps .btn { margin-top: 8px; }
 .ok { color: #1e6b37; }
 .script-box { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.ing-row .suggestions { right: auto; width: min(360px, calc(100vw - 32px)); }

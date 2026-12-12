@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe } from './types'
+import { canMake } from './meta'
 import { effectiveUnit, ingredientCost, recipeCost, scaleQuantity, toBaseAmount } from './quantities'
 
 // ---------------------------------------------------------------------------
@@ -48,6 +49,8 @@ export interface GenerateOptions {
   budgetTarget: number
   budgetCap: number
   coefficient: number
+  /** appareils qu'on a (null = pas renseigné : tout est permis) */
+  equipment?: string[] | null
   /** pour des tests reproductibles */
   random?: () => number
 }
@@ -331,7 +334,7 @@ function pickCake(cakes: Recipe[], history: MenuHistory, pantryIds: Set<string>,
 }
 
 function makeCtx(all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory, opts: GenerateOptions, season: string): Ctx {
-  const recipes = all.filter(isMenuCandidate)
+  const recipes = all.filter((r) => isMenuCandidate(r) && canMake(r, opts.equipment))
   const costOf = new Map(recipes.map((r) => [r.id, recipeCost(r, ingredients, 4, opts.coefficient).total]))
   return {
     recipes, byId: new Map(all.map((r) => [r.id, r])), ingredients,
@@ -376,7 +379,7 @@ export function generateMenu(
   let cakeId = base.cake_recipe_id
   if (!base.no_cake && (onlyDay === undefined || !cakeId)) {
     const keepCake = cakeId && ctx.byId.get(cakeId) && onlyDay !== undefined
-    if (!keepCake) cakeId = pickCake(all.filter((r) => r.kind === 'gateau'), history, ctx.pantryIds, ingredients, ctx.rand)?.id ?? null
+    if (!keepCake) cakeId = pickCake(all.filter((r) => r.kind === 'gateau' && canMake(r, opts.equipment)), history, ctx.pantryIds, ingredients, ctx.rand)?.id ?? null
   }
 
   const out: Menu = {
@@ -411,8 +414,8 @@ export function generateMenu(
 }
 
 /** Change le gâteau de la semaine (le suivant dans la rotation). */
-export function nextCake(menu: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory): string | null {
-  const cakes = all.filter((r) => r.kind === 'gateau' && !r.hidden)
+export function nextCake(menu: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory, equipment?: string[] | null): string | null {
+  const cakes = all.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, equipment))
   if (!cakes.length) return null
   const pantryIds = new Set(pantry.map((p) => p.ingredient_id).filter(Boolean) as string[])
   const h = { ...history, pastCakeIds: menu.cake_recipe_id ? [menu.cake_recipe_id, ...history.pastCakeIds] : history.pastCakeIds }

@@ -21,7 +21,7 @@ interface DataState {
   saveRecipe: (d: RecipeDraft) => Promise<Recipe>
   archiveRecipe: (id: string) => Promise<void>
   saveIngredient: (i: Ingredient) => Promise<void>
-  saveSetting: (k: keyof store.Settings, v: number) => Promise<void>
+  saveSetting: <K extends keyof store.Settings>(k: K, v: store.Settings[K]) => Promise<void>
 }
 
 const Ctx = createContext<DataState | null>(null)

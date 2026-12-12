@@ -26,8 +26,10 @@ export interface Settings {
   budget_cap: number
   price_coefficient: number
   default_servings: number
+  /** appareils qu'on a ; null = pas encore renseigné (tout est permis) */
+  equipment: string[] | null
 }
-export const DEFAULT_SETTINGS: Settings = { budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4 }
+export const DEFAULT_SETTINGS: Settings = { budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4, equipment: null }
 
 export interface AllData { ingredients: Ingredient[]; recipes: Recipe[]; settings: Settings }
 
@@ -49,7 +51,7 @@ function seedToRecipe(r: SeedRecipe): Recipe {
   return {
     id: r.slug, slug: r.slug, kind: 'recette', title: r.title, category: r.category as Recipe['category'],
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
-    rest_min: null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, mold_size: null, steps: r.steps,
+    rest_min: null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
     notes: null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
     created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
@@ -58,7 +60,10 @@ function seedToRecipe(r: SeedRecipe): Recipe {
 
 function demoLoad(): AllData {
   const raw = localStorage.getItem(DEMO_KEY)
-  if (raw) return JSON.parse(raw)
+  if (raw) {
+    const d = JSON.parse(raw) as AllData
+    return { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings }, recipes: d.recipes.map((r) => ({ ...r, equipment: r.equipment ?? [] })) }
+  }
   const data: AllData = {
     ingredients: seed.ingredients as Ingredient[],
     recipes: seed.recipes.map(seedToRecipe),
@@ -95,9 +100,13 @@ export async function loadAll(): Promise<AllData> {
   ])
   for (const r of [ings, recs, sets]) if (r.error) throw new Error(r.error.message)
   const settings = { ...DEFAULT_SETTINGS }
-  for (const s of sets.data ?? []) (settings as unknown as Record<string, number>)[s.key] = Number(s.value)
+  for (const s of sets.data ?? []) {
+    if (s.key === 'equipment') settings.equipment = Array.isArray(s.value) ? s.value : null
+    else (settings as unknown as Record<string, number>)[s.key] = Number(s.value)
+  }
   const recipes = (recs.data as Recipe[]).map((r) => ({
     ...r,
+    equipment: r.equipment ?? [],
     ingredients: [...r.ingredients].sort((a, b) => a.position - b.position).map((i) => ({ ...i, quantity: i.quantity === null ? null : Number(i.quantity) })),
   }))
   const ingredients = (ings.data as Ingredient[]).map((i) => ({
@@ -182,7 +191,7 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-export async function saveSetting(key: keyof Settings, value: number) {
+export async function saveSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
   if (!supabase) {
     const d = demoLoad()
     d.settings = { ...d.settings, [key]: value }

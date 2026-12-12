@@ -7,7 +7,7 @@ import {
   parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
 } from '../lib/menu'
 import { currentSeason, formatEuro, formatMinutes, formatQuantity, recipeCost } from '../lib/quantities'
-import { CATEGORY_LABEL, familyLabel } from '../lib/meta'
+import { CATEGORY_LABEL, canMake, familyLabel } from '../lib/meta'
 import { normalize } from '../lib/parser'
 import { Illustration } from '../components/Illustration'
 import type { Recipe } from '../lib/types'
@@ -27,8 +27,8 @@ export function MenuPage() {
   const [regenHelp, setRegenHelp] = useState(false)
 
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
-  const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden)
-  const opts = { budgetTarget: settings.budget_target, budgetCap: settings.budget_cap, coefficient: settings.price_coefficient }
+  const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, settings.equipment))
+  const opts = { budgetTarget: settings.budget_target, budgetCap: settings.budget_cap, coefficient: settings.price_coefficient, equipment: settings.equipment }
 
   useEffect(() => {
     let cancel = false
@@ -164,7 +164,7 @@ export function MenuPage() {
             {cakes.length === 0 ? (
               <p className="muted small">Pas de gâteau tant qu’il n’y a aucune fiche. <Link to="/gateaux/nouveau">Ajouter un gâteau</Link></p>
             ) : menu.no_cake ? (
-              <p>Pas de gâteau cette semaine. <button className="link" onClick={() => persist({ ...menu, no_cake: false, cake_recipe_id: nextCake({ ...menu, cake_recipe_id: null }, recipes, ingredientMap, pantry, history) })}>En proposer un</button></p>
+              <p>Pas de gâteau cette semaine. <button className="link" onClick={() => persist({ ...menu, no_cake: false, cake_recipe_id: nextCake({ ...menu, cake_recipe_id: null }, recipes, ingredientMap, pantry, history, settings.equipment) })}>En proposer un</button></p>
             ) : (() => {
               const c = menu.cake_recipe_id ? byId.get(menu.cake_recipe_id) : undefined
               const parts = menu.cake_servings ?? c?.servings ?? 8
@@ -182,7 +182,7 @@ export function MenuPage() {
                       <b>{parts}</b> parts
                       <button className="round small" onClick={() => persist({ ...menu, cake_servings: parts + 1 })}>+</button>
                     </span>
-                    <button className="link small" onClick={() => persist({ ...menu, cake_recipe_id: nextCake(menu, recipes, ingredientMap, pantry, history), cake_servings: null })}>🔄 Changer</button>
+                    <button className="link small" onClick={() => persist({ ...menu, cake_recipe_id: nextCake(menu, recipes, ingredientMap, pantry, history, settings.equipment), cake_servings: null })}>🔄 Changer</button>
                     <button className="link small" onClick={() => setPicking(-1)}>Choisir</button>
                     <button className="link small" onClick={() => persist({ ...menu, no_cake: true, cake_recipe_id: null })}>Pas de gâteau</button>
                   </div>
@@ -236,7 +236,7 @@ export function MenuPage() {
       {picking !== null && menu && (
         <Picker
           title={picking === -1 ? 'Choisir le gâteau' : `Choisir le plat de ${DAY_NAMES[picking].toLowerCase()}`}
-          items={picking === -1 ? cakes : recipes.filter(isMenuCandidate)}
+          items={picking === -1 ? cakes : recipes.filter((r) => isMenuCandidate(r) && canMake(r, settings.equipment))}
           onClose={() => setPicking(null)}
           onPick={(r) => {
             if (picking === -1) persist({ ...menu, cake_recipe_id: r.id, cake_servings: null, no_cake: false })
