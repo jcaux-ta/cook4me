@@ -1,0 +1,65 @@
+export type Category = 'viande' | 'poisson' | 'vegetarien'
+export type BaseUnit = 'g' | 'ml' | 'piece'
+export type QtyUnit = BaseUnit | 'cs' | 'cc' | 'pincee' | 'qs'
+
+export interface Ingredient {
+  id: string
+  name: string
+  aisle: string
+  unit: BaseUnit
+  price: number | null
+  pack_size: number | null
+  pack_label: string | null
+  is_staple: boolean
+  is_seasoning: boolean
+  plural_name: string | null
+  piece_singular: string | null
+  piece_plural: string | null
+  grams_per_cc: number | null
+}
+
+export interface RecipeIngredient {
+  id?: string
+  position: number
+  ingredient_id: string | null
+  name: string | null
+  quantity: number | null
+  /** null = unité de base de l'ingrédient */
+  unit: QtyUnit | null
+  note: string | null
+}
+
+export interface Recipe {
+  id: string
+  slug: string
+  kind: 'recette' | 'gateau'
+  title: string
+  category: Category | null
+  family: string | null
+  starch: string | null
+  seasons: string[]
+  servings: number
+  prep_min: number | null
+  cook_min: number | null
+  rest_min: number | null
+  lunchbox: boolean
+  reheats: boolean
+  vessel: string | null
+  mold_size: string | null
+  steps: string[]
+  notes: string | null
+  image_url: string | null
+  source: string | null
+  liked: boolean
+  pinned: boolean
+  archived: boolean
+  is_seed: boolean
+  created_at: string
+  updated_at: string
+  ingredients: RecipeIngredient[]
+}
+
+export type RecipeDraft = Omit<Recipe, 'id' | 'slug' | 'created_at' | 'updated_at' | 'liked' | 'pinned' | 'archived' | 'is_seed'> & {
+  id?: string
+  slug?: string
+}

@@ -1,0 +1,117 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useData } from '../data/DataContext'
+import { Illustration } from '../components/Illustration'
+import { FlagButtons } from '../components/FlagButtons'
+import { ServingsPicker } from '../components/ServingsPicker'
+import {
+  effectiveUnit, formatEuro, formatMinutes, formatQuantity, ingredientDisplayName,
+  recipeCost, scaleRecipeIngredient, vesselNote, currentSeason,
+} from '../lib/quantities'
+import { CATEGORY_LABEL, SEASON_LABEL, familyLabel } from '../lib/meta'
+
+export function RecipeDetailPage() {
+  const { id } = useParams()
+  const nav = useNavigate()
+  const { recipes, ingredientMap, settings, archiveRecipe, loading } = useData()
+  const recipe = recipes.find((r) => r.id === id)
+  const [servings, setServings] = useState<number | null>(null)
+  const [done, setDone] = useState<Set<number>>(new Set())
+
+  if (!recipe) return <div className="page">{loading ? <p className="muted">Chargement…</p> : <p>Fiche introuvable. <Link to="/">Retour</Link></p>}</div>
+
+  const n = servings ?? recipe.servings
+  const ratio = n / recipe.servings
+  const cost = recipeCost(recipe, ingredientMap, n, settings.price_coefficient)
+  const note = vesselNote(recipe.vessel, recipe.servings, n)
+  const unit: [string, string] = recipe.kind === 'gateau' ? ['part', 'parts'] : ['portion', 'portions']
+
+  const main = recipe.ingredients.filter((ri) => !ri.ingredient_id || !ingredientMap.get(ri.ingredient_id)?.is_staple)
+  const staples = recipe.ingredients.filter((ri) => ri.ingredient_id && ingredientMap.get(ri.ingredient_id)?.is_staple)
+
+  const row = (ri: (typeof recipe.ingredients)[number], k: number) => {
+    const ing = ri.ingredient_id ? ingredientMap.get(ri.ingredient_id) : undefined
+    const qty = scaleRecipeIngredient(ri, ing, ratio)
+    return (
+      <li key={k}>
+        <span className="ing-name">{ingredientDisplayName(ri, ing, qty)}{ri.note && <small className="muted"> · {ri.note}</small>}</span>
+        <span className="ing-qty">{formatQuantity(qty, effectiveUnit(ri, ing), ing)}</span>
+      </li>
+    )
+  }
+
+  const archive = async () => {
+    if (!confirm(`Supprimer « ${recipe.title} » ? Elle restera récupérable dans Supabase.`)) return
+    await archiveRecipe(recipe.id)
+    nav('/')
+  }
+
+  return (
+    <article className="page detail">
+      <div className="hero-wrap">
+        <Illustration recipe={recipe} size="hero" />
+        <button className="back" onClick={() => nav(-1)} aria-label="Retour">‹</button>
+      </div>
+      <h1>{recipe.title}</h1>
+      <p className="meta wrap">
+        {recipe.category && <span className={`tag cat-${recipe.category}`}>{CATEGORY_LABEL[recipe.category]}</span>}
+        <span className="tag">{familyLabel(recipe.family)}</span>
+        {recipe.starch && recipe.starch !== 'aucun' && <span className="tag">{recipe.starch}</span>}
+        {recipe.lunchbox && <span className="tag good">🥡 Boîte à lunch</span>}
+        {recipe.reheats && <span className="tag good">♨️ Se réchauffe bien</span>}
+        {recipe.seasons.length < 4 && <span className={`tag ${recipe.seasons.includes(currentSeason()) ? 'good' : ''}`}>{recipe.seasons.map((s) => SEASON_LABEL[s]).join(', ')}</span>}
+      </p>
+
+      <FlagButtons recipe={recipe} big />
+
+      <div className="stats">
+        <div><small>Préparation</small><strong>{formatMinutes(recipe.prep_min)}</strong></div>
+        <div><small>Cuisson</small><strong>{formatMinutes(recipe.cook_min)}</strong></div>
+        {recipe.rest_min ? <div><small>Repos</small><strong>{formatMinutes(recipe.rest_min)}</strong></div> : null}
+        <div><small>Coût estimé</small><strong>{formatEuro(cost.total)}</strong><small>{formatEuro(cost.perServing)} / {unit[0]}</small></div>
+      </div>
+
+      <section>
+        <h2>Ingrédients</h2>
+        <ServingsPicker value={n} onChange={setServings} base={recipe.servings} unitLabel={unit} />
+        {recipe.kind === 'recette' && n === 4 && <p className="muted small center">2 portions pour le dîner, 2 pour le déjeuner du lendemain.</p>}
+        <ul className="ingredients">{main.map(row)}</ul>
+        {staples.length > 0 && (
+          <>
+            <h3 className="sub">Produits de base</h3>
+            <ul className="ingredients staples">{staples.map(row)}</ul>
+          </>
+        )}
+        <p className="cost-line">
+          Ingrédients {formatEuro(cost.main)} + produits de base {formatEuro(cost.staples)}
+          {settings.price_coefficient !== 1 && <> · prix ajustés ×{settings.price_coefficient.toLocaleString('fr-FR')}</>}
+        </p>
+        {cost.unknown.length > 0 && <p className="warn small">Sans prix, non compté : {cost.unknown.join(', ')}. <Link to="/prix">Renseigner les prix</Link></p>}
+        {ratio !== 1 && <p className="muted small">Quantités arrondies : pièces à l’unité supérieure, grammes à 5 ou 10 g près, sel et épices un peu moins augmentés. Les temps de cuisson ne changent pas.</p>}
+        {note && <p className="note">🍲 {note}</p>}
+      </section>
+
+      <section>
+        <h2>Étapes</h2>
+        {recipe.vessel && <p className="muted small">Ustensile : {recipe.vessel}</p>}
+        <ol className="steps">
+          {recipe.steps.map((s, i) => (
+            <li key={i} className={done.has(i) ? 'done' : ''} onClick={() => setDone((d) => { const x = new Set(d); if (x.has(i)) x.delete(i); else x.add(i); return x })}>{s}</li>
+          ))}
+        </ol>
+      </section>
+
+      {recipe.notes && (
+        <section>
+          <h2>Nos notes</h2>
+          <p className="notes">{recipe.notes}</p>
+        </section>
+      )}
+
+      <div className="actions">
+        <Link className="btn" to={`/recette/${recipe.id}/modifier`}>Modifier la fiche</Link>
+        <button className="btn ghost danger" onClick={archive}>Supprimer</button>
+      </div>
+    </article>
+  )
+}
