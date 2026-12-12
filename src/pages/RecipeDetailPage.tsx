@@ -13,7 +13,7 @@ import { CATEGORY_LABEL, SEASON_LABEL, familyLabel } from '../lib/meta'
 export function RecipeDetailPage() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { recipes, ingredientMap, settings, archiveRecipe, loading } = useData()
+  const { recipes, ingredientMap, settings, archiveRecipe, toggleHidden, loading } = useData()
   const recipe = recipes.find((r) => r.id === id)
   const [servings, setServings] = useState<number | null>(null)
   const [done, setDone] = useState<Set<number>>(new Set())
@@ -23,8 +23,9 @@ export function RecipeDetailPage() {
   const n = servings ?? recipe.servings
   const ratio = n / recipe.servings
   const cost = recipeCost(recipe, ingredientMap, n, settings.price_coefficient)
-  const note = vesselNote(recipe.vessel, recipe.servings, n)
-  const unit: [string, string] = recipe.kind === 'gateau' ? ['part', 'parts'] : ['portion', 'portions']
+  const isCake = recipe.kind === 'gateau'
+  const note = vesselNote(recipe.mold_size ? `moule ${recipe.mold_size}` : recipe.vessel, recipe.servings, n, isCake ? 'parts' : 'portions')
+  const unit: [string, string] = isCake ? ['part', 'parts'] : ['portion', 'portions']
 
   const main = recipe.ingredients.filter((ri) => !ri.ingredient_id || !ingredientMap.get(ri.ingredient_id)?.is_staple)
   const staples = recipe.ingredients.filter((ri) => ri.ingredient_id && ingredientMap.get(ri.ingredient_id)?.is_staple)
@@ -41,9 +42,9 @@ export function RecipeDetailPage() {
   }
 
   const archive = async () => {
-    if (!confirm(`Supprimer « ${recipe.title} » ? Elle restera récupérable dans Supabase.`)) return
+    if (!confirm(`Supprimer définitivement « ${recipe.title} » ?`)) return
     await archiveRecipe(recipe.id)
-    nav('/')
+    nav(isCake ? '/gateaux' : '/')
   }
 
   return (
@@ -55,13 +56,20 @@ export function RecipeDetailPage() {
       <h1>{recipe.title}</h1>
       <p className="meta wrap">
         {recipe.category && <span className={`tag cat-${recipe.category}`}>{CATEGORY_LABEL[recipe.category]}</span>}
-        <span className="tag">{familyLabel(recipe.family)}</span>
-        {recipe.starch && recipe.starch !== 'aucun' && <span className="tag">{recipe.starch}</span>}
-        {recipe.lunchbox && <span className="tag good">🥡 Boîte à lunch</span>}
-        {recipe.reheats && <span className="tag good">♨️ Se réchauffe bien</span>}
-        {recipe.seasons.length < 4 && <span className={`tag ${recipe.seasons.includes(currentSeason()) ? 'good' : ''}`}>{recipe.seasons.map((s) => SEASON_LABEL[s]).join(', ')}</span>}
+        {isCake ? <span className="tag">🍰 Gâteau</span> : <span className="tag">{familyLabel(recipe.family)}</span>}
+        {isCake && recipe.mold_size && <span className="tag">Moule {recipe.mold_size}</span>}
+        {!isCake && recipe.starch && recipe.starch !== 'aucun' && <span className="tag">{recipe.starch}</span>}
+        {!isCake && recipe.lunchbox && <span className="tag good">🥡 Boîte à lunch</span>}
+        {!isCake && recipe.reheats && <span className="tag good">♨️ Se réchauffe bien</span>}
+        {!isCake && recipe.seasons.length < 4 && <span className={`tag ${recipe.seasons.includes(currentSeason()) ? 'good' : ''}`}>{recipe.seasons.map((s) => SEASON_LABEL[s]).join(', ')}</span>}
       </p>
 
+      {recipe.hidden && (
+        <div className="hidden-note">
+          <span>🙈 Fiche masquée : elle n’apparaît plus dans les listes ni dans les menus.</span>
+          <button className="btn small" onClick={() => toggleHidden(recipe)}>Ne plus masquer</button>
+        </div>
+      )}
       <FlagButtons recipe={recipe} big />
 
       <div className="stats">
@@ -73,8 +81,8 @@ export function RecipeDetailPage() {
 
       <section>
         <h2>Ingrédients</h2>
-        <ServingsPicker value={n} onChange={setServings} base={recipe.servings} unitLabel={unit} />
-        {recipe.kind === 'recette' && n === 4 && <p className="muted small center">2 portions pour le dîner, 2 pour le déjeuner du lendemain.</p>}
+        <ServingsPicker value={n} onChange={setServings} base={recipe.servings} unitLabel={unit} shortcuts={isCake ? [6, 8, 10, 12] : [2, 4, 6, 8]} />
+        {!isCake && n === 4 && <p className="muted small center">2 portions pour le dîner, 2 pour le déjeuner du lendemain.</p>}
         <ul className="ingredients">{main.map(row)}</ul>
         {staples.length > 0 && (
           <>
@@ -110,7 +118,8 @@ export function RecipeDetailPage() {
 
       <div className="actions">
         <Link className="btn" to={`/recette/${recipe.id}/modifier`}>Modifier la fiche</Link>
-        <button className="btn ghost danger" onClick={archive}>Supprimer</button>
+        <button className="btn ghost" onClick={() => toggleHidden(recipe)}>{recipe.hidden ? 'Ne plus masquer' : '🙈 Masquer (ne nous plaît pas)'}</button>
+        {!recipe.is_seed && <button className="btn ghost danger" onClick={archive}>Supprimer</button>}
       </div>
     </article>
   )

@@ -17,12 +17,12 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         <h3>{recipe.title}</h3>
         <p className="meta">
           {recipe.category && <span className={`tag cat-${recipe.category}`}>{CATEGORY_LABEL[recipe.category]}</span>}
-          <span>{familyLabel(recipe.family)}</span>
+          {recipe.kind === 'gateau' ? <span>{recipe.servings} parts{recipe.mold_size ? ` · ${recipe.mold_size}` : ''}</span> : <span>{familyLabel(recipe.family)}</span>}
         </p>
         <p className="meta">
           <span>⏱ {formatMinutes(time)}</span>
           <span>💶 {formatEuro(cost.total)}</span>
-          {recipe.lunchbox && <span title="Boîte à lunch">🥡</span>}
+          {recipe.kind === 'recette' && recipe.lunchbox && <span title="Boîte à lunch">🥡</span>}
         </p>
       </div>
       <FlagButtons recipe={recipe} />

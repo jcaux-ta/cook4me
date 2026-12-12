@@ -1,7 +1,7 @@
 // Valide les données de départ et génère :
 //  - src/seed/seed.json  (mode démo hors ligne de l'app)
 //  - supabase/seed.sql   (à exécuter une fois dans Supabase, après schema.sql)
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { INGREDIENTS } from '../data/ingredients.mjs'
 import { VIANDE } from '../data/recipes-viande.mjs'
 import { POISSON } from '../data/recipes-poisson.mjs'
@@ -13,7 +13,7 @@ const errors = []
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
 const FORBIDDEN = [/poivron/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
-  /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i]
+  /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i, /quinoa/i, /risotto/i, /endive/i]
 // Produits laitiers : seuls les fromages, le lait sans lactose et la crème de riz sont permis.
 const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
 
@@ -32,7 +32,7 @@ for (const r of recipes) {
 }
 for (const i of INGREDIENTS) {
   for (const re of FORBIDDEN) if (re.test(i.name)) errors.push(`Ingrédient ${i.id} : mot interdit (${re})`)
-  const name = i.name.replace(/\(sans beurre\)|\(sans lactose\)/g, '')
+  const name = i.name.replace(/\(sans beurre\)|\(sans lactose\)|.*sans lactose.*/g, '')
   for (const re of DAIRY) if (re.test(name)) errors.push(`Ingrédient ${i.id} : produit laitier non permis (${re})`)
 }
 
@@ -58,5 +58,8 @@ for (const r of recipes) {
 }
 sql += 'commit;\n'
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)
+// Fichier unique à coller dans Supabase pour passer à la version actuelle
+const migration = readFileSync(new URL('../supabase/migrations/002_gateaux_masquer.sql', import.meta.url), 'utf8')
+writeFileSync(new URL('../supabase/mise-a-jour-2.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n\n${migration}\n${sql}`)
 const counts = recipes.reduce((a, r) => ({ ...a, [r.category]: (a[r.category] || 0) + 1 }), {})
 console.log(`OK : ${INGREDIENTS.length} ingrédients, ${recipes.length} recettes`, counts)

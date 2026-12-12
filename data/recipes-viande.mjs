@@ -292,22 +292,6 @@ export const VIANDE = [
       'Mettre le poulet dans le plat, couvrir de purée et d’emmental. Gratiner 20 min.'],
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
-  R('Risotto au poulet et aux champignons', 'viande', 'risotto', 'riz', 'AH', 10, 30,
-    ['riz-rond 300', 'poulet-filet 400', 'champignon 300', 'oignon 1', 'vin-blanc 100', 'bouillon 2', 'parmesan 50', 'huile-olive 3cs', 'persil 0.5', 'poivre 0.5cc'],
-    ['Préparer 1 L de bouillon chaud. Dorer le poulet en dés dans 1 cs d’huile, réserver.',
-      'Faire revenir l’oignon et les champignons, ajouter le riz et le nacrer 2 min.',
-      'Déglacer au vin blanc, puis ajouter le bouillon louche par louche en remuant, pendant 18 min.',
-      'Ajouter le poulet, le parmesan et le reste d’huile. Parsemer de persil. Ajouter un peu d’eau au réchauffage.']),
-
-  R('Endives au jambon gratinées', 'viande', 'gratin', 'pommes de terre', 'H', 20, 40,
-    ['endive 1000', 'jambon-blanc 240', 'lait-sans-lactose 500', 'farine 40', 'huile-olive 3cs', 'emmental 100', 'muscade pincee', 'pomme-de-terre 600', 'sel 1cc', 'poivre 0.5cc'],
-    ['Cuire les endives entières 20 min à la vapeur, bien les presser pour retirer l’eau. Préchauffer le four à 200 °C.',
-      'Béchamel : huile et farine, puis le lait en fouettant. Assaisonner et ajouter la moitié de l’emmental.',
-      'Enrouler chaque endive dans une tranche de jambon et les ranger dans le plat.',
-      'Napper de béchamel, parsemer du reste d’emmental et gratiner 20 min.',
-      'Servir avec des pommes de terre vapeur.'],
-    { vessel: 'plat à gratin (30 × 20 cm)' }),
-
   R('Gnocchis poêlés, saucisse et épinards', 'viande', 'poelee', 'gnocchis', '*', 10, 20,
     ['gnocchi 800', 'saucisse-toulouse 400', 'epinards-frais 200', 'ail 2', 'tomate-cerise 250', 'parmesan 30', 'huile-olive 2cs', 'poivre 0.5cc'],
     ['Retirer la peau des saucisses et faire dorer la chair émiettée dans une grande poêle.',

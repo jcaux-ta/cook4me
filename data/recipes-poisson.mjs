@@ -55,13 +55,6 @@ export const POISSON = [
       'Déposer le cabillaud en gros morceaux, couvrir et cuire 8 min.',
       'Ajouter le jus de citron vert et la coriandre. Servir avec le riz.']),
 
-  R('Risotto aux crevettes et petits pois', 'poisson', 'risotto', 'riz', 'P', 10, 30,
-    ['riz-rond 300', 'crevettes 300', 'petits-pois 250', 'echalote 2', 'vin-blanc 100', 'bouillon 2', 'citron 1', 'parmesan 40', 'huile-olive 3cs', 'poivre 0.5cc'],
-    ['Préparer 1 L de bouillon chaud. Faire revenir les échalotes dans 2 cs d’huile, ajouter le riz et le nacrer.',
-      'Déglacer au vin blanc, puis ajouter le bouillon louche par louche pendant 18 min.',
-      'Ajouter les petits pois à mi-cuisson et les crevettes les 3 dernières minutes.',
-      'Hors du feu, ajouter le zeste et le jus du citron, le parmesan et le reste d’huile.']),
-
   R('Paella express aux crevettes et colin', 'poisson', 'riz-plat', 'riz', 'E', 20, 35,
     ['riz-rond 300', 'crevettes 250', 'colin 400', 'petits-pois 200', 'tomate 300', 'oignon 1', 'ail 2', 'paprika 2cc', 'curcuma 1cc', 'bouillon 2', 'citron 1', 'huile-olive 3cs', 'sel 0.5cc'],
     ['Faire revenir l’oignon et l’ail dans l’huile, ajouter les tomates en dés et cuire 5 min.',
@@ -179,9 +172,9 @@ export const POISSON = [
       'Ajouter les crevettes, la sauce soja et le miel, sauter 2 min.',
       'Ajouter le jus de citron vert et les cacahuètes concassées.']),
 
-  R('Bol de quinoa au saumon, épinards et citron', 'poisson', 'bol', 'quinoa', '*', 15, 20,
-    ['quinoa 250', 'saumon 400', 'epinards-frais 150', 'pois-chiches 1', 'citron 1', 'ail 1', 'sauce-soja 2cs', 'huile-olive 3cs', 'sel 0.5cc', 'poivre 0.5cc'],
-    ['Cuire le quinoa 12 min dans 2 fois son volume d’eau salée.',
+  R('Bol de boulgour au saumon, épinards et citron', 'poisson', 'bol', 'boulgour', '*', 15, 20,
+    ['boulgour 250', 'saumon 400', 'epinards-frais 150', 'pois-chiches 1', 'citron 1', 'ail 1', 'sauce-soja 2cs', 'huile-olive 3cs', 'sel 0.5cc', 'poivre 0.5cc'],
+    ['Cuire le boulgour 12 min dans 2 fois son volume d’eau salée.',
       'Cuire le saumon 4 min par face dans 1 cs d’huile, l’effeuiller.',
       'Faire tomber les épinards avec l’ail 2 min, ajouter les pois chiches.',
       'Mélanger le tout avec le jus du citron, la sauce soja et le reste d’huile. Se mange chaud ou froid.']),

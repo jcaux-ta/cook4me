@@ -1,4 +1,4 @@
--- Données de départ cook4me : 141 ingrédients et 107 recettes.
+-- Données de départ cook4me : 151 ingrédients et 102 recettes.
 -- Généré par scripts/build-seed.mjs. À exécuter après schema.sql. Peut être relancé sans doublon.
 
 begin;
@@ -51,7 +51,6 @@ insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is
   ('panais', 'Panais', 'Fruits et légumes', 'g', 3.5, null, 'au poids', false, false, null, null, null, null),
   ('celeri', 'Céleri branche', 'Fruits et légumes', 'piece', 0.25, 8, 'pied de céleri', false, false, null, 'branche', 'branches', null),
   ('fenouil', 'Fenouil', 'Fruits et légumes', 'piece', 1.3, 1, 'pièce', false, false, 'Fenouils', null, null, null),
-  ('endive', 'Endives', 'Fruits et légumes', 'g', 3.2, 1000, 'sachet de 1 kg', false, false, null, null, null, null),
   ('epinards-frais', 'Pousses d’épinards', 'Fruits et légumes', 'g', 10, 200, 'sachet de 200 g', false, false, null, null, null, null),
   ('citron', 'Citron', 'Fruits et légumes', 'piece', 0.5, 1, 'pièce', false, false, 'Citrons', null, null, null),
   ('citron-vert', 'Citron vert', 'Fruits et légumes', 'piece', 0.45, 1, 'pièce', false, false, 'Citrons verts', null, null, null),
@@ -86,10 +85,9 @@ insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is
   ('nouilles-riz', 'Nouilles de riz', 'Épicerie salée', 'g', 6, 400, 'paquet de 400 g', false, false, null, null, null, null),
   ('gnocchi', 'Gnocchis', 'Épicerie salée', 'g', 4, 500, 'paquet de 500 g', false, false, null, null, null, null),
   ('riz', 'Riz basmati', 'Épicerie salée', 'g', 3, 1000, 'paquet de 1 kg', false, false, null, null, null, null),
-  ('riz-rond', 'Riz à risotto (arborio)', 'Épicerie salée', 'g', 4, 500, 'paquet de 500 g', false, false, null, null, null, null),
+  ('riz-rond', 'Riz rond (paella)', 'Épicerie salée', 'g', 4, 500, 'paquet de 500 g', false, false, null, null, null, null),
   ('semoule', 'Semoule moyenne', 'Épicerie salée', 'g', 1.8, 1000, 'paquet de 1 kg', false, false, null, null, null, null),
   ('boulgour', 'Boulgour', 'Épicerie salée', 'g', 3, 500, 'paquet de 500 g', false, false, null, null, null, null),
-  ('quinoa', 'Quinoa', 'Épicerie salée', 'g', 7, 500, 'paquet de 500 g', false, false, null, null, null, null),
   ('polenta', 'Polenta précuite', 'Épicerie salée', 'g', 3.5, 500, 'paquet de 500 g', false, false, null, null, null, null),
   ('lentilles-vertes', 'Lentilles vertes', 'Épicerie salée', 'g', 3.5, 500, 'paquet de 500 g', false, false, null, null, null, null),
   ('lentilles-corail', 'Lentilles corail', 'Épicerie salée', 'g', 4.5, 500, 'paquet de 500 g', false, false, null, null, null, null),
@@ -144,6 +142,18 @@ insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is
   ('farine', 'Farine de blé', 'Épices et condiments', 'g', 1, 1000, 'paquet de 1 kg', true, false, null, null, null, 3),
   ('maizena', 'Fécule de maïs (Maïzena)', 'Épices et condiments', 'g', 6, 400, 'boîte de 400 g', true, false, null, null, null, 3),
   ('chapelure', 'Chapelure', 'Épices et condiments', 'g', 4, 250, 'paquet de 250 g', true, false, null, null, null, 2.5),
+  ('beurre-sans-lactose', 'Beurre doux sans lactose', 'Crèmerie et fromages', 'g', 14, 250, 'plaquette de 250 g', false, false, null, null, null, null),
+  ('chocolat-noir', 'Chocolat noir pâtissier', 'Épicerie salée', 'g', 14, 200, 'tablette de 200 g', false, false, null, null, null, null),
+  ('cacao', 'Cacao en poudre non sucré', 'Épicerie salée', 'g', 16, 250, 'boîte de 250 g', false, false, null, null, null, 2.5),
+  ('poudre-amande', 'Poudre d’amande', 'Épicerie salée', 'g', 18, 125, 'sachet de 125 g', false, false, null, null, null, 3),
+  ('noisettes', 'Noisettes en poudre', 'Épicerie salée', 'g', 20, 125, 'sachet de 125 g', false, false, null, null, null, 3),
+  ('sucre-glace', 'Sucre glace', 'Épicerie salée', 'g', 3, 500, 'paquet de 500 g', false, false, null, null, null, 3),
+  ('sucre-vanille', 'Sucre vanillé', 'Épicerie salée', 'piece', 0.15, 10, 'paquet de 10 sachets', false, false, null, 'sachet', 'sachets', null),
+  ('vanille-extrait', 'Extrait de vanille', 'Épicerie salée', 'ml', 60, 50, 'flacon de 5 cl', false, true, null, null, null, null),
+  ('banane', 'Banane', 'Fruits et légumes', 'piece', 0.3, 1, 'pièce', false, false, 'Bananes', null, null, null),
+  ('poire', 'Poire', 'Fruits et légumes', 'piece', 0.5, 1, 'pièce', false, false, 'Poires', null, null, null),
+  ('orange', 'Orange', 'Fruits et légumes', 'piece', 0.45, 1, 'pièce', false, false, 'Oranges', null, null, null),
+  ('fruits-rouges', 'Fruits rouges (surgelés)', 'Surgelés', 'g', 8, 500, 'sachet de 500 g', false, false, null, null, null, null),
   ('levure', 'Levure chimique', 'Épices et condiments', 'g', 12, 66, 'paquet de 6 sachets', true, false, null, null, null, 4)
 on conflict (id) do nothing;
 
@@ -876,42 +886,6 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'parmentier-de-patate-douce-au-poulet' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('risotto-au-poulet-et-aux-champignons', 'recette', 'Risotto au poulet et aux champignons', 'viande', 'risotto', 'riz', array['automne', 'hiver']::text[], 4, 10, 30, true, true, null, '["Préparer 1 L de bouillon chaud. Dorer le poulet en dés dans 1 cs d’huile, réserver.","Faire revenir l’oignon et les champignons, ajouter le riz et le nacrer 2 min.","Déglacer au vin blanc, puis ajouter le bouillon louche par louche en remuant, pendant 18 min.","Ajouter le poulet, le parmesan et le reste d’huile. Parsemer de persil. Ajouter un peu d’eau au réchauffage."]'::jsonb, true)
-on conflict (slug) do nothing;
-insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
-select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'riz-rond', 300::numeric, null, null),
-  (1, 'poulet-filet', 400::numeric, null, null),
-  (2, 'champignon', 300::numeric, null, null),
-  (3, 'oignon', 1::numeric, null, null),
-  (4, 'vin-blanc', 100::numeric, null, null),
-  (5, 'bouillon', 2::numeric, null, null),
-  (6, 'parmesan', 50::numeric, null, null),
-  (7, 'huile-olive', 3::numeric, 'cs', null),
-  (8, 'persil', 0.5::numeric, null, null),
-  (9, 'poivre', 0.5::numeric, 'cc', null)
-) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'risotto-au-poulet-et-aux-champignons' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
-
-insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('endives-au-jambon-gratinees', 'recette', 'Endives au jambon gratinées', 'viande', 'gratin', 'pommes de terre', array['hiver']::text[], 4, 20, 40, true, true, 'plat à gratin (30 × 20 cm)', '["Cuire les endives entières 20 min à la vapeur, bien les presser pour retirer l’eau. Préchauffer le four à 200 °C.","Béchamel : huile et farine, puis le lait en fouettant. Assaisonner et ajouter la moitié de l’emmental.","Enrouler chaque endive dans une tranche de jambon et les ranger dans le plat.","Napper de béchamel, parsemer du reste d’emmental et gratiner 20 min.","Servir avec des pommes de terre vapeur."]'::jsonb, true)
-on conflict (slug) do nothing;
-insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
-select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'endive', 1000::numeric, null, null),
-  (1, 'jambon-blanc', 240::numeric, null, null),
-  (2, 'lait-sans-lactose', 500::numeric, null, null),
-  (3, 'farine', 40::numeric, null, null),
-  (4, 'huile-olive', 3::numeric, 'cs', null),
-  (5, 'emmental', 100::numeric, null, null),
-  (6, 'muscade', 1::numeric, 'pincee', null),
-  (7, 'pomme-de-terre', 600::numeric, null, null),
-  (8, 'sel', 1::numeric, 'cc', null),
-  (9, 'poivre', 0.5::numeric, 'cc', null)
-) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'endives-au-jambon-gratinees' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
-
-insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('gnocchis-poeles-saucisse-et-epinards', 'recette', 'Gnocchis poêlés, saucisse et épinards', 'viande', 'poelee', 'gnocchis', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 20, true, true, null, '["Retirer la peau des saucisses et faire dorer la chair émiettée dans une grande poêle.","Ajouter l’huile et les gnocchis, les faire dorer 8 min en remuant.","Ajouter l’ail, les tomates cerises et les épinards, cuire 3 min jusqu’à ce que les épinards tombent.","Poivrer et parsemer de parmesan."]'::jsonb, true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
@@ -1139,24 +1113,6 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (11, 'sel', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'cabillaud-au-lait-de-coco-et-gingembre' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
-
-insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('risotto-aux-crevettes-et-petits-pois', 'recette', 'Risotto aux crevettes et petits pois', 'poisson', 'risotto', 'riz', array['printemps']::text[], 4, 10, 30, true, true, null, '["Préparer 1 L de bouillon chaud. Faire revenir les échalotes dans 2 cs d’huile, ajouter le riz et le nacrer.","Déglacer au vin blanc, puis ajouter le bouillon louche par louche pendant 18 min.","Ajouter les petits pois à mi-cuisson et les crevettes les 3 dernières minutes.","Hors du feu, ajouter le zeste et le jus du citron, le parmesan et le reste d’huile."]'::jsonb, true)
-on conflict (slug) do nothing;
-insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
-select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'riz-rond', 300::numeric, null, null),
-  (1, 'crevettes', 300::numeric, null, null),
-  (2, 'petits-pois', 250::numeric, null, null),
-  (3, 'echalote', 2::numeric, null, null),
-  (4, 'vin-blanc', 100::numeric, null, null),
-  (5, 'bouillon', 2::numeric, null, null),
-  (6, 'citron', 1::numeric, null, null),
-  (7, 'parmesan', 40::numeric, null, null),
-  (8, 'huile-olive', 3::numeric, 'cs', null),
-  (9, 'poivre', 0.5::numeric, 'cc', null)
-) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'risotto-aux-crevettes-et-petits-pois' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('paella-express-aux-crevettes-et-colin', 'recette', 'Paella express aux crevettes et colin', 'poisson', 'riz-plat', 'riz', array['ete']::text[], 4, 20, 35, true, true, null, '["Faire revenir l’oignon et l’ail dans l’huile, ajouter les tomates en dés et cuire 5 min.","Ajouter le riz, le paprika et le curcuma, remuer 2 min, puis verser 80 cl de bouillon chaud.","Cuire 15 min sans remuer. Ajouter le colin en morceaux et les petits pois, cuire 8 min.","Ajouter les crevettes, couvrir et laisser reposer 5 min. Servir avec des quartiers de citron."]'::jsonb, true)
@@ -1466,11 +1422,11 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'wok-de-crevettes-aux-legumes-et-riz' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('bol-de-quinoa-au-saumon-epinards-et-citron', 'recette', 'Bol de quinoa au saumon, épinards et citron', 'poisson', 'bol', 'quinoa', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 20, true, true, null, '["Cuire le quinoa 12 min dans 2 fois son volume d’eau salée.","Cuire le saumon 4 min par face dans 1 cs d’huile, l’effeuiller.","Faire tomber les épinards avec l’ail 2 min, ajouter les pois chiches.","Mélanger le tout avec le jus du citron, la sauce soja et le reste d’huile. Se mange chaud ou froid."]'::jsonb, true)
+values ('bol-de-boulgour-au-saumon-epinards-et-citron', 'recette', 'Bol de boulgour au saumon, épinards et citron', 'poisson', 'bol', 'boulgour', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 20, true, true, null, '["Cuire le boulgour 12 min dans 2 fois son volume d’eau salée.","Cuire le saumon 4 min par face dans 1 cs d’huile, l’effeuiller.","Faire tomber les épinards avec l’ail 2 min, ajouter les pois chiches.","Mélanger le tout avec le jus du citron, la sauce soja et le reste d’huile. Se mange chaud ou froid."]'::jsonb, true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'quinoa', 250::numeric, null, null),
+  (0, 'boulgour', 250::numeric, null, null),
   (1, 'saumon', 400::numeric, null, null),
   (2, 'epinards-frais', 150::numeric, null, null),
   (3, 'pois-chiches', 1::numeric, null, null),
@@ -1481,7 +1437,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (8, 'sel', 0.5::numeric, 'cc', null),
   (9, 'poivre', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'bol-de-quinoa-au-saumon-epinards-et-citron' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
+where recipes.slug = 'bol-de-boulgour-au-saumon-epinards-et-citron' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('cabillaud-au-paprika-fume-et-pommes-de-terre-roties', 'recette', 'Cabillaud au paprika fumé et pommes de terre rôties', 'poisson', 'roti-four', 'pommes de terre', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 40, true, true, 'grande plaque de four', '["Préchauffer le four à 200 °C. Mélanger les pommes de terre en quartiers et l’oignon avec 3 cs d’huile, la moitié du paprika et le sel.","Rôtir 25 min.","Ajouter les tomates cerises et le cabillaud, badigeonné du reste d’huile, de l’ail écrasé et du reste de paprika.","Cuire 12 à 15 min. Servir avec le citron et le persil."]'::jsonb, true)
@@ -1608,41 +1564,6 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (12, 'poivre', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'gratin-dauphinois-et-salade-de-lentilles' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
-
-insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('risotto-aux-champignons', 'recette', 'Risotto aux champignons', 'vegetarien', 'risotto', 'riz', array['automne', 'hiver']::text[], 4, 10, 30, true, true, null, '["Préparer 1 L de bouillon chaud. Faire dorer les champignons émincés dans 1 cs d’huile, réserver.","Faire revenir les échalotes et l’ail, ajouter le riz et le nacrer 2 min.","Déglacer au vin blanc, puis ajouter le bouillon louche par louche pendant 18 min.","Ajouter les champignons, le parmesan, le reste d’huile et le persil."]'::jsonb, true)
-on conflict (slug) do nothing;
-insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
-select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'riz-rond', 320::numeric, null, null),
-  (1, 'champignon', 500::numeric, null, null),
-  (2, 'echalote', 2::numeric, null, null),
-  (3, 'ail', 1::numeric, null, null),
-  (4, 'vin-blanc', 100::numeric, null, null),
-  (5, 'bouillon', 2::numeric, null, null),
-  (6, 'parmesan', 60::numeric, null, null),
-  (7, 'persil', 0.5::numeric, null, null),
-  (8, 'huile-olive', 3::numeric, 'cs', null),
-  (9, 'poivre', 0.5::numeric, 'cc', null)
-) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'risotto-aux-champignons' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
-
-insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('risotto-a-la-courge-butternut', 'recette', 'Risotto à la courge butternut', 'vegetarien', 'risotto', 'riz', array['automne', 'hiver']::text[], 4, 15, 30, true, true, null, '["Préparer 1 L de bouillon chaud. Éplucher la butternut et la couper en petits dés.","Faire revenir l’oignon et la courge 5 min dans 2 cs d’huile, ajouter le riz et le nacrer.","Déglacer au vin blanc, puis ajouter le bouillon louche par louche pendant 20 min.","Ajouter le parmesan, la muscade et le reste d’huile."]'::jsonb, true)
-on conflict (slug) do nothing;
-insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
-select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'riz-rond', 320::numeric, null, null),
-  (1, 'butternut', 700::numeric, null, null),
-  (2, 'oignon', 1::numeric, null, null),
-  (3, 'vin-blanc', 100::numeric, null, null),
-  (4, 'bouillon', 2::numeric, null, null),
-  (5, 'parmesan', 60::numeric, null, null),
-  (6, 'muscade', 1::numeric, 'pincee', null),
-  (7, 'huile-olive', 3::numeric, 'cs', null),
-  (8, 'poivre', 0.5::numeric, 'cc', null)
-) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'risotto-a-la-courge-butternut' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('quiche-aux-poireaux-et-au-chevre', 'recette', 'Quiche aux poireaux et au chèvre', 'vegetarien', 'quiche', 'pâte', array['automne', 'hiver']::text[], 4, 15, 40, true, true, 'moule à tarte (28 cm)', '["Préchauffer le four à 180 °C. Foncer le moule avec la pâte.","Faire fondre les poireaux émincés dans l’huile 12 min.","Battre les œufs avec le lait, la crème de riz, la muscade, le sel et le poivre.","Étaler les poireaux sur la pâte, verser l’appareil et disposer les rondelles de chèvre. Cuire 40 min."]'::jsonb, true)
@@ -2086,12 +2007,12 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'tarte-a-la-tomate-moutarde-et-lentilles' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('butternut-rotie-quinoa-et-feta', 'recette', 'Butternut rôtie, quinoa et feta', 'vegetarien', 'roti-four', 'quinoa', array['automne', 'hiver']::text[], 4, 15, 35, true, true, 'plaque de four', '["Préchauffer le four à 200 °C. Couper la butternut en cubes et l’oignon en quartiers.","Mélanger avec 3 cs d’huile, le cumin, le paprika, le miel, le sel et le poivre. Rôtir 35 min.","Cuire le quinoa 12 min.","Mélanger quinoa, légumes rôtis et épinards, ajouter la feta et le reste d’huile."]'::jsonb, true)
+values ('butternut-rotie-boulgour-et-feta', 'recette', 'Butternut rôtie, boulgour et feta', 'vegetarien', 'roti-four', 'boulgour', array['automne', 'hiver']::text[], 4, 15, 35, true, true, 'plaque de four', '["Préchauffer le four à 200 °C. Couper la butternut en cubes et l’oignon en quartiers.","Mélanger avec 3 cs d’huile, le cumin, le paprika, le miel, le sel et le poivre. Rôtir 35 min.","Cuire le boulgour 12 min.","Mélanger boulgour, légumes rôtis et épinards, ajouter la feta et le reste d’huile."]'::jsonb, true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
   (0, 'butternut', 1000::numeric, null, null),
-  (1, 'quinoa', 250::numeric, null, null),
+  (1, 'boulgour', 250::numeric, null, null),
   (2, 'feta', 150::numeric, null, null),
   (3, 'oignon-rouge', 1::numeric, null, null),
   (4, 'epinards-frais', 100::numeric, null, null),
@@ -2102,7 +2023,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (9, 'sel', 1::numeric, 'cc', null),
   (10, 'poivre', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'butternut-rotie-quinoa-et-feta' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
+where recipes.slug = 'butternut-rotie-boulgour-et-feta' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('cassoulet-vegetarien', 'recette', 'Cassoulet végétarien', 'vegetarien', 'mijote', 'haricots', array['hiver']::text[], 4, 15, 40, true, true, 'plat à gratin (30 × 20 cm)', '["Préchauffer le four à 180 °C. Faire revenir l’oignon, le poireau, l’ail, les carottes et les champignons dans 2 cs d’huile.","Ajouter les haricots égouttés, les tomates, le bouillon, le thym, le laurier et 20 cl d’eau.","Verser dans un plat, couvrir de chapelure mélangée au reste d’huile.","Cuire 35 min jusqu’à ce que le dessus soit doré."]'::jsonb, true)
@@ -2127,11 +2048,11 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'cassoulet-vegetarien' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
-values ('bol-de-quinoa-pois-chiches-rotis-et-legumes', 'recette', 'Bol de quinoa, pois chiches rôtis et légumes', 'vegetarien', 'bol', 'quinoa', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 30, true, true, 'plaque de four', '["Préchauffer le four à 200 °C. Rôtir les pois chiches et la patate douce en dés avec 2 cs d’huile, le cumin et le paprika 30 min.","Cuire le quinoa 12 min.","Préparer la sauce : jus de citron, sauce soja et reste d’huile.","Assembler quinoa, légumes rôtis, carottes râpées et épinards. Napper de sauce. Se mange chaud ou froid."]'::jsonb, true)
+values ('bol-de-boulgour-pois-chiches-rotis-et-legumes', 'recette', 'Bol de boulgour, pois chiches rôtis et légumes', 'vegetarien', 'bol', 'boulgour', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 15, 30, true, true, 'plaque de four', '["Préchauffer le four à 200 °C. Rôtir les pois chiches et la patate douce en dés avec 2 cs d’huile, le cumin et le paprika 30 min.","Cuire le boulgour 12 min.","Préparer la sauce : jus de citron, sauce soja et reste d’huile.","Assembler boulgour, légumes rôtis, carottes râpées et épinards. Napper de sauce. Se mange chaud ou froid."]'::jsonb, true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
-  (0, 'quinoa', 250::numeric, null, null),
+  (0, 'boulgour', 250::numeric, null, null),
   (1, 'pois-chiches', 2::numeric, null, null),
   (2, 'patate-douce', 500::numeric, null, null),
   (3, 'epinards-frais', 100::numeric, null, null),
@@ -2143,7 +2064,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (9, 'huile-olive', 4::numeric, 'cs', null),
   (10, 'sel', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
-where recipes.slug = 'bol-de-quinoa-pois-chiches-rotis-et-legumes' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
+where recipes.slug = 'bol-de-boulgour-pois-chiches-rotis-et-legumes' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, steps, is_seed)
 values ('gratin-de-patates-douces-et-epinards', 'recette', 'Gratin de patates douces et épinards', 'vegetarien', 'gratin', 'patate douce', array['automne', 'hiver']::text[], 4, 20, 45, true, true, 'plat à gratin (30 × 20 cm)', '["Préchauffer le four à 180 °C. Couper les patates douces en fines rondelles.","Faire revenir les épinards dégelés avec l’ail dans l’huile.","Battre les œufs avec la crème de riz, la muscade, le sel et le poivre.","Alterner patates douces et épinards dans le plat, verser la crème, ajouter le chèvre. Cuire 45 min."]'::jsonb, true)

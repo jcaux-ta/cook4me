@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { isDemo, resetDemo, signOut, supabase } from '../lib/store'
 
@@ -11,6 +12,8 @@ export function SettingsPage({ email }: { email: string | null }) {
     await saveSetting(k, v)
     setMsg('Enregistré.')
   }
+  const hidden = recipes.filter((r) => r.hidden).length
+  const disliked = recipes.filter((r) => r.disliked).length
   const liked = recipes.filter((r) => r.liked).length
   const pinned = recipes.filter((r) => r.pinned).length
 
@@ -32,8 +35,13 @@ export function SettingsPage({ email }: { email: string | null }) {
       </section>
 
       <section>
+        <h2>Ingrédients</h2>
+        <ul className="settings-links"><li><Link to="/prix"><span>🏷️ Prix et formats d’achat</span><span>›</span></Link></li></ul>
+      </section>
+
+      <section>
         <h2>Fiches</h2>
-        <p>{recipes.length} recettes · {liked} likée{liked > 1 ? 's' : ''} · {pinned} épinglée{pinned > 1 ? 's' : ''} pour le prochain menu</p>
+        <p>{recipes.length} recettes · {liked} likée{liked > 1 ? 's' : ''} · {pinned} épinglée{pinned > 1 ? 's' : ''} pour le prochain menu · {disliked} « bof » · {hidden} masquée{hidden > 1 ? 's' : ''}</p>
       </section>
 
       <section>
@@ -41,7 +49,7 @@ export function SettingsPage({ email }: { email: string | null }) {
         {isDemo ? (
           <>
             <p className="warn">Mode démo : les données restent sur cet appareil et ne sont pas partagées. Ajoute les clés Supabase pour partager à deux.</p>
-            <button className="btn ghost" onClick={() => { if (confirm('Remettre les 100 recettes de départ et effacer vos modifications sur cet appareil ?')) { resetDemo(); location.reload() } }}>Réinitialiser la démo</button>
+            <button className="btn ghost" onClick={() => { if (confirm('Remettre les recettes de départ et effacer vos modifications sur cet appareil ?')) { resetDemo(); location.reload() } }}>Réinitialiser la démo</button>
           </>
         ) : (
           <>

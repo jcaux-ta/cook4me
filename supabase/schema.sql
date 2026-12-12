@@ -82,13 +82,19 @@ create table if not exists recipes (
   image_url text,
   source text,                       -- texte collé, lien, TheMealDB…
   liked boolean not null default false,         -- mis de côté
+  disliked boolean not null default false,      -- « bof » : proposé moins souvent dans les menus
   pinned boolean not null default false,        -- imposé dans le prochain menu
+  hidden boolean not null default false,        -- masqué : plus dans les listes ni les menus (récupérable)
   archived boolean not null default false,
   is_seed boolean not null default false,
   created_by uuid default auth.uid(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Colonnes ajoutées après la première version (sans effet si elles existent déjà)
+alter table recipes add column if not exists disliked boolean not null default false;
+alter table recipes add column if not exists hidden boolean not null default false;
+
 create index if not exists recipes_kind_idx on recipes (kind) where not archived;
 
 create table if not exists recipe_ingredients (
@@ -217,3 +223,12 @@ create policy "membres modifient des photos" on storage.objects for update to au
 drop policy if exists "membres suppriment des photos" on storage.objects;
 create policy "membres suppriment des photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and is_member());
+
+-- ---------------------------------------------------------------------
+-- Droits d'accès pour l'app (les nouveaux projets Supabase ne les donnent
+-- plus automatiquement). Les règles « membres du foyer » ci-dessus filtrent
+-- toujours ce que chacun voit : un compte hors `members` ne voit rien.
+-- ---------------------------------------------------------------------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function is_member() to authenticated;

@@ -12,6 +12,8 @@ interface DataState {
   reload: () => Promise<void>
   toggleLike: (r: Recipe) => Promise<void>
   togglePin: (r: Recipe) => Promise<void>
+  toggleDislike: (r: Recipe) => Promise<void>
+  toggleHidden: (r: Recipe) => Promise<void>
   saveRecipe: (d: RecipeDraft) => Promise<Recipe>
   archiveRecipe: (id: string) => Promise<void>
   saveIngredient: (i: Ingredient) => Promise<void>
@@ -55,8 +57,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
     loading, error, recipes, ingredients, settings, reload,
     ingredientMap: new Map(ingredients.map((i) => [i.id, i])),
     async toggleLike(r) {
-      patch(r.id, { liked: !r.liked })
-      try { await store.setRecipeFlags(r.id, { liked: !r.liked }) } catch (e) { patch(r.id, { liked: r.liked }); throw e }
+      const next = { liked: !r.liked, disliked: r.liked ? r.disliked : false }
+      patch(r.id, next)
+      try { await store.setRecipeFlags(r.id, next) } catch (e) { patch(r.id, { liked: r.liked, disliked: r.disliked }); throw e }
+    },
+    async toggleDislike(r) {
+      const next = { disliked: !r.disliked, liked: r.disliked ? r.liked : false }
+      patch(r.id, next)
+      try { await store.setRecipeFlags(r.id, next) } catch (e) { patch(r.id, { liked: r.liked, disliked: r.disliked }); throw e }
+    },
+    async toggleHidden(r) {
+      // Une recette masquée n'est plus imposée au prochain menu.
+      const next = { hidden: !r.hidden, pinned: r.hidden ? r.pinned : false }
+      patch(r.id, next)
+      try { await store.setRecipeFlags(r.id, next) } catch (e) { patch(r.id, { hidden: r.hidden, pinned: r.pinned }); throw e }
     },
     async togglePin(r) {
       patch(r.id, { pinned: !r.pinned })

@@ -99,10 +99,26 @@ function stripWords(line: string, normalizedPrefix: string): string {
   return rest
 }
 
+/**
+ * Équivalences : un ingrédient courant est remplacé par sa version sans lactose
+ * (beurre, lait, crème), et quelques noms ambigus sont fixés.
+ */
+const ALIASES: Record<string, string> = {
+  'beurre': 'beurre-sans-lactose', 'beurre doux': 'beurre-sans-lactose', 'beurre demi sel': 'beurre-sans-lactose', 'beurre mou': 'beurre-sans-lactose', 'beurre fondu': 'beurre-sans-lactose',
+  'lait': 'lait-sans-lactose', 'lait entier': 'lait-sans-lactose', 'lait demi ecreme': 'lait-sans-lactose',
+  'creme': 'creme-riz', 'creme fraiche': 'creme-riz', 'creme liquide': 'creme-riz', 'creme epaisse': 'creme-riz', 'creme entiere': 'creme-riz',
+  'sucre': 'sucre', 'sucre semoule': 'sucre', 'sucre poudre': 'sucre', 'farine': 'farine', 'chocolat': 'chocolat-noir',
+}
+
 /** Trouve l'ingrédient du catalogue le plus proche du nom donné. */
 export function matchIngredient(name: string, catalogue: Ingredient[]): Ingredient | null {
   const target = words(name.replace(/\(.*?\)/g, '').split(/,| pour | coupe| hache| emince/)[0])
   if (!target.length) return null
+  const alias = ALIASES[target.join(' ')]
+  if (alias) {
+    const hit = catalogue.find((i) => i.id === alias)
+    if (hit) return hit
+  }
   let best: Ingredient | null = null
   let bestScore = 0
   for (const ing of catalogue) {
@@ -133,9 +149,10 @@ function parseDuration(text: string, label: RegExp): number | null {
 }
 
 /** Analyse un texte de recette trouvé ailleurs et le ramène à `targetServings` portions. */
-export function parseRecipeText(text: string, catalogue: Ingredient[], targetServings = 4): ParsedRecipe {
+/** `targetServings` null : on garde les quantités telles quelles (gâteaux). */
+export function parseRecipeText(text: string, catalogue: Ingredient[], targetServings: number | null = 4): ParsedRecipe {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
-  const servMatch = text.match(/pour\s+(\d+)\s*(personnes?|pers\.?|portions?|parts?|convives?)/i)
+  const servMatch = text.match(/pour\s+(\d+)\s*(personnes?|pers\.?|portions?|parts?|convives?|gourmands?)/i)
     ?? text.match(/(\d+)\s*(personnes?|portions?|parts?)\b/i)
     ?? text.match(/(?:portions?|parts?|personnes?)\s*:?\s*(\d+)/i)
   const servingsFound = servMatch ? Number(servMatch[1]) : null
@@ -164,7 +181,7 @@ export function parseRecipeText(text: string, catalogue: Ingredient[], targetSer
     } else stepLines.push(line)
   }
 
-  const ratio = servingsFound ? targetServings / servingsFound : 1
+  const ratio = servingsFound && targetServings ? targetServings / servingsFound : 1
   const ingredients: RecipeIngredient[] = []
   const unmatched: string[] = []
   ingLines.forEach((line, position) => {

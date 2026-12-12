@@ -63,3 +63,13 @@ Préparation
     expect(p.steps[0]).toBe('Préchauffer le four à 180 °C.')
   })
 })
+
+describe('gâteau collé', () => {
+  it('garde les quantités et le nombre de parts', () => {
+    const p = parseRecipeText(`Fondant au chocolat\nPour 8 parts\nIngrédients\n200 g de chocolat noir\n150 g de beurre\n4 œufs\n100 g de sucre\nPréparation\nFaire fondre le chocolat.`, ings, null)
+    expect(p.servingsFound).toBe(8)
+    expect(p.ingredients.find((i) => i.ingredient_id === 'chocolat-noir')?.quantity).toBe(200)
+    expect(p.ingredients.find((i) => i.ingredient_id === 'oeuf')?.quantity).toBe(4)
+    expect(p.ingredients.find((i) => i.ingredient_id === 'beurre-sans-lactose')?.quantity).toBe(150)
+  })
+})
