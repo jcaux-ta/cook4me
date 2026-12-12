@@ -114,6 +114,7 @@ export async function loadAll(): Promise<AllData> {
     price: i.price === null ? null : Number(i.price),
     pack_size: i.pack_size === null ? null : Number(i.pack_size),
     grams_per_cc: i.grams_per_cc === null ? null : Number(i.grams_per_cc),
+    piece_weight: i.piece_weight == null ? i.piece_weight : Number(i.piece_weight),
   }))
   return { ingredients, recipes, settings }
 }
@@ -187,7 +188,11 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
     d.ingredients = exists ? d.ingredients.map((i) => (i.id === ing.id ? ing : i)) : [...d.ingredients, ing]
     return demoSave(d)
   }
-  const { error } = await supabase.from('ingredients').upsert(ing)
+  // piece_weight n'existe qu'après la mise à jour 4 : on ne l'envoie que s'il sert
+  const row: Partial<Ingredient> = { ...ing }
+  if (row.piece_weight === undefined) delete row.piece_weight
+  const { error } = await supabase.from('ingredients').upsert(row)
+  if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
   if (error) throw new Error(error.message)
 }
 

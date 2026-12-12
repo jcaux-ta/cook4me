@@ -26,6 +26,7 @@ function itemDetail(i: ShoppingItem, ing: Ingredient | undefined): string | null
   const need = formatQuantity(ing.pack_size === 1 && i.packs ? i.packs : i.quantity, ing.unit as BaseUnit, ing)
   if (i.aisle === STAPLES_AISLE) return `pour la semaine : ${need}`
   if (i.packs && ing.pack_label && (ing.pack_size ?? 0) > 1) return `${i.packs} × ${ing.pack_label} · besoin ${need}`
+  if (ing.unit === 'piece' && ing.piece_weight && !i.packs) return `${need} · environ ${formatQuantity(Math.round(i.quantity * ing.piece_weight / 10) * 10, 'g')}`
   if (ing.unit === 'piece' && !ing.piece_singular) return `quantité : ${need}`
   return need
 }

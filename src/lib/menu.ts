@@ -166,7 +166,7 @@ export function weekCost(portions: Portion[], ingredients: Map<string, Ingredien
     if (toBuy > 0 && ing.pack_size) {
       packs = Math.ceil(toBuy / ing.pack_size - 1e-9)
       bought = packs * ing.pack_size
-    } else if (toBuy > 0 && ing.unit === 'piece') {
+    } else if (toBuy > 0 && ing.unit === 'piece' && !ing.piece_weight) {
       // À l'unité : on achète des pièces entières
       bought = Math.ceil(toBuy - 1e-9)
     }
