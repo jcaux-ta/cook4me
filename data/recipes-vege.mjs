@@ -17,7 +17,7 @@ export const VEGE = [
       'Ajouter les épinards et le jus de citron. Servir avec le riz.']),
 
   R('Chili sin carne', 'vegetarien', 'chili', 'riz', '*', 15, 35,
-    ['haricots-rouges 2', 'lentilles-vertes 150', 'tomates-concassees 2', 'mais 1', 'oignon 2', 'ail 2', 'carotte 200', 'cumin 2cc', 'piment 0.5cc', 'origan 1cc', 'riz 250', 'huile-olive 2cs', 'sel 1cc'],
+    ['haricots-rouges 2', 'lentilles-vertes 150', 'tomates-concassees 2', 'mais 1', 'oignon 2', 'ail 2', 'carotte 200', 'cumin 2cc', 'paprika 2cc', 'piment 0.5cc', 'origan 1cc', 'riz 250', 'huile-olive 2cs', 'sel 1cc'],
     ['Faire revenir les oignons, l’ail et la carotte râpée dans l’huile.',
       'Ajouter les épices, les lentilles rincées, les tomates et 50 cl d’eau. Cuire 25 min.',
       'Ajouter les haricots rouges et le maïs égouttés, cuire 10 min.',
@@ -69,8 +69,8 @@ export const VEGE = [
       'Servir avec une cuillère de pesto et du parmesan.']),
 
   R('Soupe de lentilles corail, carottes et cumin', 'vegetarien', 'soupe', 'lentilles', 'AH', 10, 25,
-    ['lentilles-corail 250', 'carotte 500', 'oignon 1', 'ail 1', 'cumin 2cc', 'lait-coco 200', 'bouillon 1', 'citron 0.5', 'coriandre 0.5', 'huile-olive 1cs', 'sel 1cc'],
-    ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin.',
+    ['lentilles-corail 250', 'carotte 500', 'oignon 1', 'ail 1', 'cumin 2cc', 'paprika 1cc', 'lait-coco 200', 'bouillon 1', 'citron 0.5', 'coriandre 0.5', 'huile-olive 1cs', 'sel 1cc'],
+    ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin et le paprika.',
       'Ajouter les carottes en rondelles, les lentilles, le bouillon et 1,2 L d’eau. Cuire 20 min.',
       'Mixer avec le lait de coco et le jus de citron.',
       'Servir avec la coriandre. Se transporte en thermos.']),
@@ -106,10 +106,10 @@ export const VEGE = [
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
   R('Tortilla de patatas', 'vegetarien', 'omelette', 'pommes de terre', '*', 15, 35,
-    ['pomme-de-terre 800', 'oeuf 8', 'oignon 2', 'huile-olive 6cs', 'haricots-verts 300', 'sel 1cc', 'poivre 0.5cc'],
+    ['pomme-de-terre 800', 'oeuf 8', 'oignon 2', 'huile-olive 6cs', 'paprika 1cc', 'haricots-verts 300', 'sel 1cc', 'poivre 0.5cc'],
     ['Couper les pommes de terre en fines lamelles et les oignons en fines tranches.',
       'Les cuire 20 min à feu doux dans l’huile, sans les dorer. Égoutter.',
-      'Battre les œufs, saler, poivrer, ajouter les pommes de terre et laisser reposer 5 min.',
+      'Battre les œufs avec le paprika, saler, poivrer, ajouter les pommes de terre et laisser reposer 5 min.',
       'Cuire dans une poêle huilée 8 min, retourner avec une assiette et cuire 4 min.',
       'Servir avec les haricots verts. Excellente froide en boîte à lunch.']),
 
@@ -122,14 +122,14 @@ export const VEGE = [
     { vessel: 'moule à manqué (24 cm)' }),
 
   R('Couscous aux légumes et pois chiches', 'vegetarien', 'couscous', 'semoule', '*', 25, 45,
-    ['carotte 300', 'courgette 400', 'navet 300', 'butternut 400', 'pois-chiches 2', 'oignon 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'raisins-secs 50', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
+    ['carotte 300', 'courgette 400', 'navet 300', 'butternut 400', 'pois-chiches 2', 'oignon 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'paprika 1cc', 'raisins-secs 50', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
     ['Faire revenir l’oignon dans 2 cs d’huile, ajouter les épices, le concentré et 1,2 L d’eau. Saler.',
       'Ajouter les carottes, les navets et la courge en morceaux, cuire 25 min.',
       'Ajouter les courgettes, les pois chiches et les raisins, cuire 15 min.',
       'Préparer la semoule avec le reste d’huile. Servir le bouillon à part.']),
 
   R('Tajine de légumes aux abricots', 'vegetarien', 'tajine', 'semoule', 'AH', 20, 40,
-    ['patate-douce 500', 'carotte 300', 'pois-chiches 2', 'abricots-secs 100', 'oignon 2', 'ail 2', 'ras-el-hanout 2cc', 'cannelle 0.5cc', 'miel 1cs', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
+    ['patate-douce 500', 'carotte 300', 'pois-chiches 2', 'abricots-secs 100', 'oignon 2', 'ail 2', 'ras-el-hanout 2cc', 'paprika 1cc', 'cannelle 0.5cc', 'miel 1cs', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
     ['Faire revenir les oignons et l’ail dans 2 cs d’huile avec les épices.',
       'Ajouter la patate douce et les carottes en morceaux, 40 cl d’eau, saler. Cuire 20 min à couvert.',
       'Ajouter les pois chiches, les abricots coupés et le miel. Cuire 15 min.',
@@ -151,8 +151,8 @@ export const VEGE = [
       'Ajouter les tomates cerises et le parmesan.']),
 
   R('Falafels au four et semoule aux herbes', 'vegetarien', 'boulettes', 'semoule', '*', 25, 25,
-    ['pois-chiches 3', 'oignon 1', 'ail 2', 'persil 1', 'coriandre 0.5', 'cumin 2cc', 'farine 3cs', 'semoule 250', 'tomate 300', 'citron 1', 'huile-olive 5cs', 'sel 1cc'],
-    ['Préchauffer le four à 200 °C. Mixer les pois chiches égouttés avec l’oignon, l’ail, les herbes, le cumin, la farine et le sel.',
+    ['pois-chiches 3', 'oignon 1', 'ail 2', 'persil 1', 'coriandre 0.5', 'cumin 2cc', 'paprika 1cc', 'farine 3cs', 'semoule 250', 'tomate 300', 'citron 1', 'huile-olive 5cs', 'sel 1cc'],
+    ['Préchauffer le four à 200 °C. Mixer les pois chiches égouttés avec l’oignon, l’ail, les herbes, le cumin, le paprika, la farine et le sel.',
       'Former des boulettes, les huiler (2 cs) et les cuire 25 min en les retournant à mi-cuisson.',
       'Préparer la semoule, ajouter les tomates en dés, le jus du citron et le reste d’huile.',
       'Servir les falafels sur la semoule.'],
@@ -194,7 +194,7 @@ export const VEGE = [
       'Cuire les œufs 6 min (mollets). Servir polenta, champignons, œuf et persil.']),
 
   R('Chou-fleur rôti au curcuma, pois chiches et boulgour', 'vegetarien', 'roti-four', 'boulgour', 'AH', 15, 35,
-    ['chou-fleur 1', 'pois-chiches 2', 'oignon-rouge 1', 'curcuma 1cc', 'cumin 1cc', 'boulgour 250', 'citron 1', 'persil 0.5', 'feta 100', 'huile-olive 4cs', 'sel 1cc'],
+    ['chou-fleur 1', 'pois-chiches 2', 'oignon-rouge 1', 'curcuma 1cc', 'paprika 1cc', 'cumin 1cc', 'boulgour 250', 'citron 1', 'persil 0.5', 'feta 100', 'huile-olive 4cs', 'sel 1cc'],
     ['Préchauffer le four à 210 °C. Mélanger le chou-fleur en fleurettes, les pois chiches, l’oignon et les épices avec 3 cs d’huile.',
       'Rôtir 30 min sur une plaque.',
       'Cuire le boulgour, l’assaisonner avec le jus du citron et le reste d’huile.',
@@ -225,9 +225,9 @@ export const VEGE = [
     { vessel: 'moule à tarte (28 cm)' }),
 
   R('Butternut rôtie, quinoa et feta', 'vegetarien', 'roti-four', 'quinoa', 'AH', 15, 35,
-    ['butternut 1000', 'quinoa 250', 'feta 150', 'oignon-rouge 1', 'epinards-frais 100', 'miel 1cs', 'cumin 1cc', 'huile-olive 4cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['butternut 1000', 'quinoa 250', 'feta 150', 'oignon-rouge 1', 'epinards-frais 100', 'miel 1cs', 'paprika 1cc', 'cumin 1cc', 'huile-olive 4cs', 'sel 1cc', 'poivre 0.5cc'],
     ['Préchauffer le four à 200 °C. Couper la butternut en cubes et l’oignon en quartiers.',
-      'Mélanger avec 3 cs d’huile, le cumin, le miel, le sel et le poivre. Rôtir 35 min.',
+      'Mélanger avec 3 cs d’huile, le cumin, le paprika, le miel, le sel et le poivre. Rôtir 35 min.',
       'Cuire le quinoa 12 min.',
       'Mélanger quinoa, légumes rôtis et épinards, ajouter la feta et le reste d’huile.'],
     { vessel: 'plaque de four' }),
@@ -241,8 +241,8 @@ export const VEGE = [
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
   R('Bol de quinoa, pois chiches rôtis et légumes', 'vegetarien', 'bol', 'quinoa', '*', 15, 30,
-    ['quinoa 250', 'pois-chiches 2', 'patate-douce 500', 'epinards-frais 100', 'carotte 200', 'cumin 1cc', 'citron 1', 'sauce-soja 2cs', 'huile-olive 4cs', 'sel 0.5cc'],
-    ['Préchauffer le four à 200 °C. Rôtir les pois chiches et la patate douce en dés avec 2 cs d’huile et le cumin 30 min.',
+    ['quinoa 250', 'pois-chiches 2', 'patate-douce 500', 'epinards-frais 100', 'carotte 200', 'paprika 2cc', 'cumin 1cc', 'citron 1', 'sauce-soja 2cs', 'huile-olive 4cs', 'sel 0.5cc'],
+    ['Préchauffer le four à 200 °C. Rôtir les pois chiches et la patate douce en dés avec 2 cs d’huile, le cumin et le paprika 30 min.',
       'Cuire le quinoa 12 min.',
       'Préparer la sauce : jus de citron, sauce soja et reste d’huile.',
       'Assembler quinoa, légumes rôtis, carottes râpées et épinards. Napper de sauce. Se mange chaud ou froid.'],
@@ -270,4 +270,11 @@ export const VEGE = [
       'Ajouter la patate douce en dés, les lentilles, le lait de coco et 40 cl d’eau. Saler et cuire 10 min.',
       'Ajouter le chou-fleur en petites fleurettes et cuire 15 min.',
       'Servir avec le riz et la coriandre.']),
+
+  R('Ragoût de pois chiches et épinards au paprika fumé', 'vegetarien', 'mijote', 'riz', 'AH', 10, 25,
+    ['pois-chiches 2', 'epinards-surgeles 400', 'tomates-concassees 1', 'pomme-de-terre 400', 'oignon 1', 'ail 3', 'paprika 2cc', 'cumin 1cc', 'oeuf 4', 'riz 200', 'huile-olive 3cs', 'sel 1cc'],
+    ['Faire revenir l’oignon et l’ail dans l’huile, ajouter le paprika et le cumin.',
+      'Ajouter les pommes de terre en petits dés, les tomates et 30 cl d’eau. Saler et cuire 15 min.',
+      'Ajouter les pois chiches et les épinards, cuire 8 min.',
+      'Cuire les œufs durs 10 min. Servir le ragoût avec le riz et les œufs coupés en deux.']),
 ]

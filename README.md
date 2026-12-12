@@ -30,7 +30,7 @@ et la clé **publique** (publishable ou anon). La clé secrète / service_role n
 ## Base Supabase
 
 1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
-2. `supabase/seed.sql` : 141 ingrédients avec prix et formats d’achat, 103 recettes de départ.
+2. `supabase/seed.sql` : 141 ingrédients avec prix et formats d’achat, 107 recettes de départ.
 3. `supabase/members.sql` : vos deux e-mails (à adapter).
 
 Les trois fichiers se relancent sans créer de doublons.

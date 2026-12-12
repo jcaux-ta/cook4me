@@ -14,11 +14,11 @@ export const VIANDE = [
       'Pendant ce temps, cuire le riz. Servir parsemé de coriandre.']),
 
   R('Cuisses de poulet rôties, pommes de terre et carottes', 'viande', 'roti-four', 'pommes de terre', 'AH', 15, 50,
-    ['poulet-cuisse 1200 | 4 cuisses', 'pomme-de-terre 800', 'carotte 500', 'oignon 2', 'ail 4', 'thym 1cc', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['poulet-cuisse 1200 | 4 cuisses', 'pomme-de-terre 800', 'carotte 500', 'oignon 2', 'ail 4', 'paprika 2cc', 'thym 1cc', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
     ['Préchauffer le four à 200 °C.',
       'Couper les pommes de terre et les carottes en morceaux, les oignons en quartiers.',
-      'Tout mettre dans un grand plat avec l’ail en chemise, l’huile, le thym, le sel et le poivre. Mélanger.',
-      'Poser les cuisses de poulet par-dessus, peau vers le haut, et saler.',
+      'Tout mettre dans un grand plat avec l’ail en chemise, l’huile, le thym, la moitié du paprika, le sel et le poivre. Mélanger.',
+      'Poser les cuisses de poulet par-dessus, peau vers le haut, les frotter avec le reste du paprika et saler.',
       'Enfourner 50 min, en arrosant les légumes à mi-cuisson.'],
     { vessel: 'grand plat à four (35 × 25 cm)' }),
 
@@ -72,7 +72,7 @@ export const VIANDE = [
       'Cuire les spaghetti al dente, les mélanger à la sauce et servir avec le parmesan.']),
 
   R('Tajine de poulet aux citrons et olives', 'viande', 'tajine', 'semoule', '*', 20, 50,
-    ['poulet-haut-cuisse 1000', 'oignon 2', 'ail 2', 'citron 1', 'olives-vertes 120', 'ras-el-hanout 2cc', 'curcuma 1cc', 'gingembre-moulu 0.5cc', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
+    ['poulet-haut-cuisse 1000', 'oignon 2', 'ail 2', 'citron 1', 'olives-vertes 120', 'ras-el-hanout 2cc', 'paprika 1cc', 'curcuma 1cc', 'gingembre-moulu 0.5cc', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
     ['Faire dorer les hauts de cuisse dans 2 cs d’huile, puis les réserver.',
       'Faire fondre les oignons émincés et l’ail, ajouter les épices.',
       'Remettre le poulet, ajouter 30 cl d’eau, le citron en quartiers, saler. Couvrir et mijoter 40 min.',
@@ -80,7 +80,7 @@ export const VIANDE = [
       'Préparer la semoule avec le reste d’huile et servir avec la coriandre.']),
 
   R('Couscous au poulet et aux légumes', 'viande', 'couscous', 'semoule', '*', 25, 50,
-    ['poulet-cuisse 1000', 'carotte 300', 'courgette 400', 'navet 300', 'oignon 1', 'pois-chiches 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'cumin 1cc', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
+    ['poulet-cuisse 1000', 'carotte 300', 'courgette 400', 'navet 300', 'oignon 1', 'pois-chiches 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'paprika 1cc', 'cumin 1cc', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
     ['Faire dorer le poulet dans 2 cs d’huile dans une grande cocotte, ajouter l’oignon émincé.',
       'Ajouter les épices, le concentré et 1,2 L d’eau. Saler et cuire 15 min.',
       'Ajouter les carottes et les navets en tronçons, cuire 20 min.',
@@ -136,8 +136,8 @@ export const VIANDE = [
     { vessel: 'moule à tarte (28 cm)' }),
 
   R('Boulettes de bœuf à la tomate et semoule', 'viande', 'boulettes', 'semoule', '*', 25, 30,
-    ['boeuf-hache 500', 'oeuf 1', 'chapelure 40', 'oignon 1', 'ail 2', 'persil 0.5', 'cumin 1cc', 'tomates-concassees 2', 'courgette 300', 'semoule 300', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
-    ['Mélanger le bœuf, l’œuf, la chapelure, la moitié du persil haché, le cumin, le sel et le poivre. Former une vingtaine de boulettes.',
+    ['boeuf-hache 500', 'oeuf 1', 'chapelure 40', 'oignon 1', 'ail 2', 'persil 0.5', 'paprika 1cc', 'cumin 1cc', 'tomates-concassees 2', 'courgette 300', 'semoule 300', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Mélanger le bœuf, l’œuf, la chapelure, la moitié du persil haché, le cumin, le paprika, le sel et le poivre. Former une vingtaine de boulettes.',
       'Les faire dorer dans 1 cs d’huile, puis réserver.',
       'Faire revenir l’oignon et l’ail, ajouter les courgettes en dés et les tomates. Cuire 10 min.',
       'Remettre les boulettes dans la sauce et mijoter 15 min.',
@@ -201,11 +201,11 @@ export const VIANDE = [
       'Ajouter les pommes de terre et cuire 25 min. Servir avec de la moutarde ; garder le bouillon pour une soupe.']),
 
   R('Mafé de poulet', 'viande', 'curry', 'riz', 'AH', 20, 50,
-    ['poulet-haut-cuisse 1000', 'beurre-cacahuete 120', 'tomates-concassees 1', 'concentre-tomate 30', 'patate-douce 400', 'carotte 200', 'oignon 2', 'ail 2', 'piment pincee', 'bouillon 1', 'riz 300', 'huile-neutre 2cs', 'sel 0.5cc'],
+    ['poulet-haut-cuisse 1000', 'beurre-cacahuete 120', 'tomates-concassees 1', 'concentre-tomate 30', 'patate-douce 400', 'carotte 200', 'oignon 2', 'ail 2', 'paprika 1cc', 'piment pincee', 'bouillon 1', 'riz 300', 'huile-neutre 2cs', 'sel 0.5cc'],
     ['Faire dorer le poulet dans l’huile, ajouter les oignons et l’ail.',
       'Ajouter les tomates, le concentré, le bouillon et 50 cl d’eau. Cuire 15 min.',
       'Délayer le beurre de cacahuète dans un peu de sauce et l’incorporer.',
-      'Ajouter la patate douce et les carottes en morceaux, le piment. Cuire 35 min à feu doux en remuant.',
+      'Ajouter la patate douce et les carottes en morceaux, le paprika et le piment. Cuire 35 min à feu doux en remuant.',
       'Servir avec le riz.']),
 
   R('Poulet à la provençale', 'viande', 'mijote', 'riz', 'E', 20, 40,
@@ -239,9 +239,9 @@ export const VIANDE = [
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
   R('Moussaka sans lactose', 'viande', 'gratin', 'pommes de terre', 'E', 30, 50,
-    ['aubergine 800', 'pomme-de-terre 400', 'boeuf-hache 500', 'oignon 1', 'ail 2', 'tomates-concassees 1', 'cannelle 0.5cc', 'lait-sans-lactose 400', 'farine 35', 'oeuf 1', 'parmesan 30', 'huile-olive 6cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['aubergine 800', 'pomme-de-terre 400', 'boeuf-hache 500', 'oignon 1', 'ail 2', 'tomates-concassees 1', 'paprika 1cc', 'cannelle 0.5cc', 'lait-sans-lactose 400', 'farine 35', 'oeuf 1', 'parmesan 30', 'huile-olive 6cs', 'sel 1cc', 'poivre 0.5cc'],
     ['Couper les aubergines et les pommes de terre en tranches, les badigeonner de 3 cs d’huile et les rôtir 20 min à 200 °C.',
-      'Faire revenir l’oignon, l’ail et le bœuf, ajouter les tomates et la cannelle, cuire 15 min.',
+      'Faire revenir l’oignon, l’ail et le bœuf, ajouter les tomates, le paprika et la cannelle, cuire 15 min.',
       'Béchamel : 3 cs d’huile, la farine puis le lait. Hors du feu, ajouter l’œuf battu.',
       'Monter : pommes de terre, aubergines, viande, aubergines, béchamel, parmesan.',
       'Cuire 30 min à 180 °C. Laisser reposer 10 min.'],
@@ -277,10 +277,10 @@ export const VIANDE = [
       'Ajouter les nouilles, le bœuf, la sauce soja et le miel. Sauter 2 min et finir avec l’huile de sésame.']),
 
   R('Cassoulet express', 'viande', 'mijote', 'haricots', 'AH', 15, 45,
-    ['saucisse-toulouse 600', 'canard-confit 2', 'haricots-blancs 3', 'tomates-concassees 1', 'carotte 200', 'oignon 1', 'ail 3', 'thym 1cc', 'laurier 1', 'chapelure 30', 'poivre 0.5cc'],
+    ['saucisse-toulouse 600', 'canard-confit 2', 'haricots-blancs 3', 'tomates-concassees 1', 'carotte 200', 'oignon 1', 'ail 3', 'paprika 1cc', 'thym 1cc', 'laurier 1', 'chapelure 30', 'poivre 0.5cc'],
     ['Préchauffer le four à 180 °C. Dorer les saucisses en tronçons et les cuisses de canard dans leur graisse.',
       'Faire revenir l’oignon, l’ail et les carottes en dés dans la même cocotte.',
-      'Ajouter les haricots égouttés, les tomates, le thym, le laurier et 20 cl d’eau. Remettre les viandes (canard effiloché).',
+      'Ajouter les haricots égouttés, les tomates, le paprika, le thym, le laurier et 20 cl d’eau. Remettre les viandes (canard effiloché).',
       'Saupoudrer de chapelure et enfourner 35 min.'],
     { vessel: 'cocotte allant au four' }),
 
@@ -317,15 +317,29 @@ export const VIANDE = [
 
   R('Pâtes au chorizo et à la tomate', 'viande', 'pates', 'pâtes', '*', 10, 20,
     ['pates 400', 'chorizo 150', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'epinards-frais 100', 'parmesan 30', 'huile-olive 1cs', 'sel 0.5cc'],
-    ['Faire revenir le chorizo en rondelles à sec 3 min, puis l\u2019oignon et l\u2019ail dans l\u2019huile.',
+    ['Faire revenir le chorizo en rondelles à sec 3 min, puis l’oignon et l’ail dans l’huile.',
       'Ajouter les tomates et mijoter 12 min.',
       'Ajouter les épinards et les laisser tomber 2 min.',
       'Mélanger avec les pâtes cuites al dente et parsemer de parmesan.']),
 
   R('Riz au poulet et chorizo', 'viande', 'riz-plat', 'riz', '*', 15, 35,
     ['riz 300', 'poulet-haut-cuisse 800', 'chorizo 120', 'oignon 1', 'ail 2', 'tomates-concassees 1', 'petits-pois 200', 'paprika 1cc', 'bouillon 1', 'citron 1', 'huile-olive 2cs', 'sel 0.5cc'],
-    ['Dorer le poulet en morceaux dans l\u2019huile, puis le chorizo en rondelles. Réserver.',
-      'Faire revenir l\u2019oignon et l\u2019ail, ajouter le paprika, le riz et les tomates.',
+    ['Dorer le poulet en morceaux dans l’huile, puis le chorizo en rondelles. Réserver.',
+      'Faire revenir l’oignon et l’ail, ajouter le paprika, le riz et les tomates.',
       'Verser 70 cl de bouillon chaud, remettre le poulet et le chorizo, cuire 18 min à couvert.',
       'Ajouter les petits pois, cuire 5 min et servir avec le citron.']),
+
+  R('Goulash de bœuf', 'viande', 'mijote', 'pommes de terre', 'AH', 20, 120,
+    ['boeuf-braiser 800', 'oignon 3', 'ail 2', 'paprika 3cs', 'cumin 1cc', 'concentre-tomate 40', 'tomates-concassees 1', 'carotte 300', 'pomme-de-terre 700', 'bouillon 1', 'laurier 1', 'huile-neutre 2cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Saisir la viande en cubes dans l’huile, en plusieurs fois. Réserver.',
+      'Faire fondre les oignons émincés 10 min, ajouter l’ail, le paprika et le cumin, remuer 1 min sans laisser brûler.',
+      'Remettre la viande, ajouter le concentré, les tomates, le bouillon, le laurier et 60 cl d’eau. Couvrir et mijoter 1 h 15.',
+      'Ajouter les carottes et les pommes de terre en morceaux, cuire 40 min. Encore meilleur réchauffé.']),
+
+  R('Poulet au paprika et crème de riz', 'viande', 'mijote', 'riz', '*', 15, 35,
+    ['poulet-haut-cuisse 1000', 'oignon 2', 'ail 1', 'paprika 2cs', 'tomates-concassees 1', 'creme-riz 200', 'bouillon 1', 'riz 300', 'persil 0.5', 'huile-neutre 2cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Dorer le poulet dans l’huile, réserver.',
+      'Faire revenir les oignons 8 min, ajouter l’ail et le paprika.',
+      'Ajouter les tomates, le bouillon et 20 cl d’eau, remettre le poulet. Couvrir et cuire 25 min.',
+      'Ajouter la crème de riz, réduire 5 min. Servir avec le riz et le persil.']),
 ]

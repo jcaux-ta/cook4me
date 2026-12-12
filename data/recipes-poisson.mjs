@@ -19,8 +19,8 @@ export const POISSON = [
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
   R('Saumon au four, pommes de terre et haricots verts', 'poisson', 'roti-four', 'pommes de terre', '*', 15, 35,
-    ['saumon 500', 'pomme-de-terre 900', 'haricots-verts 400', 'citron 1', 'ail 2', 'herbes-provence 1cc', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
-    ['Préchauffer le four à 200 °C. Couper les pommes de terre en quartiers, les mélanger avec 2 cs d’huile, les herbes et le sel.',
+    ['saumon 500', 'pomme-de-terre 900', 'haricots-verts 400', 'citron 1', 'ail 2', 'paprika 1cc', 'herbes-provence 1cc', 'huile-olive 3cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Préchauffer le four à 200 °C. Couper les pommes de terre en quartiers, les mélanger avec 2 cs d’huile, le paprika, les herbes et le sel.',
       'Rôtir 20 min.',
       'Ajouter les haricots verts, les pavés de saumon, l’ail et les rondelles de citron, arroser du reste d’huile.',
       'Cuire encore 15 min. Poivrer au moment de servir.'],
@@ -63,15 +63,15 @@ export const POISSON = [
       'Hors du feu, ajouter le zeste et le jus du citron, le parmesan et le reste d’huile.']),
 
   R('Paella express aux crevettes et colin', 'poisson', 'riz-plat', 'riz', 'E', 20, 35,
-    ['riz-rond 300', 'crevettes 250', 'colin 400', 'petits-pois 200', 'tomate 300', 'oignon 1', 'ail 2', 'curcuma 1cc', 'bouillon 2', 'citron 1', 'huile-olive 3cs', 'sel 0.5cc'],
+    ['riz-rond 300', 'crevettes 250', 'colin 400', 'petits-pois 200', 'tomate 300', 'oignon 1', 'ail 2', 'paprika 2cc', 'curcuma 1cc', 'bouillon 2', 'citron 1', 'huile-olive 3cs', 'sel 0.5cc'],
     ['Faire revenir l’oignon et l’ail dans l’huile, ajouter les tomates en dés et cuire 5 min.',
-      'Ajouter le riz et le curcuma, remuer 2 min, puis verser 80 cl de bouillon chaud.',
+      'Ajouter le riz, le paprika et le curcuma, remuer 2 min, puis verser 80 cl de bouillon chaud.',
       'Cuire 15 min sans remuer. Ajouter le colin en morceaux et les petits pois, cuire 8 min.',
       'Ajouter les crevettes, couvrir et laisser reposer 5 min. Servir avec des quartiers de citron.']),
 
   R('Tajine de poisson aux pommes de terre', 'poisson', 'tajine', 'pommes de terre', '*', 20, 35,
-    ['colin 600', 'pomme-de-terre 600', 'tomate 400', 'carotte 200', 'citron 1', 'ail 3', 'cumin 1cc', 'curcuma 1cc', 'coriandre 1', 'olives-vertes 80', 'huile-olive 3cs', 'sel 1cc'],
-    ['Préparer la marinade : coriandre hachée, ail, cumin, curcuma, jus de citron, huile et sel. Y enrober le poisson.',
+    ['colin 600', 'pomme-de-terre 600', 'tomate 400', 'carotte 200', 'citron 1', 'ail 3', 'cumin 1cc', 'paprika 1cc', 'curcuma 1cc', 'coriandre 1', 'olives-vertes 80', 'huile-olive 3cs', 'sel 1cc'],
+    ['Préparer la marinade : coriandre hachée, ail, cumin, paprika, curcuma, jus de citron, huile et sel. Y enrober le poisson.',
       'Disposer dans une cocotte les pommes de terre en rondelles, les carottes, puis les tomates.',
       'Ajouter 15 cl d’eau, couvrir et cuire 20 min.',
       'Poser le poisson et les olives dessus, napper du reste de marinade, cuire 12 min à couvert.']),
@@ -101,9 +101,9 @@ export const POISSON = [
     { vessel: 'plat à gratin (30 × 20 cm)' }),
 
   R('Galettes de thon et pommes de terre', 'poisson', 'galettes', 'pommes de terre', '*', 25, 25,
-    ['pomme-de-terre 800', 'thon-boite 3', 'oeuf 2', 'oignon 1', 'persil 0.5', 'citron 1', 'chapelure 60', 'haricots-verts 400', 'huile-neutre 4cs', 'sel 0.5cc', 'poivre 0.5cc'],
+    ['pomme-de-terre 800', 'thon-boite 3', 'oeuf 2', 'oignon 1', 'persil 0.5', 'citron 1', 'chapelure 60', 'haricots-verts 400', 'huile-neutre 4cs', 'paprika 1cc', 'sel 0.5cc', 'poivre 0.5cc'],
     ['Cuire les pommes de terre 20 min à l’eau et les écraser.',
-      'Mélanger avec le thon, les œufs, l’oignon et le persil hachés, le zeste du citron, le sel et le poivre.',
+      'Mélanger avec le thon, les œufs, l’oignon et le persil hachés, le zeste du citron, le paprika, le sel et le poivre.',
       'Former 12 galettes et les passer dans la chapelure.',
       'Les dorer 3 min par face dans l’huile. Servir avec les haricots verts et le citron. Se réchauffent au four ou à la poêle.']),
 
@@ -122,9 +122,9 @@ export const POISSON = [
       'Ajouter le riz et le reste d’huile, sauter 4 min, puis les crevettes, les œufs, la sauce soja et l’huile de sésame.']),
 
   R('Chaudrée de poisson au maïs', 'poisson', 'soupe', 'pommes de terre', 'AH', 15, 30,
-    ['colin 500', 'pomme-de-terre 600', 'mais 1', 'poireau 1', 'carotte 200', 'lait-sans-lactose 500', 'bouillon 1', 'thym 0.5cc', 'ciboulette 0.5', 'huile-olive 1cs', 'sel 0.5cc', 'poivre 0.5cc'],
+    ['colin 500', 'pomme-de-terre 600', 'mais 1', 'poireau 1', 'carotte 200', 'lait-sans-lactose 500', 'bouillon 1', 'paprika 1cc', 'thym 0.5cc', 'ciboulette 0.5', 'huile-olive 1cs', 'sel 0.5cc', 'poivre 0.5cc'],
     ['Faire revenir le poireau et la carotte en dés dans l’huile 5 min.',
-      'Ajouter les pommes de terre en cubes, le bouillon, le thym et 50 cl d’eau. Cuire 15 min.',
+      'Ajouter les pommes de terre en cubes, le bouillon, le paprika, le thym et 50 cl d’eau. Cuire 15 min.',
       'Ajouter le lait, le maïs égoutté et le colin en morceaux. Cuire 8 min à frémissement.',
       'Écraser grossièrement quelques pommes de terre pour épaissir, ajouter la ciboulette. Se transporte bien en bocal ou en thermos.']),
 
@@ -144,8 +144,8 @@ export const POISSON = [
     { vessel: 'plaque de four' }),
 
   R('Cabillaud à la tomate et aux pois chiches', 'poisson', 'mijote', 'légumineuses', '*', 15, 25,
-    ['cabillaud 500', 'pois-chiches 2', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'cumin 1cc', 'epinards-frais 150', 'citron 0.5', 'huile-olive 2cs', 'sel 1cc', 'poivre 0.5cc'],
-    ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin.',
+    ['cabillaud 500', 'pois-chiches 2', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'cumin 1cc', 'paprika 1cc', 'epinards-frais 150', 'citron 0.5', 'huile-olive 2cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin et le paprika.',
       'Ajouter les tomates et les pois chiches égouttés, mijoter 12 min.',
       'Ajouter les épinards, puis poser le cabillaud en morceaux. Couvrir et cuire 8 min.',
       'Arroser de jus de citron.']),
@@ -166,7 +166,7 @@ export const POISSON = [
       'Préparer la semoule avec le reste d’huile, servir avec le persil et un trait de citron.']),
 
   R('Couscous de poisson', 'poisson', 'couscous', 'semoule', '*', 20, 35,
-    ['colin 600', 'carotte 300', 'courgette 300', 'navet 200', 'pois-chiches 1', 'oignon 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
+    ['colin 600', 'carotte 300', 'courgette 300', 'navet 200', 'pois-chiches 1', 'oignon 1', 'concentre-tomate 30', 'ras-el-hanout 2cc', 'paprika 1cc', 'coriandre 0.5', 'semoule 300', 'huile-olive 3cs', 'sel 1cc'],
     ['Faire revenir l’oignon dans 2 cs d’huile, ajouter les épices, le concentré et 1 L d’eau. Saler.',
       'Ajouter les carottes et les navets, cuire 15 min, puis les courgettes et les pois chiches, 10 min.',
       'Déposer le poisson en gros morceaux dans le bouillon et cuire 8 min à frémissement.',
@@ -185,4 +185,12 @@ export const POISSON = [
       'Cuire le saumon 4 min par face dans 1 cs d’huile, l’effeuiller.',
       'Faire tomber les épinards avec l’ail 2 min, ajouter les pois chiches.',
       'Mélanger le tout avec le jus du citron, la sauce soja et le reste d’huile. Se mange chaud ou froid.']),
+
+  R('Cabillaud au paprika fumé et pommes de terre rôties', 'poisson', 'roti-four', 'pommes de terre', '*', 15, 40,
+    ['cabillaud 600', 'pomme-de-terre 900', 'oignon-rouge 1', 'ail 3', 'paprika 2cc', 'tomate-cerise 250', 'citron 1', 'persil 0.5', 'huile-olive 4cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['Préchauffer le four à 200 °C. Mélanger les pommes de terre en quartiers et l’oignon avec 3 cs d’huile, la moitié du paprika et le sel.',
+      'Rôtir 25 min.',
+      'Ajouter les tomates cerises et le cabillaud, badigeonné du reste d’huile, de l’ail écrasé et du reste de paprika.',
+      'Cuire 12 à 15 min. Servir avec le citron et le persil.'],
+    { vessel: 'grande plaque de four' }),
 ]
