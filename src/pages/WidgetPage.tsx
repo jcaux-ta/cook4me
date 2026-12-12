@@ -27,7 +27,7 @@ export function WidgetPage() {
   return (
     <div className="page widget-page">
       <header className="page-head"><h1>Widget iPhone</h1><Link to="/reglages" className="link">‹ Réglages</Link></header>
-      <p className="muted">Sur l’écran d’accueil : <strong>Midi</strong> (les restes de la veille), <strong>Ce soir</strong>, demain soir et le gâteau de la semaine. Un toucher ouvre la recette.</p>
+      <p className="muted">Sur l’écran d’accueil : <strong>Midi</strong> (les restes de la veille), <strong>Ce soir</strong> et le <strong>gâteau</strong> de la semaine. Un toucher ouvre la recette.</p>
 
       <ol className="steps">
         <li>

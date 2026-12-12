@@ -1,5 +1,5 @@
 // cook4me : widget « menu du jour » pour Scriptable (iPhone)
-// Midi : les restes du dîner de la veille · Ce soir : le plat du jour
+// Midi : les restes du dîner de la veille · Ce soir : le plat du jour · le gâteau de la semaine
 // Lance le script une fois dans Scriptable pour te connecter, puis ajoute le widget sur l'écran d'accueil.
 // Ton mot de passe n'est pas gardé : seul un jeton de connexion est rangé dans le trousseau de l'iPhone.
 
@@ -117,7 +117,6 @@ function build(state, family) {
 
   const today = state.days.get(iso(state.now))
   const yesterday = state.days.get(iso(shift(state.now, -1)))
-  const tomorrow = state.days.get(iso(shift(state.now, 1)))
 
   if (!today && !yesterday) {
     dish(w, 'Pas de menu pour cette semaine.', 13, C.muted)
@@ -134,37 +133,17 @@ function build(state, family) {
   w.addSpacer(6)
   label(w, 'Ce soir')
   dish(w, today && today.recipe ? today.recipe.title : 'Libre', big ? 16 : 13, today && today.recipe ? C.ink : C.muted)
-  if (today && today.recipe) {
-    w.url = `${APP_URL}#/recette/${today.recipe.id}`
-    if (big && today.guests > 0) {
-      const g = w.addText(`👥 ${today.servings} portions, on reçoit !`)
-      g.font = Font.systemFont(11)
-      g.textColor = C.accent
-    }
-  }
+  if (today && today.recipe) w.url = `${APP_URL}#/recette/${today.recipe.id}`
 
-  if (big) {
+  const menu = (today || yesterday).menu
+  if (menu && !menu.no_cake && menu.cake) {
     w.addSpacer(6)
-    const row = w.addStack()
-    row.spacing = 12
-    const col = row.addStack()
-    col.layoutVertically()
-    label(col, 'Demain soir')
-    const t = col.addText(tomorrow && tomorrow.recipe ? tomorrow.recipe.title : '—')
-    t.font = Font.mediumSystemFont(12)
-    t.textColor = C.ink
-    t.lineLimit = 1
-    const menu = (today || yesterday).menu
-    if (menu && !menu.no_cake && menu.cake) {
-      row.addSpacer()
-      const c = row.addStack()
-      c.layoutVertically()
-      label(c, 'Gâteau')
-      const ct = c.addText(`🍰 ${menu.cake.title}`)
-      ct.font = Font.mediumSystemFont(12)
-      ct.textColor = C.ink
-      ct.lineLimit = 1
-    }
+    label(w, 'Gâteau de la semaine')
+    const ct = w.addText(`🍰 ${menu.cake.title}`)
+    ct.font = Font.mediumSystemFont(big ? 13 : 11)
+    ct.textColor = C.ink
+    ct.lineLimit = 1
+    ct.minimumScaleFactor = 0.8
   }
   w.addSpacer()
   return w
@@ -176,7 +155,7 @@ const state = { now, days: new Map(), error: null }
 try {
   const token = await accessToken()
   if (!token) state.error = 'Ouvre ce script dans Scriptable pour te connecter.'
-  else state.days = await loadDays(token, iso(shift(now, -1)), iso(shift(now, 1)))
+  else state.days = await loadDays(token, iso(shift(now, -1)), iso(now))
 } catch (e) {
   state.error = `Oups : ${e.message}`
 }
