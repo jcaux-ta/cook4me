@@ -13,7 +13,7 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | 3 | Frigo (frigo, placard, congélateur) | ✅ |
 | 4 | Générateur du menu de la semaine (règles v1, budget au paquet, invités, gâteau) | ✅ |
 | 5 | Liste de courses par rayon, hors menu, ticket de caisse → coefficient de prix, restes de paquets au frigo | ✅ |
-| 6 | Widget Scriptable, installation | à faire |
+| 6 | Widget Scriptable « menu du jour » (public/scriptable/cook4me-widget.js) et guide d’installation dans Réglages | ✅ |
 
 ## Lancer en local
 

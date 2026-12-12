@@ -259,3 +259,10 @@ img.illu.hero { display: block; }
 .suggestions li { padding: 10px 12px; cursor: pointer; font-size: 15px; }
 .suggestions li + li { border-top: 1px solid var(--line); }
 .suggestions li:active, .suggestions li:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* Widget */
+.steps { padding-left: 22px; }
+.steps li { margin-bottom: 14px; line-height: 1.45; }
+.steps .btn { margin-top: 8px; }
+.ok { color: #1e6b37; }
+.script-box { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
