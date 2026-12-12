@@ -16,6 +16,8 @@ export interface Ingredient {
   piece_singular: string | null
   piece_plural: string | null
   grams_per_cc: number | null
+  /** poids moyen d'une pièce (g), quand une pièce s'achète au poids (oignon, chou-fleur…) */
+  piece_weight?: number | null
 }
 
 export interface RecipeIngredient {

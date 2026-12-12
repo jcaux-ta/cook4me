@@ -105,5 +105,9 @@ describe('achat au poids', () => {
     expect(l('carotte').packs).toBeNull()
     expect(l('carotte').cost).toBeCloseTo(0.3 * carotte.price!, 5)
     expect(l('oignon').cost).toBeCloseTo(2 * oignon.price!, 5)
+    // Pièce au poids : pas d'arrondi à la pièce entière
+    const m2 = new Map([['carotte', carotte], ['oignon', { ...oignon, piece_weight: 150 }]])
+    const c2 = weekCost([{ recipe: r, servings: 4 }], m2, [])
+    expect(c2.lines.find((x) => x.ingredient.id === 'oignon')!.cost).toBeCloseTo(1.5 * oignon.price!, 5)
   })
 })

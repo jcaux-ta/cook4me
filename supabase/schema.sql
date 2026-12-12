@@ -55,6 +55,7 @@ create table if not exists ingredients (
   piece_singular text,               -- ex. « gousse »
   piece_plural text,                 -- ex. « gousses »
   grams_per_cc numeric,              -- poids d'une cuillère à café (épices…)
+  piece_weight numeric,              -- poids moyen d'une pièce (g) quand elle s'achète au poids
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -96,6 +97,7 @@ create table if not exists recipes (
 alter table recipes add column if not exists disliked boolean not null default false;
 alter table recipes add column if not exists hidden boolean not null default false;
 alter table recipes add column if not exists equipment text[] not null default '{}';
+alter table ingredients add column if not exists piece_weight numeric;
 
 create index if not exists recipes_kind_idx on recipes (kind) where not archived;
 
