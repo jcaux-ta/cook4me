@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom'
 const TABS = [
   { to: '/', label: 'Menu', icon: '🗓️', end: true },
   { to: '/recettes', label: 'Recettes', icon: '📖' },
+  { to: '/courses', label: 'Courses', icon: '🛒' },
   { to: '/gateaux', label: 'Gâteaux', icon: '🍰' },
   { to: '/frigo', label: 'Frigo', icon: '🧊' },
   { to: '/reglages', label: 'Réglages', icon: '⚙️' },

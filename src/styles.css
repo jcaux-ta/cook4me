@@ -230,3 +230,32 @@ img.illu.hero { display: block; }
 .modal h3 { margin: 0 0 8px; }
 .modal p { margin: 0; }
 .modal .actions { margin-top: 16px; }
+
+/* Courses */
+.shop-list { list-style: none; padding: 0; margin: 0 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.shop-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.shop-row:last-child { border-bottom: 0; }
+.shop-row label { display: flex; flex-direction: row; color: var(--ink); font-size: 15px; align-items: flex-start; gap: 12px; flex: 1; cursor: pointer; }
+.shop-row input[type="checkbox"] { width: 22px; height: 22px; flex: none; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+.shop-row.done > label > span { text-decoration: line-through; color: var(--muted); }
+.shop-row .price { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.list-tools { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 4px; }
+.list-tools label { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.list-tools input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
+.inline-add { display: flex; gap: 8px; margin-bottom: 16px; }
+.inline-add input { flex: 1; }
+.stale { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fdf1d6; color: #7a5a12; border-radius: 14px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.ok-box { background: #e6f4ea; color: #1e6b37; border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.staples { margin-bottom: 16px; }
+.staples summary { cursor: pointer; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+.finish { margin-top: 8px; }
+.finish h2 { margin: 0 0 10px; font-size: 18px; }
+.finish label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; margin-bottom: 8px; }
+
+/* Saisie de produit avec suggestions */
+.product-input { position: relative; flex: 1; }
+.suggestions { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-height: 280px; overflow-y: auto; }
+.suggestions li { padding: 10px 12px; cursor: pointer; font-size: 15px; }
+.suggestions li + li { border-top: 1px solid var(--line); }
+.suggestions li:active, .suggestions li:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
