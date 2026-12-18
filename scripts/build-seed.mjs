@@ -10,6 +10,7 @@ import { VEGE } from '../data/recipes-vege.mjs'
 import { VIANDE_2 } from '../data/recipes-viande-2.mjs'
 import { POISSON_2 } from '../data/recipes-poisson-2.mjs'
 import { VEGE_2 } from '../data/recipes-vege-2.mjs'
+import { RAPIDES } from '../data/recipes-rapides.mjs'
 import { REWRITE_VIANDE } from '../data/rewrites-viande.mjs'
 import { REWRITE_POISSON } from '../data/rewrites-poisson.mjs'
 import { REWRITE_VEGE } from '../data/rewrites-vege.mjs'
@@ -47,7 +48,7 @@ const ALL_ORIGINAL = [...VIANDE, ...POISSON, ...VEGE]
 for (const slug of Object.keys(REWRITES)) if (!ALL_ORIGINAL.some((r) => r.slug === slug)) errors.push(`Réécriture : fiche inconnue ${slug}`)
 for (const r of ALL_ORIGINAL) if (!REWRITES[r.slug]) errors.push(`Réécriture manquante : ${r.slug}`)
 const rw = (r) => (REWRITES[r.slug] ? { ...r, ...REWRITES[r.slug], rest_min: REWRITES[r.slug].rest ?? r.rest_min } : r)
-const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE, ...VEGE_2].map(rw).map(({ rest, ...r }) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
+const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE, ...VEGE_2, ...RAPIDES].map(rw).map(({ rest, ...r }) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
@@ -79,6 +80,8 @@ for (const r of recipes) {
   if (!r.seasons.length || r.seasons.some((x) => !SEASON_IDS.has(x))) errors.push(`${r.title} : saisons ${r.seasons}`)
   if (r.steps.length < 3) errors.push(`${r.title} : moins de 3 étapes`)
 }
+// Recettes rapides : 30 min au plus, préparation et cuisson comprises (limite des dîners de semaine)
+for (const r of RAPIDES) if (r.prep_min + r.cook_min > 30) errors.push(`${r.title} : ${r.prep_min + r.cook_min} min, trop long pour une recette rapide`)
 for (const i of INGREDIENTS) {
   for (const re of FORBIDDEN) if (re.test(i.name)) errors.push(`Ingrédient ${i.id} : mot interdit (${re})`)
   const name = i.name.replace(/\(sans beurre\)|\(sans lactose\)|.*sans lactose.*/g, '')
@@ -131,6 +134,18 @@ m6 += '\n-- Astuces : ajoutées à toutes les fiches de départ qui n\'en ont pa
 for (const r of recipes) if (r.tips) m6 += `update recipes set tips = ${q(r.tips)} where slug = ${q(r.slug)} and is_seed and tips is null;\n`
 m6 += '\ncommit;\n'
 writeFileSync(new URL('../supabase/mise-a-jour-6.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n-- Indépendant de la mise à jour 5 : les deux peuvent être lancées dans n'importe quel ordre.\n\n${m6}`)
+// Mise à jour 7 : recettes rapides (30 min au plus). Ajoute les ingrédients qui leur manquent et les fiches, sans rien modifier d'autre.
+const rapidSlugs = new Set(RAPIDES.map((r) => r.slug))
+const rapidRecipes = recipes.filter((r) => rapidSlugs.has(r.slug))
+const rapidIngIds = new Set(rapidRecipes.flatMap((r) => r.ingredients.map((it) => it.ingredient_id)))
+const rapidIngs = INGREDIENTS.filter((i) => rapidIngIds.has(i.id))
+let m7 = `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n-- À lancer après la mise à jour 6 (valeurs nutritionnelles).\n-- ${rapidRecipes.length} recettes rapides de 30 min au plus, et les ingrédients qui leur manquent.\n\nbegin;\n\n`
+m7 += `insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is_staple, is_seasoning, plural_name, piece_singular, piece_plural, grams_per_cc, ${NUTR_COLS.join(', ')}) values\n`
+m7 += rapidIngs.map((i) => `  (${[i.id, i.name, i.aisle, i.unit, i.price, i.pack, i.packLabel, i.staple, i.seasoning, i.plural, i.piece?.[0] ?? null, i.piece?.[1] ?? null, i.ccG, ...NUTR_COLS.map((c) => i.nutr?.[c] ?? null)].map(q).join(', ')})`).join(',\n')
+m7 += '\non conflict (id) do nothing;\n\n'
+for (const r of rapidRecipes) m7 += recipeSql(r)
+m7 += 'commit;\n'
+writeFileSync(new URL('../supabase/mise-a-jour-7.sql', import.meta.url), m7)
 // Mise à jour 3 : équipement des recettes de départ (ne touche pas aux recettes modifiées à la main)
 let m3 = readFileSync(new URL('../supabase/migrations/003_equipement.sql', import.meta.url), 'utf8')
 m3 += '\n-- Appareils nécessaires pour les recettes de départ\nbegin;\n'

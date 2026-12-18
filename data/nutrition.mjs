@@ -167,6 +167,7 @@ export const NUTRITION = {
   'riz-complet': [350, 8, 72, 2.5, 4, 'cereale-complete'],
   'riz-rond': [355, 7, 79, 0.6, 1, 'feculent'],
   'semoule': [360, 12, 72, 1.5, 3.5, 'feculent'],
+  'semoule-complete': [345, 12.5, 62, 2.2, 9, 'cereale-complete'],
   'boulgour': [350, 12, 70, 1.7, 8, 'cereale-complete'],
   'sarrasin': [345, 13, 68, 3.4, 10, 'cereale-complete'],
   'orge': [350, 10, 73, 1.2, 15, 'cereale-complete'],
@@ -177,6 +178,7 @@ export const NUTRITION = {
   // Légumineuses (sèches ou égouttées pour les boîtes)
   'lentilles-vertes': [330, 24, 48, 1.5, 15, 'legumineuse'],
   'lentilles-corail': [340, 25, 50, 2, 11, 'legumineuse'],
+  'lentilles-boite': [115, 8.5, 15, 0.6, 7.5, 'legumineuse', 265],
   'pois-casses': [340, 23, 50, 1.5, 15, 'legumineuse'],
   'farine-pois-chiche': [360, 22, 50, 6, 11, 'legumineuse'],
   'pois-chiches': [140, 8, 18, 2.6, 6.5, 'legumineuse', 265],

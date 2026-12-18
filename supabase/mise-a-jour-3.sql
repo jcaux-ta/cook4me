@@ -100,4 +100,6 @@ update recipes set equipment = array['four']::text[] where slug = 'potimarron-fa
 update recipes set equipment = array['four']::text[] where slug = 'gratin-de-blettes-pommes-de-terre-et-comte' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'tartiflette-aux-champignons' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'pommes-de-terre-a-la-raclette-au-four-salade-de-chou' and is_seed and equipment = '{}';
+update recipes set equipment = array['four']::text[] where slug = 'papillotes-de-truite-au-fenouil-et-a-l-orange-boulgour' and is_seed and equipment = '{}';
+update recipes set equipment = array['mixeur']::text[] where slug = 'veloute-de-lentilles-corail-et-carottes-tartines-au-comte' and is_seed and equipment = '{}';
 commit;
