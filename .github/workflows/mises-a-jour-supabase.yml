@@ -1,0 +1,40 @@
+name: Mises à jour Supabase
+
+# À chaque fusion dans main qui touche supabase/, applique les nouveaux mise-a-jour-N.sql.
+# Lançable aussi à la main : onglet Actions > Mises à jour Supabase > Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/mise-a-jour-*.sql'
+      - 'supabase/suivi-mises-a-jour.sql'
+      - 'scripts/appliquer-mises-a-jour.sh'
+      - '.github/workflows/mises-a-jour-supabase.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Seulement lister ce qui serait appliqué'
+        type: boolean
+        default: false
+
+# Jamais deux déploiements en même temps
+concurrency:
+  group: supabase-mises-a-jour
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  appliquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Appliquer les nouvelles mises à jour
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: ./scripts/appliquer-mises-a-jour.sh

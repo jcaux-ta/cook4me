@@ -145,6 +145,17 @@ Réglages enregistrés pour chaque foyer (table `settings`, sans migration) : `p
 Les fichiers `supabase/mise-a-jour-N.sql` se collent en entier dans SQL Editor : ils ajoutent les colonnes
 manquantes, retirent les recettes de départ supprimées et ajoutent les nouvelles, sans toucher à vos likes ni à vos fiches.
 
+### Déploiement automatique des mises à jour
+
+À chaque fusion dans `main`, la GitHub Action `.github/workflows/mises-a-jour-supabase.yml` applique les
+nouveaux `supabase/mise-a-jour-N.sql`, dans l’ordre, et note chacun dans la table `deploiement.mises_a_jour`
+(schéma non exposé à l’app). Une mise à jour déjà notée n’est jamais relancée. Pour en ajouter une : créer
+`mise-a-jour-8.sql`, etc., et fusionner.
+
+Réglage unique : le mot de passe de la base dans le secret GitHub `SUPABASE_DB_PASSWORD`
+(Settings → Secrets and variables → Actions). On peut aussi lancer l’action à la main
+(Actions → Mises à jour Supabase → Run workflow), avec l’option « seulement lister ».
+
 `mise-a-jour-6.sql` ajoute les valeurs nutritionnelles, les nouveaux ingrédients, 153 nouvelles fiches et les astuces.
 Il réécrit aussi en plus détaillé les 102 fiches de départ d’origine **que vous n’avez jamais modifiées** (vos prix, likes et fiches
 modifiées restent tels quels).
