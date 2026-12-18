@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { matchIngredient, normalize, parseRecipeText } from '../lib/parser'
 import { EQUIPMENT, FAMILIES, STARCHES, SEASON_LABEL, CATEGORY_LABEL, detectEquipment, equipmentLabel, familyLabel } from '../lib/meta'
-import { uploadPhoto } from '../lib/store'
+import { isDemo, uploadPhoto } from '../lib/store'
 import type { Category, Ingredient, QtyUnit, Recipe, RecipeDraft, RecipeIngredient } from '../lib/types'
 import { Illustration } from '../components/Illustration'
 import { ProductInput, SuggestInput, resolveProduct, suggest } from '../components/ProductInput'
@@ -49,8 +49,8 @@ const emptyDraft = (kind: 'recette' | 'gateau'): RecipeDraft => ({
 export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette' | 'gateau' }) {
   const { id } = useParams()
   const nav = useNavigate()
-  const { recipes, ingredients, ingredientMap, saveRecipe } = useData()
-  const existing = id ? recipes.find((r) => r.id === id) : undefined
+  const { recipeById, ingredients, ingredientMap, saveRecipe } = useData()
+  const existing = id ? recipeById.get(id) : undefined
 
   const [draft, setDraft] = useState<RecipeDraft>(() => (existing ? { ...existing } : emptyDraft(newKind)))
   const [rows, setRows] = useState<Row[]>(() => (existing ? toRows(existing.ingredients, ingredientMap) : []))
@@ -143,6 +143,8 @@ export function RecipeEditPage({ kind: newKind = 'recette' }: { kind?: 'recette'
       <header className="page-head">
         <h1>{existing ? 'Modifier la fiche' : isCake ? 'Nouveau gâteau' : 'Nouvelle recette'}</h1>
       </header>
+      {existing && !existing.editable && <p className="warn small">Cette fiche vient d’un autre foyer : seul ce foyer peut la modifier. Vous pouvez y ajouter vos notes depuis la fiche.</p>}
+      {!isDemo && !isCake && (!existing || existing.owner === 'mine') && <p className="muted small">🌍 Les plats que vous ajoutez sont partagés avec les autres foyers cook4me, sauf ceux qui évitent l’un des ingrédients. Vos notes restent privées.</p>}
 
       {!existing && (
         <div className="segmented">

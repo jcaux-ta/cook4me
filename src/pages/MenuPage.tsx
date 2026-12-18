@@ -23,7 +23,7 @@ import type { Ingredient, Recipe } from '../lib/types'
 const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
 
 export function MenuPage() {
-  const { recipes, ingredientMap, settings, pantry, togglePin } = useData()
+  const { recipes, recipeById, ingredientMap, settings, pantry, togglePin } = useData()
   const [week, setWeek] = useState(defaultWeek)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [history, setHistory] = useState<MenuHistory>({ recentRecipeIds: new Set(), pastCakeIds: [] })
@@ -34,7 +34,7 @@ export function MenuPage() {
   const [regenHelp, setRegenHelp] = useState(false)
   const [notes, setNotes] = useState<string[]>([])
 
-  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const byId = recipeById
   const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, settings.equipment) && isRecipeAllowed(r, settings.avoided_foods, ingredientMap))
   const opts = usePlanOptions()
   const scale = usePortionScale()

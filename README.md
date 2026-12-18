@@ -42,11 +42,22 @@ Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. 
 
 ## Base Supabase
 
-1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
+1. `supabase/schema.sql` : tables, foyers, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
 2. `supabase/seed.sql` : ingrédients avec prix, formats d’achat et valeurs nutritionnelles, 255 recettes de départ.
-3. `supabase/members.sql` : vos deux e-mails (à adapter).
+3. `supabase/members.sql` : vos deux e-mails (à adapter), qui forment le premier foyer.
+4. `supabase/nouveau-foyer.sql` : pour chaque autre foyer (amis, famille), au besoin.
 
-Les trois fichiers se relancent sans créer de doublons.
+Les fichiers se relancent sans créer de doublons.
+
+## Plusieurs foyers, plats partagés
+
+Chaque compte appartient à un foyer (`households`). Menus, frigo, courses, tickets, réglages, likes,
+épingles, « bof », masquées et notes perso sont propres au foyer (colonne `household_id`, table
+`recipe_flags`). Les plats ajoutés par un foyer apparaissent chez tous les autres (icône 🌍), sauf chez
+ceux qui évitent l’un de leurs ingrédients (réglage `avoided_foods`, voir `src/lib/avoid.ts` et
+`src/lib/sharing.ts`). Les gâteaux restent privés. Seul le foyer qui a ajouté un plat peut le modifier
+ou le supprimer ; les autres peuvent y mettre leurs notes. Les recettes de départ ne sont modifiables que
+par le premier foyer (`households.edits_library`). Le catalogue d’ingrédients et ses prix sont communs.
 
 ## Données de départ
 
@@ -114,7 +125,7 @@ gardent aussi tous les repères. Deux réglages très serrés obligent à des co
 un budget de 65 € pour deux (pas assez pour deux poissons) et 30 minutes au plus en semaine (la bibliothèque
 n’a que 36 plats aussi rapides).
 
-Réglages enregistrés (table `settings`, sans migration) : `people` (prénom et kcal par jour), `menu_share`,
+Réglages enregistrés pour chaque foyer (table `settings`, sans migration) : `people` (prénom et kcal par jour), `menu_share`,
 `adjust_portions`, `avoided_foods` (ids d’ingrédients ou `groupe:<id>`), `menu_mix`, `weekday_max_minutes`.
 
 ## Règles de calcul

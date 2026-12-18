@@ -17,8 +17,10 @@ import { CATEGORY_LABEL, SEASON_LABEL, canMake, equipmentEmoji, equipmentLabel, 
 export function RecipeDetailPage() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { recipes, ingredientMap, settings, archiveRecipe, toggleHidden, loading } = useData()
-  const recipe = recipes.find((r) => r.id === id)
+  const { recipeById, ingredientMap, settings, archiveRecipe, toggleHidden, saveNotes, loading } = useData()
+  const recipe = id ? recipeById.get(id) : undefined
+  const [notesDraft, setNotesDraft] = useState<string | null>(null)
+  const [notesError, setNotesError] = useState<string | null>(null)
   const [servings, setServings] = useState<number | null>(null)
   const [done, setDone] = useState<Set<number>>(new Set())
   const [raw, setRaw] = useState(false)
@@ -90,6 +92,8 @@ export function RecipeDetailPage() {
       {avoidedBy.length > 0 && (
         <p className="warn small">Contient un aliment évité ({avoidedBy.join(', ')}) : ce plat n’est pas proposé dans vos menus.</p>
       )}
+      {recipe.owner === 'other' && <p className="muted small">🌍 Plat ajouté par un autre foyer cook4me. Vos likes, épingles et notes restent à vous.</p>}
+      {recipe.owner === 'mine' && recipe.kind === 'recette' && <p className="muted small">🌍 Plat partagé avec les autres foyers cook4me (sauf ceux qui évitent l’un de ses ingrédients). Vos likes et vos notes restent privés.</p>}
       {!canMake(recipe, settings.equipment) && (
         <p className="warn small">Il vous manque : {(recipe.equipment ?? []).filter((e) => !settings.equipment!.includes(e)).map(equipmentLabel).join(', ')}. Cette fiche n’est pas proposée dans les menus.</p>
       )}
@@ -173,17 +177,30 @@ export function RecipeDetailPage() {
         </section>
       )}
 
-      {recipe.notes && (
+      {notesDraft !== null ? (
+        <section>
+          <h2>Nos notes</h2>
+          <textarea rows={3} value={notesDraft} onChange={(e) => setNotesDraft(e.target.value)} placeholder="Ajouter du citron, doubler l’ail…" autoFocus />
+          {notesError && <p className="error small">{notesError}</p>}
+          <div className="actions">
+            <button className="btn" onClick={() => saveNotes(recipe, notesDraft.trim() || null).then(() => setNotesDraft(null), (e) => setNotesError(String(e?.message ?? e)))}>Enregistrer</button>
+            <button className="btn ghost" onClick={() => { setNotesDraft(null); setNotesError(null) }}>Annuler</button>
+          </div>
+        </section>
+      ) : recipe.notes ? (
         <section>
           <h2>Nos notes</h2>
           <p className="notes">{recipe.notes}</p>
+          {!recipe.editable && <button className="link small" onClick={() => setNotesDraft(recipe.notes ?? '')}>Modifier nos notes</button>}
         </section>
-      )}
+      ) : null}
 
       <div className="actions">
-        <Link className="btn" to={`/recette/${recipe.id}/modifier`}>Modifier la fiche</Link>
+        {recipe.editable
+          ? <Link className="btn" to={`/recette/${recipe.id}/modifier`}>Modifier la fiche</Link>
+          : !recipe.notes && notesDraft === null && <button className="btn" onClick={() => setNotesDraft('')}>📝 Ajouter nos notes</button>}
         <button className="btn ghost" onClick={() => toggleHidden(recipe)}>{recipe.hidden ? 'Ne plus masquer' : '🙈 Masquer (ne nous plaît pas)'}</button>
-        {!recipe.is_seed && <button className="btn ghost danger" onClick={archive}>Supprimer</button>}
+        {recipe.editable && !recipe.is_seed && <button className="btn ghost danger" onClick={archive}>Supprimer</button>}
       </div>
     </article>
   )

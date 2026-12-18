@@ -74,12 +74,18 @@ export interface Recipe {
   hidden: boolean
   archived: boolean
   is_seed: boolean
+  /** foyer qui a ajouté la fiche (null = recette de départ) */
+  household_id?: string | null
+  /** d'où vient la fiche, vu de notre foyer : recette de départ, ajoutée par nous, ou par un autre foyer */
+  owner: 'seed' | 'mine' | 'other'
+  /** notre foyer peut modifier ou supprimer la fiche */
+  editable: boolean
   created_at: string
   updated_at: string
   ingredients: RecipeIngredient[]
 }
 
-export type RecipeDraft = Omit<Recipe, 'id' | 'slug' | 'created_at' | 'updated_at' | 'liked' | 'disliked' | 'pinned' | 'hidden' | 'archived' | 'is_seed'> & {
+export type RecipeDraft = Omit<Recipe, 'id' | 'slug' | 'created_at' | 'updated_at' | 'liked' | 'disliked' | 'pinned' | 'hidden' | 'archived' | 'is_seed' | 'household_id' | 'owner' | 'editable'> & {
   id?: string
   slug?: string
 }
