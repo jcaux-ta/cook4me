@@ -23,6 +23,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
           <span>⏱ {formatMinutes(time)}</span>
           <span>💶 {formatEuro(cost.total)}</span>
           {recipe.kind === 'recette' && recipe.lunchbox && <span title="Boîte à lunch">🥡</span>}
+          {recipe.owner === 'other' && <span title="Ajoutée par un autre foyer">🌍</span>}
         </p>
       </div>
       <FlagButtons recipe={recipe} />
