@@ -2,7 +2,8 @@
 //  - src/seed/seed.json  (mode démo hors ligne de l'app)
 //  - supabase/seed.sql   (à exécuter une fois dans Supabase, après schema.sql)
 import { readFileSync, writeFileSync } from 'node:fs'
-import { INGREDIENTS } from '../data/ingredients.mjs'
+import { INGREDIENTS as RAW_INGREDIENTS } from '../data/ingredients.mjs'
+import { NUTRITION } from '../data/nutrition.mjs'
 import { VIANDE } from '../data/recipes-viande.mjs'
 import { POISSON } from '../data/recipes-poisson.mjs'
 import { VEGE } from '../data/recipes-vege.mjs'
@@ -22,9 +23,20 @@ const EQUIPMENT_WORDS = [
 ]
 const detectEquipment = (steps) => EQUIPMENT_WORDS.filter(([, re]) => re.test(steps.join(' '))).map(([id]) => id)
 
+const errors = []
+// Valeurs nutritionnelles : obligatoires pour chaque ingrédient de départ
+const INGREDIENTS = RAW_INGREDIENTS.map((i) => {
+  const n = NUTRITION[i.id]
+  if (!n) { errors.push(`Ingrédient ${i.id} : valeurs nutritionnelles manquantes (data/nutrition.mjs)`); return i }
+  const [kcal, protein, carbs, fat, fiber, group, unitWeight] = n
+  if (i.unit === 'piece' && !unitWeight && unitWeight !== 0) errors.push(`Ingrédient ${i.id} : poids d'une pièce manquant pour la nutrition`)
+  const atwater = protein * 4 + carbs * 4 + fat * 9 + fiber * 2
+  if (kcal > 0 && Math.abs(atwater - kcal) > Math.max(40, kcal * 0.25) && !['boisson', 'epice', 'condiment', 'sucre'].includes(group)) errors.push(`Ingrédient ${i.id} : ${kcal} kcal incohérent avec les macros (${Math.round(atwater)})`)
+  return { ...i, nutr: { kcal, protein_g: protein, carbs_g: carbs, fat_g: fat, fiber_g: fiber, unit_weight: unitWeight ?? null, food_group: group } }
+})
+for (const id of Object.keys(NUTRITION)) if (!RAW_INGREDIENTS.some((i) => i.id === id)) errors.push(`data/nutrition.mjs : ${id} n'est pas au catalogue`)
 const recipes = [...VIANDE, ...POISSON, ...VEGE].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
-const errors = []
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
 const FORBIDDEN = [/poivron/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
@@ -54,7 +66,7 @@ for (const i of INGREDIENTS) {
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
 
 const toRow = (i) => ({ id: i.id, name: i.name, aisle: i.aisle, unit: i.unit, price: i.price, pack_size: i.pack, pack_label: i.packLabel,
-  is_staple: i.staple, is_seasoning: i.seasoning, plural_name: i.plural, piece_singular: i.piece?.[0] ?? null, piece_plural: i.piece?.[1] ?? null, grams_per_cc: i.ccG })
+  is_staple: i.staple, is_seasoning: i.seasoning, plural_name: i.plural, piece_singular: i.piece?.[0] ?? null, piece_plural: i.piece?.[1] ?? null, grams_per_cc: i.ccG, ...i.nutr })
 const seed = { ingredients: INGREDIENTS.map(toRow), recipes }
 writeFileSync(new URL('../src/seed/seed.json', import.meta.url), JSON.stringify(seed))
 

@@ -54,8 +54,8 @@ function seedToRecipe(r: SeedRecipe): Recipe {
   return {
     id: r.slug, slug: r.slug, kind: 'recette', title: r.title, category: r.category as Recipe['category'],
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
-    rest_min: null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
-    notes: null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
+    rest_min: r.rest_min ?? null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
+    notes: r.notes ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
     created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
   }
@@ -65,7 +65,8 @@ function demoLoad(): AllData {
   const raw = localStorage.getItem(DEMO_KEY)
   if (raw) {
     const d = JSON.parse(raw) as AllData
-    return { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings }, recipes: d.recipes.map((r) => ({ ...r, equipment: r.equipment ?? [] })) }
+    const out = { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings }, recipes: d.recipes.map((r) => ({ ...r, equipment: r.equipment ?? [] })) }
+    return localStorage.getItem(DEMO_SEED_KEY) === SEED_VERSION ? out : refreshDemoSeed(out)
   }
   const data: AllData = {
     ingredients: seed.ingredients as Ingredient[],
@@ -73,6 +74,29 @@ function demoLoad(): AllData {
     settings: DEFAULT_SETTINGS,
   }
   localStorage.setItem(DEMO_KEY, JSON.stringify(data))
+  localStorage.setItem(DEMO_SEED_KEY, SEED_VERSION)
+  return data
+}
+// Nouvelle version des données de départ : on ajoute les ingrédients et fiches manquants et on met à jour
+// le contenu des fiches de départ (étapes, quantités, notes) en gardant likes, épingles et masquages.
+const DEMO_SEED_KEY = 'cook4me-demo-seed'
+const SEED_VERSION = String(seed.recipes.length) + '-' + String(seed.ingredients.length) + '-v5'
+function refreshDemoSeed(d: AllData): AllData {
+  const seedIngs = new Map((seed.ingredients as Ingredient[]).map((i) => [i.id, i]))
+  const ingredients = d.ingredients.map((i) => {
+    const s = seedIngs.get(i.id)
+    return s ? { ...i, kcal: s.kcal, protein_g: s.protein_g, carbs_g: s.carbs_g, fat_g: s.fat_g, fiber_g: s.fiber_g, unit_weight: s.unit_weight, food_group: s.food_group } : i
+  })
+  for (const s of seedIngs.values()) if (!ingredients.some((i) => i.id === s.id)) ingredients.push(s)
+  const fresh = new Map(seed.recipes.map((r) => [r.slug, seedToRecipe(r)]))
+  const recipes = d.recipes.map((r) => {
+    const s = r.is_seed ? fresh.get(r.slug) : undefined
+    return s ? { ...s, id: r.id, liked: r.liked, disliked: r.disliked, pinned: r.pinned, hidden: r.hidden, created_at: r.created_at } : r
+  })
+  for (const s of fresh.values()) if (!recipes.some((r) => r.slug === s.slug)) recipes.push(s)
+  const data = { ...d, ingredients, recipes }
+  demoSave(data)
+  localStorage.setItem(DEMO_SEED_KEY, SEED_VERSION)
   return data
 }
 function demoSave(data: AllData) { localStorage.setItem(DEMO_KEY, JSON.stringify(data)) }
@@ -118,6 +142,8 @@ export async function loadAll(): Promise<AllData> {
     pack_size: i.pack_size === null ? null : Number(i.pack_size),
     grams_per_cc: i.grams_per_cc === null ? null : Number(i.grams_per_cc),
     piece_weight: i.piece_weight == null ? i.piece_weight : Number(i.piece_weight),
+    kcal: num(i.kcal), protein_g: num(i.protein_g), carbs_g: num(i.carbs_g), fat_g: num(i.fat_g), fiber_g: num(i.fiber_g),
+    unit_weight: num(i.unit_weight),
   }))
   return { ingredients, recipes, settings }
 }
@@ -196,8 +222,11 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   // piece_weight n'existe qu'après la mise à jour 4 : on ne l'envoie que s'il sert
   const row: Partial<Ingredient> = { ...ing }
   if (row.piece_weight === undefined) delete row.piece_weight
+  // colonnes nutrition : seulement après la mise à jour 5
+  for (const k of ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'unit_weight', 'food_group'] as const) if (row[k] === undefined) delete row[k]
   const { error } = await supabase.from('ingredients').upsert(row)
   if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
+  if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 5 dans Supabase (supabase/mise-a-jour-5.sql).')
   if (error) throw new Error(error.message)
   notifyChange('recipes')
 }
