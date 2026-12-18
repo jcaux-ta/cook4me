@@ -22,7 +22,7 @@ export const FLAVORS: Record<Flavor, { label: string; emoji: string }> = {
   asiatique: { label: 'Asie', emoji: '🥢' },
   mexicaine: { label: 'Tex-mex', emoji: '🌮' },
   africaine: { label: 'Afrique', emoji: '🥜' },
-  antillaise: { label: 'Antilles', emoji: '🌴' },
+  antillaise: { label: 'Antilles et Amérique latine', emoji: '🌴' },
   americaine: { label: 'Amérique', emoji: '🍔' },
   'europe-centrale': { label: 'Europe centrale', emoji: '🥔' },
 }
@@ -35,14 +35,15 @@ const TITLE_RULES: [Flavor, RegExp, number][] = [
   ['indienne', /curry|\bdahl?\b|tikka|masala|korma|biryani|tandoori|chana|aloo|palak|indien|samoussa/, 3],
   ['orientale', /tajine|couscous|falafel|chakchouka|shakshuka|houmous|mezze|kefta|taboule|harira|pastilla|merguez|libanais|marocain|oriental|chorba/, 4],
   ['mexicaine', /chili|\btex|\bmex|fajita|burrito|quesadilla|enchilada|\btacos?\b|nachos|guacamole|tortillas? (?!de patatas)/, 4],
-  ['italienne', /lasagne|bolognaise|carbonara|pesto|norma|gnocchi|polenta|pizza|ossobuco|piccata|parmigiana|minestrone|italien|spaghetti|tagliatelle|\bpenne|orzo|calzone|cannelloni|arrabbiata|puttanesca|saltimbocca/, 4],
+  ['italienne', /lasagne|bolognaise|carbonara|pesto|norma|gnocchi|polenta|pizza|ossobuco|piccata|parmigiana|minestrone|italien|spaghetti|tagliatelle|\bpenne|orzo|calzone|cannelloni|arrabbiata|puttanesca|saltimbocca|risotto|ravioli|tortellini|bruschetta|focaccia|arancini|linguine|rigatoni|fusilli|farfalle|amatriciana|alfredo|cacio|toscan|frittata|panzanella|pasta e/, 4],
   ['mediterraneenne', /provencale|ratatouille|moussaka|\bgrec|souvlaki|\btian\b|pistou|nicoise|tapenade|mediterran|halloumi|caponata|du soleil|feta/, 3],
-  ['espagnole', /paella|chorizo|tortilla de patatas|espagnol|basquaise|piperade|gaspacho|patatas/, 4],
+  ['espagnole', /paella|chorizo|tortilla de patatas|espagnol|basquaise|piperade|gaspacho|patatas|fideua|tapas|romesco/, 4],
   ['africaine', /\bmafe|yassa|thieb|tieb|poulet dg|africain|senegal|maffe/, 5],
-  ['antillaise', /colombo|antillais|creole|accras|rougail|\bcari\b/, 5],
-  ['americaine', /burger|\bbbq\b|barbecue|coleslaw|mac and cheese|pulled|cajun|hot dog/, 4],
-  ['europe-centrale', /goulash|paprikash|stroganoff|strogonoff|bortsch|bigos/, 5],
+  ['antillaise', /colombo|antillais|creole|accras|rougail|\bcari\b|moqueca|bresilien|feijoada|jamaicain|jerk/, 5],
+  ['americaine', /burger|\bbbq\b|barbecue|coleslaw|mac and cheese|pulled|cajun|hot dog|cesar|caesar|cobb/, 5],
+  ['europe-centrale', /goulash|paprikash|stroganoff|strogonoff|bortsch|bigos|kasha|rosti|pierogi|schnitzel|spaetzle/, 7],
   ['francaise', /bourguignon|blanquette|pot-au-feu|pot au feu|cassoulet|tartiflette|parmentier|dauphinois|carbonade|navarin|potee|quiche|croque|hachis|choucroute|raclette|daube|fricassee|normande|lyonnaise|savoyard|vol-au-vent|flamiche|galette|crepe|gratin|veloute|pot-au|en papillote|a la moutarde|aux lentilles/, 3],
+  ['francaise', /tarte flambee|flammekueche|alsacien|bouillabaisse|garbure|chaudree|piperade/, 6],
 ]
 
 const FAMILY_RULES: Record<string, [Flavor, number][]> = {

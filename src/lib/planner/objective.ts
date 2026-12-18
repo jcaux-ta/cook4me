@@ -26,6 +26,7 @@ export const WEIGHTS = {
   starchConsecutive: 12,
   flavorExcess: 12,
   flavorConsecutive: 10,
+  flavorVariety: 4, // bonus par cuisine différente dans la semaine
   vegRepeat: 4,
   plantVariety: 4,
   plantCap: 40,
@@ -34,7 +35,7 @@ export const WEIGHTS = {
   macroWeek: 6, // par point de % hors fourchette
   macroWeekSq: 1,
   macroRecipe: 0.5,
-  fiberShort: 3, // par g manquant par repas
+  fiberShort: 8, // par g manquant par repas
   vegShort: 0.25, // par g manquant par repas
   vegBonus: 0.1, // par g au-delà de la cible (jusqu'à +100 g)
   proteinShort: 0.8, // par g manquant par repas
@@ -42,7 +43,8 @@ export const WEIGHTS = {
   fattyFishMissing: 20,
   legumeMissing: 18,
   redMeatOver: 0.3, // par g au-delà de 500 g cuits
-  charcuterieOver: 1,
+  charcuterieOver: 2, // par g au-delà de 150 g
+  repereMissed: 15, // par repère du bilan manqué (macros, fibres, légumes, viande, variété) : le bilan le signale
   wholeGrain: 3, // bonus par plat à féculent complet (3 au plus)
   recency: [0, 150, 100, 70, 45, 20, 10, 5, 2], // selon le nombre de semaines depuis le dernier passage
   novelty: 1,
@@ -50,11 +52,12 @@ export const WEIGHTS = {
   disliked: 30,
   seasonIn: 3,
   seasonOut: 15,
-  weekdayOver: 80, // plat qui dépasse le temps réglé, du lundi au vendredi
-  weekdayTime: 4, // par minute au-delà de la limite
+  weekdayOver: 200, // plat qui dépasse le temps réglé, du lundi au vendredi
+  weekdayTime: 5, // par minute au-delà de la limite
   longWeekday: 6, // plat de plus de 90 min en semaine (sans limite réglée)
   lunchbox: 60, // plat qui ne se garde pas jusqu'au lendemain midi
-  pantry: 2, // bonus par € de frigo utilisé
+  pantry: 4, // bonus par € de frigo ou de placard utilisé
+  pantryItem: 4, // bonus par produit du frigo ou du placard utilisé
   pantryPresent: 3, // produit du frigo sans quantité notée, utilisé
   pantryUrgent: 10, // produit qui périme cette semaine, utilisé à temps
   pantryLate: 30, // utilisé après sa date
@@ -221,6 +224,13 @@ export interface Breakdown {
 }
 
 /**
+ * Marge de sécurité des repères : le bilan est calculé sur les quantités arrondies et le jour réel,
+ * l'optimiseur sur les portions types. On vise donc un peu à l'intérieur des seuils du bilan.
+ */
+const MARGIN = 0.02
+const MARGIN_PCT = 0.3
+
+/**
  * Coût d'une semaine (`week[i]` = indice de recette du jour i, -1 = vide).
  * `out` reçoit le détail par terme si on le demande (pour les tests et le réglage des poids).
  */
@@ -296,6 +306,17 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     if (m.cat[a] >= 0 && m.cat[a] === m.cat[b]) add('enchainements', w * W.categoryConsecutive)
   }
 
+  // --- Cuisines différentes -------------------------------------------------------------
+  let flavors = 0
+  for (let i = 0; i < n; i++) {
+    const a = week[i]
+    if (a < 0) continue
+    let seen = false
+    for (let j = 0; j < i; j++) if (week[j] >= 0 && m.flavor[week[j]] === m.flavor[a]) { seen = true; break }
+    if (!seen) flavors++
+  }
+  add('saveurs', -W.flavorVariety * flavors)
+
   // --- Équilibre viande / poisson / végétarien ----------------------------------
   let mixDev = 0
   for (let c = 0; c < 3; c++) mixDev += Math.abs(catCount[c] - m.mixTarget[c])
@@ -313,6 +334,7 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     for (let k = 0; k < ps.length; k++) if (plantStamp[ps[k]] !== stamp) { plantStamp[ps[k]] = stamp; distinct++ }
   }
   add('vegetaux', -W.plantVariety * Math.min(distinct, W.plantCap))
+  if (distinct < TARGETS.plantsPerWeek) add('vegetaux', W.repereMissed)
   for (let i = 0; i < n; i++) {
     const f = week[i]
     if (f < 0) continue
@@ -330,15 +352,20 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     if (e > 0) {
       const shares = [(P * 400) / e, (C * 400) / e, (F * 900) / e]
       const ranges = [TARGETS.macros.protein, TARGETS.macros.carbs, TARGETS.macros.fat]
+      let out = false
       for (let k = 0; k < 3; k++) {
         const d = shares[k] < ranges[k][0] ? ranges[k][0] - shares[k] : shares[k] > ranges[k][1] ? shares[k] - ranges[k][1] : 0
         if (d > 0) add('macronutriments', W.macroWeek * d + W.macroWeekSq * d * d)
+        if (shares[k] < ranges[k][0] + MARGIN_PCT || shares[k] > ranges[k][1] - MARGIN_PCT) out = true
       }
+      if (out) add('macronutriments', W.repereMissed)
     }
     const fiber = FIB / MEALS
     if (fiber < m.fiberPerMeal) add('fibres', W.fiberShort * (m.fiberPerMeal - fiber))
+    if (fiber < m.fiberPerMeal * (TARGETS.fiberTolerance + MARGIN)) add('fibres', W.repereMissed)
     const veg = VEG / MEALS
     if (veg < TARGETS.vegPerMeal) add('legumes', W.vegShort * (TARGETS.vegPerMeal - veg))
+    if (veg < TARGETS.vegPerMeal * (TARGETS.vegTolerance + MARGIN)) add('legumes', W.repereMissed)
     else add('legumes', -W.vegBonus * Math.min(100, veg - TARGETS.vegPerMeal))
     // Repères du PNNS, pour une personne sur la semaine
     if (m.allowFish && fishMeals < TARGETS.fishMeals) add('pnns', W.fishMissing * (TARGETS.fishMeals - fishMeals))
@@ -347,6 +374,7 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     const redCooked = red * TARGETS.meatCookingYield
     if (redCooked > TARGETS.redMeatCooked) add('pnns', W.redMeatOver * (redCooked - TARGETS.redMeatCooked))
     if (charc > TARGETS.charcuterie) add('pnns', W.charcuterieOver * (charc - TARGETS.charcuterie))
+    if (redCooked > TARGETS.redMeatCooked * (1 - MARGIN) || charc > TARGETS.charcuterie * (1 - MARGIN)) add('pnns', W.repereMissed)
     add('pnns', -W.wholeGrain * Math.min(3, whole))
   }
 
@@ -412,6 +440,7 @@ export function weekCost(m: Model, week: Int32Array | number[]): WeekCostEstimat
     const fromStock = Math.min(need, t.stock[g])
     const toBuy = need - fromStock
     pantryValue += fromStock * t.price[g]
+    if (fromStock > 0) urgency -= W.pantryItem
     if (t.present[g]) urgency -= W.pantryPresent
     if (t.expiry[g] < 99 && first < 99) urgency += first <= t.expiry[g] ? -W.pantryUrgent : W.pantryLate
     if (toBuy <= 1e-9) continue

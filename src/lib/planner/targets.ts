@@ -25,8 +25,13 @@ export const TARGETS = {
   /** pour les petits besoins : 14 g pour 1 000 kcal, sans descendre sous 25 g (EFSA) */
   fiberPer1000kcal: 14,
   fiberMinPerDay: 25,
+  /** le bilan accepte les fibres à 95 % du repère (les teneurs Ciqual sont des moyennes) */
+  fiberTolerance: 0.95,
   /** légumes par repas (g) : 3 des 5 portions de fruits et légumes de la journée sur les 2 repas */
   vegPerMeal: 150,
+  vegTolerance: 0.95,
+  /** végétaux différents (légumes, fruits, légumineuses, céréales, fruits à coque…) sur la semaine */
+  plantsPerWeek: 18,
   /** protéines par repas (g) */
   proteinPerMeal: 20,
   /** repas par semaine et par personne */

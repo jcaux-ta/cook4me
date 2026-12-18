@@ -11,7 +11,7 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | 1 | Fiches recettes, likes et épingles, coût estimé, sélecteur de portions, ajout à la main ou par texte collé | ✅ |
 | 2 | Onglet Gâteaux : fiches à remplir, likes, sélecteur de parts | ✅ |
 | 3 | Frigo (frigo, placard, congélateur) | ✅ |
-| 4 | Générateur du menu de la semaine (règles v1, budget au paquet, invités, gâteau) | ✅ |
+| 4 | Générateur du menu de la semaine : algorithme v2 (kcal par personne, repères ANSES et PNNS, diversité, aliments évités), budget au paquet, invités, gâteau | ✅ |
 | 5 | Liste de courses par rayon, hors menu, ticket de caisse → coefficient de prix, restes de paquets au frigo | ✅ |
 | 6 | Widget Scriptable « menu du jour » (public/scriptable/cook4me-widget.js) et guide d’installation dans Réglages | ✅ |
 
@@ -28,7 +28,7 @@ et tout se relit au retour sur l’app.
 npm install
 npm run dev                # branché sur le projet Supabase du foyer
 VITE_DEMO=1 npm run dev    # « mode démo » : données sur l’appareil, sans compte
-npm test           # arrondis, coûts, lecture de texte collé, contrôle de la base de recettes
+npm test           # arrondis, coûts, texte collé, base de recettes, algorithme de menus (règles, kcal, repères, diversité)
 npm run build
 ```
 
@@ -58,10 +58,72 @@ que chaque fiche a une famille, un féculent et des saisons connus, puis les res
 pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénère
 `src/seed/seed.json` et `supabase/seed.sql`.
 
+## Algorithme de menus (v2)
+
+Le menu de la semaine est un problème d’optimisation : parmi les 255 fiches (plus celles du foyer), choisir les
+7 plats du soir (chacun fait aussi le déjeuner du lendemain) qui respectent au mieux, **tous ensemble**, une liste
+de règles pondérées. Le code est dans `src/lib/planner/`.
+
+**Ce qui est visé**
+
+- **Énergie précise pour chacun.** Dans Réglages, chaque personne indique ses kcal par jour (ou les estime :
+  formule de Mifflin-St Jeor × niveau d’activité). Le déjeuner et le dîner en couvrent une part réglable (65 % par
+  défaut, le reste pour le petit-déjeuner et les en-cas). Chaque plat reçoit un facteur de portion (de ×0,6 à ×2)
+  calculé sur ses valeurs Ciqual **après arrondi des quantités affichées**, puis chacun se sert selon ses besoins.
+  Les invités comptent pour 2 100 kcal par jour.
+- **Repères ANSES et PNNS**, par personne sur la semaine : protéines 14 à 26 %, glucides 38 à 52 %, lipides 28 à 40 %
+  de l’énergie ; fibres 30 g par jour (14 g pour 1 000 kcal, au moins 25 g, pour les petits besoins) ; 150 g de
+  légumes par repas ; 20 g de protéines par repas ; poisson 2 fois dont 1 gras ; légumes secs au moins 2 fois ;
+  viande hors volaille 500 g cuits au plus ; charcuterie 150 g au plus ; céréales complètes encouragées.
+- **Diversité** : nombre de végétaux différents (légumes, fruits, légumineuses, céréales, fruits à coque…),
+  sources de protéines (espèce et classe : viande rouge, volaille, poisson, œuf, légumineuse…), féculents,
+  cuisines (française, italienne, indienne, mexicaine…), familles de plats ; jamais deux plats de même famille,
+  même classe de protéine ou même féculent à la suite ; plats récents écartés pendant plusieurs semaines.
+- **Préférences et contraintes** : aliments évités (groupes comme porc, gluten, fruits à coque, ou ingrédients
+  précis), plats épinglés et jours verrouillés, répartition viande / poisson / végétarien, temps de préparation
+  en semaine, appareils, saison, likes, frigo (produits à finir avant leur date), budget visé et plafond.
+
+**Comment** : construction gloutonne aléatoire, puis recuit simulé (remplacer un plat, échanger deux jours) et
+finition locale, avec 3 départs différents ; environ 15 000 menus évalués en 70 ms. Le coût est recalculé
+exactement (paquets entiers, frigo déduit) et, si le plafond est dépassé, la recherche repart avec une contrainte
+plus serrée. « Autre » sur un jour ne change que ce jour. Le **bilan de la semaine**, sous le menu, montre les kcal de
+chacun, la répartition des macros, chaque repère (✓ ou à surveiller, avec les chiffres) et la diversité.
+
+**v1 contre v2** (30 semaines tirées au hasard, 255 fiches, foyer de 2 personnes à 2 500 et 1 900 kcal, budget 90 €
+visé, 110 € au plus) :
+
+| | v1 | v2 |
+|---|---|---|
+| Écart moyen aux kcal visées | 16,4 % | 0,7 % |
+| Jours à ± 5 % des kcal visées | 16 % | 100 % |
+| Semaines dans les repères de macros | 83 % | 100 % |
+| Semaines avec assez de fibres | 60 % | 100 % |
+| Semaines avec 2 poissons dont 1 gras | 13 % | 100 % |
+| Semaines sous 150 g de charcuterie | 53 % | 100 % |
+| Semaines qui respectent **tous** les repères | 7 % | 100 % |
+| Végétaux différents par semaine | 20,2 | 22,6 |
+| Sources de protéines différentes | 6,1 | 7,0 |
+| Cuisines différentes | 4,9 | 5,6 |
+| Féculents différents | 5,4 | 6,1 |
+| Même féculent deux jours de suite (par semaine) | 0,6 | 0 |
+| Coût moyen de la semaine | 102,5 € | 99,7 € |
+| Plats différents sur 8 semaines (sur 56) | 47,3 | 52,0 |
+
+Les profils testés (sans poisson, végétarien, sans porc ni gluten, solo à 3 200 kcal, famille de 4, petits besoins)
+gardent aussi tous les repères. Deux réglages très serrés obligent à des compromis, que le bilan signale :
+un budget de 65 € pour deux (pas assez pour deux poissons) et 30 minutes au plus en semaine (la bibliothèque
+n’a que 36 plats aussi rapides).
+
+Réglages enregistrés (table `settings`, sans migration) : `people` (prénom et kcal par jour), `menu_share`,
+`adjust_portions`, `avoided_foods` (ids d’ingrédients ou `groupe:<id>`), `menu_mix`, `weekday_max_minutes`.
+
 ## Règles de calcul
 
 - **Portions** : pièces à l’unité supérieure (au demi si la fiche prévoit un demi), grammes et millilitres
   à 5 g près jusqu’à 50, à 10 g près au-delà, cuillères à la demi-cuillère, sel et épices en `ratio^0,8`.
+  Les grosses pièces (boîtes, rouleaux de pâte, chou…) s’arrondissent au quart, les moyennes (oignon, avocat…)
+  au demi, pour que les kcal restent justes. Avec des besoins réglés, les quantités du menu sont ajustées
+  (« ×1,07 ») et la fiche permet de revoir les quantités d’origine.
   Les temps ne changent pas ; une note signale quand il faut un plat plus grand.
 - **Coût d’une fiche** : quantités × prix moyens (€/kg, €/L, €/pièce) × coefficient du magasin.
   Les produits de base (huile, épices…) sont affichés à part. L’arrondi au paquet entier se fera au niveau

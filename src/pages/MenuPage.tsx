@@ -310,8 +310,11 @@ function KcalLine({ info, names }: { info: DayInfo; names: string[] | null }) {
   if (!dinner) return null
   if (!names) return <><br /><span className="small muted">🔥 {f(dinner.kcal[0])} kcal par part</span></>
   const full = info.total.every((t) => t !== null)
-  const values = names.map((n, k) => `${names.length > 1 ? `${n} ` : ''}${f(full ? info.total[k]! : dinner.kcal[k])}`)
-  return <><br /><span className="small kcal-line">🔥 {full ? 'Midi + soir' : 'Ce soir'} : {values.join(' · ')} kcal</span></>
+  return (
+    <><br /><span className="small kcal-line">🔥 {full ? 'Midi + soir' : 'Ce soir'} :{names.map((n, k) => (
+      <span key={k}>{k > 0 && ' ·'} {names.length > 1 && <b>{n}</b>} {f(full ? info.total[k]! : dinner.kcal[k])} kcal</span>
+    ))}</span></>
+  )
 }
 
 function Picker({ title, items, onPick, onClose, neighbours, recent, ingredients }: {

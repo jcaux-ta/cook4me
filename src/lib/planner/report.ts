@@ -230,11 +230,11 @@ function buildChecks(
   const fiberDay = fiberPerDay(needs)
   const fiberTarget = (fiberDay * share) / 2
   out.push({
-    id: 'fibres', label: 'Fibres', status: w.fiberPerMeal >= fiberTarget * 0.95 ? 'ok' : 'warn',
+    id: 'fibres', label: 'Fibres', status: w.fiberPerMeal >= fiberTarget * TARGETS.fiberTolerance ? 'ok' : 'warn',
     detail: `${w.fiberPerMeal.toFixed(1).replace('.', ',')} g par repas (repère : ${fiberTarget.toFixed(1).replace('.', ',')} g, pour ${Math.round(fiberDay)} g sur la journée).`,
   })
   out.push({
-    id: 'legumes', label: 'Légumes', status: w.vegPerMeal >= TARGETS.vegPerMeal * 0.95 ? 'ok' : 'warn',
+    id: 'legumes', label: 'Légumes', status: w.vegPerMeal >= TARGETS.vegPerMeal * TARGETS.vegTolerance ? 'ok' : 'warn',
     detail: `${fmt(w.vegPerMeal)} g par repas (repère : ${TARGETS.vegPerMeal} g, soit 3 des 5 fruits et légumes du jour).`,
   })
   const noFish = avoided.has('groupe:poisson')
@@ -254,7 +254,7 @@ function buildChecks(
   const distinctStarches = new Set(div.starches).size
   const distinctFlavors = new Set(div.flavors).size
   out.push({
-    id: 'variete', label: 'Variété', status: div.plants.length >= 18 && distinctProteins >= Math.min(6, div.proteins.length) ? 'ok' : 'warn',
+    id: 'variete', label: 'Variété', status: div.plants.length >= TARGETS.plantsPerWeek && distinctProteins >= Math.min(6, div.proteins.length) ? 'ok' : 'warn',
     detail: `${div.plants.length} végétaux différents, ${distinctProteins} sources de protéines, ${distinctStarches} féculents et ${distinctFlavors} cuisines différentes.`,
   })
   return out

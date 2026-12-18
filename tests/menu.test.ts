@@ -67,12 +67,16 @@ describe('générateur de menu', () => {
   it('privilégie le frigo', () => {
     const pantry: PantryItem[] = [{ id: 'p', ingredient_id: 'lait-coco', name: null, quantity: 400, unit: 'ml', location: 'placard', origin: 'manuel', expires_on: null },
       { id: 'q', ingredient_id: 'pois-chiches', name: null, quantity: 2, unit: 'piece', location: 'placard', origin: 'manuel', expires_on: null }]
+    const uses = (m: Menu) => m.days.filter((d) => base.find((r) => r.id === d.recipe_id)!.ingredients.some((i) => i.ingredient_id === 'lait-coco' || i.ingredient_id === 'pois-chiches')).length
+    let without = 0
     let withPantry = 0
     for (let n = 1; n <= 10; n++) {
-      const m = generateMenu(week(), base, ings, pantry, noHistory, opts(n), 'hiver')
-      withPantry += m.days.filter((d) => base.find((r) => r.id === d.recipe_id)!.ingredients.some((i) => i.ingredient_id === 'lait-coco' || i.ingredient_id === 'pois-chiches')).length
+      without += uses(generateMenu(week(), base, ings, [], noHistory, opts(n), 'hiver'))
+      const u = uses(generateMenu(week(), base, ings, pantry, noHistory, opts(n), 'hiver'))
+      expect(u, `tirage ${n}`).toBeGreaterThanOrEqual(1) // chaque semaine utilise ce qu'il y a au placard
+      withPantry += u
     }
-    expect(withPantry / 10).toBeGreaterThanOrEqual(2)
+    expect(withPantry).toBeGreaterThanOrEqual(1.5 * without)
   })
 
   it('régénère un seul jour sans toucher aux autres', () => {
