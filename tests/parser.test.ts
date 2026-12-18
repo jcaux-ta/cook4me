@@ -39,7 +39,7 @@ Ingrédients
 - 2 c. à soupe d'huile d'olive
 - 1 pincée de muscade
 - 1 botte de persil
-- 100 g de graines de courge
+- 100 g de baies de goji
 Préparation
 1. Préchauffer le four à 180 °C.
 2. Couper la courge en dés.
@@ -58,7 +58,7 @@ Préparation
     expect(get('oeuf')?.quantity).toBe(4)
     expect(get('comte')?.quantity).toBe(100)
     expect(get('huile-olive')).toMatchObject({ unit: 'cs' })
-    expect(p.unmatched.some((l) => /graines/.test(l))).toBe(true)
+    expect(p.unmatched.some((l) => /goji/.test(l))).toBe(true)
     expect(p.steps).toHaveLength(3)
     expect(p.steps[0]).toBe('Préchauffer le four à 180 °C.')
   })

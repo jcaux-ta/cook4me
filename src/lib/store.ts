@@ -115,8 +115,6 @@ export async function signIn(email: string, password: string) {
 
 export async function signOut() { await supabase?.auth.signOut() }
 
-const num = (v: unknown) => (v === null || v === undefined ? null : Number(v))
-
 export async function loadAll(): Promise<AllData> {
   if (!supabase) return demoLoad()
   const [ings, recs, sets] = await Promise.all([
