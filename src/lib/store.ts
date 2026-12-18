@@ -4,6 +4,7 @@ import seed from '../seed/seed.json'
 import type { Menu, MenuDay, MenuHistory, PantryItem } from './menu'
 import { addDays } from './menu'
 import type { ShoppingItem } from './shopping'
+import { initLive, notifyChange } from './live'
 
 // Projet Supabase du foyer. La clé « publishable » est faite pour être publique : la sécurité
 // repose sur les règles d'accès (table members). Ne JAMAIS mettre ici la clé secrète / service_role.
@@ -17,6 +18,8 @@ const anonKey = demoForced ? undefined : ((import.meta.env.VITE_SUPABASE_PUBLISH
 export const supabase: SupabaseClient | null = url && anonKey
   ? createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } })
   : null
+
+initLive(supabase)
 
 /** Sans clés Supabase, l'app tourne en « mode démo » : données de départ gardées sur cet appareil. */
 export const isDemo = !supabase
@@ -128,6 +131,7 @@ export async function setRecipeFlags(id: string, flags: Partial<Pick<Recipe, 'li
   }
   const { error } = await supabase.from('recipes').update(flags).eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('recipes')
 }
 
 function uniqueSlug(title: string, taken: Set<string>): string {
@@ -178,6 +182,7 @@ export async function saveRecipe(draft: RecipeDraft): Promise<Recipe> {
   }
   const { data, error } = await supabase.from('recipes').select('*, ingredients:recipe_ingredients(*)').eq('id', id).single()
   if (error) throw new Error(error.message)
+  notifyChange('recipes')
   return { ...(data as Recipe), ingredients: (data as Recipe).ingredients.sort((a, b) => a.position - b.position) }
 }
 
@@ -194,6 +199,7 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   const { error } = await supabase.from('ingredients').upsert(row)
   if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
   if (error) throw new Error(error.message)
+  notifyChange('recipes')
 }
 
 export async function saveSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
@@ -204,6 +210,7 @@ export async function saveSetting<K extends keyof Settings>(key: K, value: Setti
   }
   const { error } = await supabase.from('settings').upsert({ key, value })
   if (error) throw new Error(error.message)
+  notifyChange('settings')
 }
 
 export function resetDemo() { localStorage.removeItem(DEMO_KEY) }
@@ -256,6 +263,7 @@ export async function savePantryItem(item: Omit<PantryItem, 'id'> & { id?: strin
   }
   const { data, error } = await supabase.from('pantry_items').upsert(item).select('*').single()
   if (error) throw new Error(error.message)
+  notifyChange('pantry')
   return { ...(data as PantryItem), quantity: num((data as PantryItem).quantity) }
 }
 
@@ -263,6 +271,7 @@ export async function deletePantryItem(id: string) {
   if (!supabase) return demoSet(DEMO_PANTRY, demoGet<PantryItem[]>(DEMO_PANTRY, []).filter((p) => p.id !== id))
   const { error } = await supabase.from('pantry_items').delete().eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('pantry')
 }
 
 type MenuRow = Omit<Menu, 'days'> & { id: string; menu_days: (MenuDay & { menu_id: string })[] }
@@ -299,6 +308,7 @@ export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: 
   if (del.error) throw new Error(del.error.message)
   const ins = await supabase.from('menu_days').insert(menu.days.map((d) => ({ ...d, menu_id: id })))
   if (ins.error) throw new Error(ins.error.message)
+  notifyChange('menu')
   return { ...menu, id }
 }
 
@@ -310,6 +320,7 @@ export async function deleteMenu(weekStart: string) {
   }
   const { error } = await supabase.from('menus').delete().eq('week_start', weekStart)
   if (error) throw new Error(error.message)
+  notifyChange('menu')
 }
 
 /** Ce qui a été servi avant cette semaine : recettes des 4 dernières semaines, et gâteaux. */
@@ -359,9 +370,10 @@ export async function replaceShopping(menuId: string, items: ShoppingItem[]): Pr
   }
   const del = await supabase.from('shopping_items').delete().eq('menu_id', menuId)
   if (del.error) throw new Error(del.error.message)
-  if (!rows.length) return []
+  if (!rows.length) { notifyChange('shopping'); return [] }
   const { data, error } = await supabase.from('shopping_items').insert(rows).select('*')
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
   return (data as ShoppingItem[]).map(rowToItem)
 }
 
@@ -376,6 +388,7 @@ export async function addShoppingItem(menuId: string, item: ShoppingItem): Promi
   const { id: _id, ...row } = item
   const { data, error } = await supabase.from('shopping_items').insert({ ...row, menu_id: menuId }).select('*').single()
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
   return rowToItem(data as ShoppingItem)
 }
 
@@ -387,6 +400,7 @@ export async function updateShoppingItem(menuId: string, id: string, patch: Part
   }
   const { error } = await supabase.from('shopping_items').update(patch).eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
 }
 
 export async function deleteShoppingItem(menuId: string, id: string) {
@@ -397,6 +411,7 @@ export async function deleteShoppingItem(menuId: string, id: string) {
   }
   const { error } = await supabase.from('shopping_items').delete().eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
 }
 
 /** Derniers tickets, du plus récent au plus ancien. */
@@ -421,4 +436,6 @@ export async function finishShopping(menu: Menu, receipt: { estimated: number; a
   }
   const { error } = await supabase.from('menus').update({ status: 'termine', receipt_amount: receipt?.actual ?? null }).eq('id', menu.id)
   if (error) throw new Error(error.message)
+  notifyChange('menu')
+  notifyChange('shopping')
 }

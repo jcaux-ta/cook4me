@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Ingredient, Recipe, RecipeDraft } from '../lib/types'
 import * as store from '../lib/store'
+import { useLiveRefresh } from '../lib/live'
 import type { PantryItem } from '../lib/menu'
 
 interface DataState {
@@ -49,13 +50,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => {
-    reload()
-    // Données partagées à deux : on rafraîchit quand l'app revient au premier plan.
-    const onVisible = () => { if (document.visibilityState === 'visible') reload() }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [reload])
+  useEffect(() => { reload() }, [reload])
+  // Données partagées à deux : on relit quand l'autre téléphone modifie quelque chose
+  // et quand l'app revient au premier plan.
+  useLiveRefresh(['recipes', 'pantry', 'settings'], reload, 0)
 
   const patch = (id: string, p: Partial<Recipe>) => setRecipes((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
 
