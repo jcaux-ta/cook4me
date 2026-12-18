@@ -217,11 +217,11 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   // piece_weight n'existe qu'après la mise à jour 4 : on ne l'envoie que s'il sert
   const row: Partial<Ingredient> = { ...ing }
   if (row.piece_weight === undefined) delete row.piece_weight
-  // colonnes nutrition : seulement après la mise à jour 5
+  // colonnes nutrition : seulement après la mise à jour 6
   for (const k of ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'unit_weight', 'food_group'] as const) if (row[k] === undefined) delete row[k]
   const { error } = await supabase.from('ingredients').upsert(row)
   if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
-  if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 5 dans Supabase (supabase/mise-a-jour-5.sql).')
+  if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 6 dans Supabase (supabase/mise-a-jour-6.sql).')
   if (error) throw new Error(error.message)
 }
 

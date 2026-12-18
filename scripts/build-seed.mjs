@@ -7,6 +7,8 @@ import { NUTRITION } from '../data/nutrition.mjs'
 import { VIANDE } from '../data/recipes-viande.mjs'
 import { POISSON } from '../data/recipes-poisson.mjs'
 import { VEGE } from '../data/recipes-vege.mjs'
+import { VIANDE_2 } from '../data/recipes-viande-2.mjs'
+import { POISSON_2 } from '../data/recipes-poisson-2.mjs'
 
 // Appareils (même liste que src/lib/meta.ts)
 const EQUIPMENT_WORDS = [
@@ -35,7 +37,7 @@ const INGREDIENTS = RAW_INGREDIENTS.map((i) => {
   return { ...i, nutr: { kcal, protein_g: protein, carbs_g: carbs, fat_g: fat, fiber_g: fiber, unit_weight: unitWeight ?? null, food_group: group } }
 })
 for (const id of Object.keys(NUTRITION)) if (!RAW_INGREDIENTS.some((i) => i.id === id)) errors.push(`data/nutrition.mjs : ${id} n'est pas au catalogue`)
-const recipes = [...VIANDE, ...POISSON, ...VEGE].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
+const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
@@ -44,6 +46,12 @@ const FORBIDDEN = [/poivron/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i,
 // Produits laitiers : seuls les fromages, le lait sans lactose et la crème de riz sont permis.
 const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
 
+// Familles, féculents et saisons : mêmes listes que src/lib/meta.ts (l'algorithme de menus s'en sert)
+const metaSrc = readFileSync(new URL('../src/lib/meta.ts', import.meta.url), 'utf8')
+const famBlock = metaSrc.slice(metaSrc.indexOf('export const FAMILIES'), metaSrc.indexOf('export function familyLabel'))
+const FAMILY_IDS = new Set([...famBlock.matchAll(/^\s+'?([a-z-]+)'?: \{ label/gm)].map((m) => m[1]))
+const STARCH_LIST = new Set([...metaSrc.match(/export const STARCHES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]))
+const SEASON_IDS = new Set(['printemps', 'ete', 'automne', 'hiver'])
 const seen = new Set()
 for (const r of recipes) {
   if (seen.has(r.slug)) errors.push(`Slug en double : ${r.slug}`)
@@ -56,6 +64,10 @@ for (const r of recipes) {
   const text = [r.title, ...r.steps].join(' ')
   for (const re of FORBIDDEN) if (re.test(text)) errors.push(`${r.title} : mot interdit (${re})`)
   if (!['viande', 'poisson', 'vegetarien'].includes(r.category)) errors.push(`${r.title} : catégorie ${r.category}`)
+  if (!FAMILY_IDS.has(r.family)) errors.push(`${r.title} : famille inconnue ${r.family}`)
+  if (!STARCH_LIST.has(r.starch)) errors.push(`${r.title} : féculent inconnu ${r.starch}`)
+  if (!r.seasons.length || r.seasons.some((x) => !SEASON_IDS.has(x))) errors.push(`${r.title} : saisons ${r.seasons}`)
+  if (r.steps.length < 3) errors.push(`${r.title} : moins de 3 étapes`)
 }
 for (const i of INGREDIENTS) {
   for (const re of FORBIDDEN) if (re.test(i.name)) errors.push(`Ingrédient ${i.id} : mot interdit (${re})`)
@@ -63,6 +75,7 @@ for (const i of INGREDIENTS) {
   for (const re of DAIRY) if (re.test(name)) errors.push(`Ingrédient ${i.id} : produit laitier non permis (${re})`)
 }
 
+console.log('familles', FAMILY_IDS.size, 'féculents', STARCH_LIST.size)
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
 
 const toRow = (i) => ({ id: i.id, name: i.name, aisle: i.aisle, unit: i.unit, price: i.price, pack_size: i.pack, pack_label: i.packLabel,
