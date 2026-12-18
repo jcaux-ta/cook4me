@@ -33,7 +33,7 @@ function itemDetail(i: ShoppingItem, ing: Ingredient | undefined): string | null
 }
 
 export function CoursesPage() {
-  const { recipes, ingredients, ingredientMap, settings, pantry, savePantryItem, deletePantryItem, saveSetting } = useData()
+  const { recipeById, ingredients, ingredientMap, settings, pantry, savePantryItem, deletePantryItem, saveSetting } = useData()
   const [params] = useSearchParams()
   const [week, setWeek] = useState(() => params.get('semaine') ?? defaultWeek())
   const [menu, setMenu] = useState<Menu | null>(null)
@@ -46,7 +46,7 @@ export function CoursesPage() {
   const [done, setDone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const byId = recipeById
   const fresh = useMemo(() => (menu ? buildShoppingList(menu, byId, ingredientMap, pantry, settings.price_coefficient) : []), [menu, byId, ingredientMap, pantry, settings.price_coefficient])
   const finished = menu?.status === 'termine'
   const stale = !!menu && !finished && items.length > 0 && listIsStale(items, fresh)

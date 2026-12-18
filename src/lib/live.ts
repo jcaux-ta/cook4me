@@ -15,14 +15,24 @@ const listeners = new Set<Listener>()
 let client: SupabaseClient | null = null
 let channel: RealtimeChannel | null = null
 let joinedOnce = false
+/** foyer de la personne connectée : un canal par foyer */
+let room: string | null = null
 
 export function initLive(c: SupabaseClient | null) { client = c }
 
 function emit(scope: Scope) { for (const l of listeners) l(scope) }
 
+/** Branche le canal du foyer (connu après le premier chargement). */
+export function setLiveRoom(householdId: string) {
+  if (room === householdId) return
+  room = householdId
+  if (channel && client) { client.removeChannel(channel); channel = null; joinedOnce = false }
+  ensureChannel()
+}
+
 function ensureChannel() {
-  if (channel || !client) return
-  channel = client.channel('cook4me-foyer', { config: { broadcast: { self: false } } })
+  if (channel || !client || !room) return
+  channel = client.channel(`cook4me-foyer-${room}`, { config: { broadcast: { self: false } } })
   channel.on('broadcast', { event: 'change' }, ({ payload }) => {
     const scope = (payload as { scope?: Scope } | undefined)?.scope
     if (scope && ALL.includes(scope)) emit(scope)
