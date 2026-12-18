@@ -1,6 +1,6 @@
 import type { Ingredient, Recipe } from './types'
 import { FACTOR_MAX, FACTOR_MIN, householdNeeds, householdSize, portionFit, type Needs, type Person, type PortionFit } from './needs'
-import { recipeNutrition } from './nutrition'
+import { recipeNutrition, scaleNutrition } from './nutrition'
 
 // ---------------------------------------------------------------------------
 // Portions ajustées aux besoins du foyer
@@ -49,9 +49,12 @@ export function fitRecipe(
     const key = Math.round(f * 1000)
     if (tried.has(key)) break
     tried.add(key)
-    const perPortion = recipeNutrition(recipe, ingredients, parts * f, { rounded: true }).kcal
-    const gap = (perPortion * f - target) / target
-    if (Math.abs(gap) < bestErr) { bestErr = Math.abs(gap); best = { factor: f, clamped: f <= FACTOR_MIN + 1e-9 || f >= FACTOR_MAX - 1e-9, gap } }
+    const n = recipeNutrition(recipe, ingredients, parts * f, { rounded: true })
+    const gap = (n.kcal * f - target) / target
+    if (Math.abs(gap) < bestErr) {
+      bestErr = Math.abs(gap)
+      best = { factor: f, clamped: f <= FACTOR_MIN + 1e-9 || f >= FACTOR_MAX - 1e-9, gap, plate: scaleNutrition(n, f) }
+    }
     if (bestErr < 0.005) break
     f = Math.min(FACTOR_MAX, Math.max(FACTOR_MIN, f / (1 + gap)))
   }

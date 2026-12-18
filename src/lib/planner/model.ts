@@ -220,11 +220,12 @@ export function buildModel(input: PlanInput): BuiltModel {
     m.plants.push(Int32Array.from(f.plants, (v) => { let x = plantIds.get(v); if (x === undefined) { x = plantIds.size; plantIds.set(v, x) } return x }))
     const fac = f.fit.factor
     m.factor[k] = fac
-    m.kcal[k] = f.nut.kcal * fac
-    m.prot[k] = f.nut.protein * fac
-    m.carb[k] = f.nut.carbs * fac
-    m.fat[k] = f.nut.fat * fac
-    m.fib[k] = f.nut.fiber * fac
+    // apports d'une part, sur les quantités arrondies du jour type (comme le bilan)
+    m.kcal[k] = f.plate.kcal
+    m.prot[k] = f.plate.protein
+    m.carb[k] = f.plate.carbs
+    m.fat[k] = f.plate.fat
+    m.fib[k] = f.plate.fiber
     m.vegG[k] = f.vegG * fac
     m.redMeat[k] = f.redMeatG * fac
     m.charc[k] = f.charcuterieG * fac
@@ -272,7 +273,7 @@ function staticCost(f: RecipeFeatures, m: Model, W: Weights, weeksAgo: number | 
   if (sh.fat > 48) s += W.macroRecipe * (sh.fat - 48)
   if (sh.protein < 12) s += W.macroRecipe * 2 * (12 - sh.protein)
   if (sh.carbs < 25) s += W.macroRecipe * (25 - sh.carbs)
-  const protein = f.nut.protein * f.fit.factor
+  const protein = f.plate.protein
   if (protein < TARGETS.proteinPerMeal) s += W.proteinShort * (TARGETS.proteinPerMeal - protein)
   if (f.estimatedShare > 0.3) s += W.estimated * f.estimatedShare
   return s

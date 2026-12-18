@@ -1,3 +1,5 @@
+import type { Nutrition } from './nutrition'
+
 // ---------------------------------------------------------------------------
 // Besoins en énergie du foyer et portions ajustées
 // ---------------------------------------------------------------------------
@@ -90,6 +92,8 @@ export interface PortionFit {
   clamped: boolean
   /** écart relatif restant au repas visé (négatif : repas trop léger) */
   gap: number
+  /** apports d'une part moyenne, sur les quantités arrondies du jour type (ce qu'affichent la fiche et le bilan) */
+  plate?: Nutrition
 }
 
 /** Facteur de portion pour qu'un repas moyen apporte `target` kcal. */

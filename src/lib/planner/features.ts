@@ -1,6 +1,6 @@
 import type { Category, Ingredient, Recipe } from '../types'
 import type { FoodGroup } from '../foods'
-import { ZERO, addNutrition, energyShares, recipeLines, scaleNutrition, type Nutrition } from '../nutrition'
+import { ZERO, addNutrition, energyShares, recipeLines, recipeNutrition, scaleNutrition, type Nutrition } from '../nutrition'
 import { inferFlavor, type Flavor } from '../flavors'
 import type { Needs, PortionFit } from '../needs'
 import { fitRecipe } from '../portions'
@@ -88,7 +88,11 @@ export interface RecipeFeatures {
   starchClass: string
   flavor: Flavor
   /** apports d'une portion de la fiche */
+  /** apports d'une portion de la fiche (quantités d'origine) */
   nut: Nutrition
+  /** apports d'une part moyenne du foyer : quantités ajustées et arrondies du jour type */
+  plate: Nutrition
+  /** répartition de l'énergie de cette part */
   shares: { protein: number; carbs: number; fat: number }
   /** facteur de portion pour le foyer (1 si les besoins ne sont pas réglés) */
   fit: PortionFit
@@ -168,6 +172,8 @@ export function recipeFeatures(recipe: Recipe, ingredients: Map<string, Ingredie
   const reference = needs.average ?? (2000 * needs.share) / 2
   const parts = 2 * (needs.people.length || 2)
   const fit = needs.adjust ? fitRecipe(recipe, ingredients, needs.average, parts, nut.kcal) : { factor: 1, clamped: false, gap: nut.kcal > 0 ? (nut.kcal - reference) / reference : 0 }
+  // Apports d'une part moyenne sur les quantités arrondies du jour type : ce que le bilan calculera
+  const plate = fit.plate ?? scaleNutrition(recipeNutrition(recipe, ingredients, parts * fit.factor, { rounded: true }), fit.factor)
   const seasons = recipe.seasons ?? []
   const wholeKcal = groupKcal.get('cereale-complete') ?? 0
 
@@ -180,7 +186,8 @@ export function recipeFeatures(recipe: Recipe, ingredients: Map<string, Ingredie
     starchClass: starchClass(recipe.starch),
     flavor: inferFlavor(recipe, ingredients),
     nut,
-    shares: energyShares(nut),
+    plate,
+    shares: energyShares(plate),
     fit,
     vegG: groupG.get('legume') ?? 0,
     fruitG: groupG.get('fruit') ?? 0,
