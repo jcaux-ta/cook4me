@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
+import { usePortionScale } from '../data/usePlan'
 import * as store from '../lib/store'
 import { useLiveRefresh } from '../lib/live'
 import { addDays, defaultWeek, menuBudget, parseISODate, type Menu } from '../lib/menu'
@@ -47,7 +48,8 @@ export function CoursesPage() {
   const [busy, setBusy] = useState(false)
 
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
-  const fresh = useMemo(() => (menu ? buildShoppingList(menu, byId, ingredientMap, pantry, settings.price_coefficient) : []), [menu, byId, ingredientMap, pantry, settings.price_coefficient])
+  const scale = usePortionScale()
+  const fresh = useMemo(() => (menu ? buildShoppingList(menu, byId, ingredientMap, pantry, settings.price_coefficient, scale) : []), [menu, byId, ingredientMap, pantry, settings.price_coefficient, scale])
   const finished = menu?.status === 'termine'
   const stale = !!menu && !finished && items.length > 0 && listIsStale(items, fresh)
 
@@ -121,7 +123,7 @@ export function CoursesPage() {
     store.deleteShoppingItem(menu.id, i.id).catch((e) => setError((e as Error).message))
   }
 
-  const preview = useMemo(() => (menu ? pantryUpdate(menu, items, byId, ingredientMap, pantry) : null), [menu, items, byId, ingredientMap, pantry])
+  const preview = useMemo(() => (menu ? pantryUpdate(menu, items, byId, ingredientMap, pantry, scale) : null), [menu, items, byId, ingredientMap, pantry, scale])
 
   const finish = async () => {
     if (!menu || !preview) return
@@ -172,7 +174,7 @@ export function CoursesPage() {
   const offMenu = items.filter((i) => i.off_menu)
   const toBuy = items.filter((i) => i.aisle !== STAPLES_AISLE)
   const checkedCount = toBuy.filter((i) => i.checked).length
-  const budget = menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient) : null
+  const budget = menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient, scale) : null
   const listCost = menuItems.reduce((s, i) => s + (i.estimated_cost ?? 0), 0)
 
   const row = (i: ShoppingItem, removable = false) => {

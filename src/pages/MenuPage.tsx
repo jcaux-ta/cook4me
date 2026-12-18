@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
+import { usePlanOptions, usePortionScale } from '../data/usePlan'
 import * as store from '../lib/store'
 import { useLiveRefresh } from '../lib/live'
 import {
-  DAY_NAMES, addDays, baseServings, defaultWeek, emptyWeek, generateMenu, isMenuCandidate, menuBudget, nextCake,
+  DAY_NAMES, addDays, baseServings, dayPortions, defaultWeek, emptyWeek, menuBudget, nextCake, planMenu,
   parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
 } from '../lib/menu'
+import { isEligible } from '../lib/planner'
+import { analyzeMenu, type DayInfo } from '../lib/planner/report'
+import { recipeNutrition } from '../lib/nutrition'
+import { WeekBalance } from '../components/WeekBalance'
 import { currentSeason, formatEuro, formatMinutes, formatQuantity, recipeCost } from '../lib/quantities'
 import { CATEGORY_LABEL, canMake, familyLabel } from '../lib/meta'
+import { isRecipeAllowed } from '../lib/avoid'
 import { normalize } from '../lib/parser'
 import { Illustration } from '../components/Illustration'
-import type { Recipe } from '../lib/types'
+import type { Ingredient, Recipe } from '../lib/types'
 
 
 const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
@@ -26,10 +32,13 @@ export function MenuPage() {
   const [picking, setPicking] = useState<number | null>(null)
   const [guestEdit, setGuestEdit] = useState<number | null>(null)
   const [regenHelp, setRegenHelp] = useState(false)
+  const [notes, setNotes] = useState<string[]>([])
 
   const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
-  const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, settings.equipment))
-  const opts = { budgetTarget: settings.budget_target, budgetCap: settings.budget_cap, coefficient: settings.price_coefficient, equipment: settings.equipment }
+  const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, settings.equipment) && isRecipeAllowed(r, settings.avoided_foods, ingredientMap))
+  const opts = usePlanOptions()
+  const scale = usePortionScale()
+  const household = scale.household
 
   useEffect(() => {
     let cancel = false
@@ -57,23 +66,30 @@ export function MenuPage() {
   }, [week])
   useLiveRefresh(['menu'], refreshMenu)
 
-  const budget = useMemo(() => (menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient) : null), [menu, byId, ingredientMap, pantry, settings])
+  const budget = useMemo(() => (menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient, scale) : null), [menu, byId, ingredientMap, pantry, settings, scale])
+  const report = useMemo(() => (menu ? analyzeMenu(menu, byId, ingredientMap, scale, { previous: history.previousSunday, avoided: settings.avoided_foods }) : null), [menu, byId, ingredientMap, scale, history, settings.avoided_foods])
 
   const persist = useCallback(async (m: Menu) => {
     setMenu(m)
     saving.current++
     try {
-      const b = menuBudget(m, byId, ingredientMap, pantry, settings.price_coefficient)
+      const b = menuBudget(m, byId, ingredientMap, pantry, settings.price_coefficient, scale)
       const saved = await store.saveMenu(m, { estimated: Math.round(b.budget.total * 100) / 100, guests: Math.round(b.guestsExtra * 100) / 100 })
       setMenu(saved)
       setError(null)
     } catch (e) { setError((e as Error).message) } finally { saving.current-- }
-  }, [byId, ingredientMap, pantry, settings])
+  }, [byId, ingredientMap, pantry, settings, scale])
 
   const generate = (onlyDay?: number) => {
-    const base: Menu = menu ?? { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week) }
-    persist(generateMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay))
+    const base: Menu = menu ?? { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week, household) }
+    const { menu: next, plan } = planMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay, scale)
+    setNotes(plan.rejectedPins.map((x) => `📌 « ${x.recipe.title} » n’a pas été placée : ${x.reason}.`))
+    persist(next)
   }
+
+  // Le foyer a changé de taille (réglages) : proposer d'ajuster les parts des jours sans invités
+  const fewerParts = !!menu && menu.days.some((d) => d.guests === 0 && d.servings < baseServings(d, household))
+  const fitParts = () => menu && persist({ ...menu, days: menu.days.map((d) => ({ ...d, servings: servingsForGuests(d.guests, d.include_leftovers, household) })) })
 
   const updateDay = (i: number, patch: Partial<MenuDay>) => {
     if (!menu) return
@@ -107,6 +123,9 @@ export function MenuPage() {
           <p className="big-emoji">🗓️</p>
           <p>Pas encore de menu pour cette semaine.</p>
           {pinnedCount > 0 && <p className="small">📌 {pinnedCount} recette{pinnedCount > 1 ? 's' : ''} épinglée{pinnedCount > 1 ? 's' : ''} sera placée en premier.</p>}
+          {scale.needs.adjust
+            ? <p className="small">🔥 Portions ajustées aux besoins de {scale.needs.people.map((p) => p.name).join(' et ')}.</p>
+            : <p className="small"><Link to="/reglages">Indiquez vos besoins (kcal par jour)</Link> pour des portions ajustées à chacun.</p>}
           {pantry.length > 0 && <p className="small">🧊 Le menu privilégie ce qu’il y a dans le frigo ({pantry.length} produit{pantry.length > 1 ? 's' : ''}).</p>}
           <button className="btn" onClick={() => generate()}>Générer le menu</button>
         </div>
@@ -127,11 +146,22 @@ export function MenuPage() {
             </div>
           )}
 
+          {notes.map((n) => <p key={n} className="note small">{n}</p>)}
+          {fewerParts && (
+            <p className="stale">
+              <span>Votre foyer compte {household} personnes : les parts de ce menu sont prévues pour moins.</span>
+              <button className="btn small" onClick={fitParts}>Ajuster</button>
+            </p>
+          )}
+
           <ol className="days">
             {menu.days.map((d, i) => {
               const r = d.recipe_id ? byId.get(d.recipe_id) : undefined
-              const prev = i > 0 && menu.days[i - 1].include_leftovers ? byId.get(menu.days[i - 1].recipe_id ?? '') : undefined
-              const cost = r ? recipeCost(r, ingredientMap, d.servings, settings.price_coefficient).total : 0
+              const prevDay = i > 0 ? menu.days[i - 1] : history.previousSunday
+              const prev = prevDay?.include_leftovers ? byId.get(prevDay.recipe_id ?? '') : undefined
+              const cooked = r ? dayPortions(d, r, scale) : null
+              const cost = r && cooked ? recipeCost(r, ingredientMap, cooked.household + cooked.guests, settings.price_coefficient).total : 0
+              const factor = r ? scale.factor(r) : 1
               return (
                 <li key={d.day} className="day">
                   <div className="day-head">
@@ -140,20 +170,21 @@ export function MenuPage() {
                   </div>
                   {prev && <p className="small muted lunch">Midi : restes de {prev.title.toLowerCase()}</p>}
                   {r ? (
-                    <Link to={`/recette/${r.id}`} className="day-recipe">
+                    <Link to={`/recette/${r.id}?parts=${d.servings}&portions=${Math.round((cooked!.household + cooked!.guests) * 100) / 100}`} className="day-recipe">
                       <Illustration recipe={r} size="thumb" />
                       <span>
                         <span className="small muted">Ce soir</span><br />
                         <b>{r.title}</b><br />
                         <span className="small muted">{r.category && CATEGORY_LABEL[r.category]} · {familyLabel(r.family)} · ⏱ {formatMinutes((r.prep_min ?? 0) + (r.cook_min ?? 0))} · {formatEuro(cost)}</span>
                         {r.pinned && <span className="small"> · 📌</span>}{r.disliked && <span className="small"> · 👎</span>}
+                        {report && <KcalLine info={report.days[i]} names={report.configured ? report.people.map((p) => p.name) : null} />}
                       </span>
                     </Link>
                   ) : <p className="muted">Aucun plat.</p>}
                   <div className="day-actions">
                     <span className="portions">
                       <button className="round small" onClick={() => updateDay(i, { servings: Math.max(1, d.servings - 1), guests: 0 })}>−</button>
-                      <b>{d.servings}</b> portions
+                      <b>{d.servings}</b> parts{Math.abs(factor - 1) > 0.02 && <small className="muted"> · ×{factor.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</small>}
                       <button className="round small" onClick={() => updateDay(i, { servings: d.servings + 1, guests: 0 })}>+</button>
                     </span>
                     <button className="link small" onClick={() => setGuestEdit(guestEdit === i ? null : i)}>{d.guests ? `👥 ${d.guests} invité${d.guests > 1 ? 's' : ''}` : '👥 On reçoit…'}</button>
@@ -163,26 +194,28 @@ export function MenuPage() {
                   {guestEdit === i && (
                     <div className="guest-box">
                       <label className="row">On reçoit
-                        <input type="number" min={0} value={d.guests} onChange={(e) => { const g = Math.max(0, Number(e.target.value) || 0); updateDay(i, { guests: g, servings: servingsForGuests(g, d.include_leftovers) }) }} />
+                        <input type="number" min={0} value={d.guests} onChange={(e) => { const g = Math.max(0, Number(e.target.value) || 0); updateDay(i, { guests: g, servings: servingsForGuests(g, d.include_leftovers, household) }) }} />
                         personne(s)
                       </label>
                       <label className="row check"><input type="checkbox" checked={d.include_leftovers}
-                        onChange={(e) => updateDay(i, { include_leftovers: e.target.checked, servings: servingsForGuests(d.guests, e.target.checked) })} /> 2 portions pour le déjeuner du lendemain</label>
-                      <small className="muted">{d.guests} invité(s) + nous 2{d.include_leftovers ? ' + 2 pour demain midi' : ''} = {servingsForGuests(d.guests, d.include_leftovers)} portions. Le surplus est compté à part du budget.</small>
+                        onChange={(e) => updateDay(i, { include_leftovers: e.target.checked, servings: servingsForGuests(d.guests, e.target.checked, household) })} /> {household} part{household > 1 ? 's' : ''} pour le déjeuner du lendemain</label>
+                      <small className="muted">{d.guests} invité(s) + nous {household}{d.include_leftovers ? ` + ${household} pour demain midi` : ''} = {servingsForGuests(d.guests, d.include_leftovers, household)} parts. Le surplus est compté à part du budget.</small>
                     </div>
                   )}
-                  {d.servings > baseServings(d) && guestEdit !== i && <small className="muted">Surplus de {d.servings - baseServings(d)} portion(s) hors budget.</small>}
+                  {d.servings > baseServings(d, household) && guestEdit !== i && <small className="muted">Surplus de {d.servings - baseServings(d, household)} part(s) hors budget.</small>}
                 </li>
               )
             })}
           </ol>
+
+          {report && <WeekBalance report={report} ingredients={ingredientMap} />}
 
           <section className="cake-line">
             <h2>🍰 Gâteau de la semaine</h2>
             {cakes.length === 0 ? (
               <p className="muted small">Pas de gâteau tant qu’il n’y a aucune fiche. <Link to="/gateaux/nouveau">Ajouter un gâteau</Link></p>
             ) : menu.no_cake ? (
-              <p>Pas de gâteau cette semaine. <button className="link" onClick={() => persist({ ...menu, no_cake: false, cake_recipe_id: nextCake({ ...menu, cake_recipe_id: null }, recipes, ingredientMap, pantry, history, settings.equipment) })}>En proposer un</button></p>
+              <p>Pas de gâteau cette semaine. <button className="link" onClick={() => persist({ ...menu, no_cake: false, cake_recipe_id: nextCake({ ...menu, cake_recipe_id: null }, recipes, ingredientMap, pantry, history, settings.equipment, settings.avoided_foods) })}>En proposer un</button></p>
             ) : (() => {
               const c = menu.cake_recipe_id ? byId.get(menu.cake_recipe_id) : undefined
               const parts = menu.cake_servings ?? c?.servings ?? 8
@@ -200,7 +233,7 @@ export function MenuPage() {
                       <b>{parts}</b> parts
                       <button className="round small" onClick={() => persist({ ...menu, cake_servings: parts + 1 })}>+</button>
                     </span>
-                    <button className="link small" onClick={() => persist({ ...menu, cake_recipe_id: nextCake(menu, recipes, ingredientMap, pantry, history, settings.equipment), cake_servings: null })}>🔄 Changer</button>
+                    <button className="link small" onClick={() => persist({ ...menu, cake_recipe_id: nextCake(menu, recipes, ingredientMap, pantry, history, settings.equipment, settings.avoided_foods), cake_servings: null })}>🔄 Changer</button>
                     <button className="link small" onClick={() => setPicking(-1)}>Choisir</button>
                     <button className="link small" onClick={() => persist({ ...menu, no_cake: true, cake_recipe_id: null })}>Pas de gâteau</button>
                   </div>
@@ -243,7 +276,7 @@ export function MenuPage() {
             <div className="modal-backdrop" onClick={() => setRegenHelp(false)}>
               <div className="modal" role="dialog" aria-modal="true" aria-label="Régénérer la semaine" onClick={(e) => e.stopPropagation()}>
                 <h3>🔄 Régénérer la semaine</h3>
-                <p>Tire de nouveaux plats pour tous les jours. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.</p>
+                <p>Compose une nouvelle semaine : plats variés (aliments, féculents, cuisines), équilibrés (protéines, fibres, légumes, poisson, légumes secs), aux kcal de chacun et dans le budget. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.</p>
                 <div className="actions"><button className="btn" onClick={() => setRegenHelp(false)}>Compris</button></div>
               </div>
             </div>
@@ -254,7 +287,8 @@ export function MenuPage() {
       {picking !== null && menu && (
         <Picker
           title={picking === -1 ? 'Choisir le gâteau' : `Choisir le plat de ${DAY_NAMES[picking].toLowerCase()}`}
-          items={picking === -1 ? cakes : recipes.filter((r) => isMenuCandidate(r) && canMake(r, settings.equipment))}
+          items={picking === -1 ? cakes : recipes.filter((r) => isEligible(r, opts, ingredientMap))}
+          ingredients={ingredientMap}
           onClose={() => setPicking(null)}
           onPick={(r) => {
             if (picking === -1) persist({ ...menu, cake_recipe_id: r.id, cake_servings: null, no_cake: false })
@@ -269,8 +303,20 @@ export function MenuPage() {
   )
 }
 
-function Picker({ title, items, onPick, onClose, neighbours, recent }: {
+/** kcal du jour par personne (déjeuner + dîner), ou de l'assiette du soir. */
+function KcalLine({ info, names }: { info: DayInfo; names: string[] | null }) {
+  const f = (n: number) => Math.round(n).toLocaleString('fr-FR')
+  const dinner = info.dinner
+  if (!dinner) return null
+  if (!names) return <><br /><span className="small muted">🔥 {f(dinner.kcal[0])} kcal par part</span></>
+  const full = info.total.every((t) => t !== null)
+  const values = names.map((n, k) => `${names.length > 1 ? `${n} ` : ''}${f(full ? info.total[k]! : dinner.kcal[k])}`)
+  return <><br /><span className="small kcal-line">🔥 {full ? 'Midi + soir' : 'Ce soir'} : {values.join(' · ')} kcal</span></>
+}
+
+function Picker({ title, items, onPick, onClose, neighbours, recent, ingredients }: {
   title: string; items: Recipe[]; onPick: (r: Recipe) => void; onClose: () => void; neighbours: (string | null | undefined)[]; recent: Set<string>
+  ingredients: Map<string, Ingredient>
 }) {
   const [q, setQ] = useState('')
   const nq = normalize(q)
@@ -286,7 +332,7 @@ function Picker({ title, items, onPick, onClose, neighbours, recent }: {
         {list.map((r) => (
           <li key={r.id} onClick={() => onPick(r)}>
             <span>{r.liked && '♥ '}{r.title}<br /><small className="muted">
-              {familyLabel(r.family)}
+              {familyLabel(r.family)} · {Math.round(recipeNutrition(r, ingredients).kcal)} kcal par portion
               {r.family && neighbours.includes(r.family) && <span className="warn"> · même famille que la veille ou le lendemain</span>}
               {recent.has(r.id) && <span className="warn"> · servi ces 4 dernières semaines</span>}
             </small></span>

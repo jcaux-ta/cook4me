@@ -269,3 +269,44 @@ img.illu.hero { display: block; }
 .script-box { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
 .ing-row .suggestions { right: auto; width: min(360px, calc(100vw - 32px)); }
 .buy-mode { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+
+/* Réglages : besoins, aliments évités, équilibre */
+.chips.wrap { flex-wrap: wrap; }
+.people { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+.person { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+.person-row { display: flex; align-items: center; gap: 6px; }
+.person-row > input { flex: 1; min-width: 0; }
+.kcal-input { flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
+.kcal-input input { width: 78px; text-align: right; }
+.estimator { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.estimator .segmented { margin-bottom: 0; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.estimate { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.row-check { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+.row-check input { width: auto; }
+.needs-options { margin-top: 14px; }
+.mix { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.mix li { display: flex; align-items: center; justify-content: space-between; }
+.mix .portions { margin-right: 0; }
+.avoided-list { margin-top: 8px; }
+
+/* Menu : équilibre de la semaine */
+.kcal-line { color: var(--accent); }
+.balance { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-top: 12px; }
+.balance summary { display: flex; justify-content: space-between; align-items: baseline; cursor: pointer; font-weight: 600; list-style: none; }
+.balance summary::-webkit-details-marker { display: none; }
+.balance summary > span:last-child { font-size: 14px; font-weight: 500; }
+.balance h3 { margin: 14px 0 6px; font-size: 15px; }
+.balance p { margin: 6px 0; }
+.people-kcal { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; gap: 4px; }
+.people-kcal li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.macro-bar { display: flex; height: 22px; border-radius: 8px; overflow: hidden; margin: 12px 0 4px; font-size: 11px; color: #fff; font-weight: 600; }
+.macro-bar span { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.macro-bar .p { background: var(--poisson); }
+.macro-bar .g { background: var(--warn); }
+.macro-bar .l { background: var(--viande); }
+.check-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.check-list li { display: flex; gap: 8px; font-size: 14px; }
+.check-list .icon { width: 20px; flex: none; text-align: center; }
+.check-list li.ok .icon { color: var(--good); }
+.check-list small { color: var(--muted); }
