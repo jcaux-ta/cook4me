@@ -66,5 +66,5 @@ Les fichiers `supabase/mise-a-jour-N.sql` se collent en entier dans SQL Editor :
 manquantes, retirent les recettes de départ supprimées et ajoutent les nouvelles, sans toucher à vos likes ni à vos fiches.
 
 `mise-a-jour-6.sql` ajoute les valeurs nutritionnelles, les nouveaux ingrédients, 153 nouvelles fiches et les astuces.
-Il réécrit aussi le contenu des fiches de départ **que vous n’avez jamais modifiées** (vos prix, likes et fiches
+Il réécrit aussi en plus détaillé les 102 fiches de départ d’origine **que vous n’avez jamais modifiées** (vos prix, likes et fiches
 modifiées restent tels quels).

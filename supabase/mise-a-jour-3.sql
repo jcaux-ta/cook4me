@@ -45,7 +45,6 @@ update recipes set equipment = array['four']::text[] where slug = 'saumon-au-fou
 update recipes set equipment = array['four']::text[] where slug = 'quiche-thon-tomate-et-moutarde' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'lasagnes-saumon-et-epinards' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'gratin-de-poisson-aux-poireaux' and is_seed and equipment = '{}';
-update recipes set equipment = array['four']::text[] where slug = 'galettes-de-thon-et-pommes-de-terre' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'saumon-en-papillote-et-boulgour-aux-legumes' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'gratin-de-courgettes-au-thon' and is_seed and equipment = '{}';
 update recipes set equipment = array['mixeur']::text[] where slug = 'boulettes-de-poisson-sauce-tomate-et-semoule' and is_seed and equipment = '{}';
