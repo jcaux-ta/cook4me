@@ -63,9 +63,11 @@ describe('base de recettes', () => {
   it('a un prix pour chaque ingrédient', () => {
     for (const r of recipes) expect(recipeCost(r, map).unknown, r.title).toEqual([])
   })
-  it('n’a que des recettes qui se réchauffent, avec des étapes', () => {
+  it('n’a que des recettes qui tiennent jusqu’au déjeuner du lendemain, avec des étapes', () => {
     for (const r of recipes) {
-      expect(r.reheats && r.lunchbox, r.title).toBe(true)
+      // reheats = false : plat froid (salade complète), qui se mange tel quel en boîte à lunch
+      expect(r.lunchbox, r.title).toBe(true)
+      if (!r.reheats) expect(['salade', 'bol'], r.title).toContain(r.family)
       expect(r.steps.length, r.title).toBeGreaterThanOrEqual(3)
     }
   })

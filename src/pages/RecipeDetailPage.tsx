@@ -117,6 +117,13 @@ export function RecipeDetailPage() {
         </ol>
       </section>
 
+      {recipe.tips && (
+        <section>
+          <h2>Astuces</h2>
+          <p className="notes">💡 {recipe.tips}</p>
+        </section>
+      )}
+
       {notesDraft !== null ? (
         <section>
           <h2>Nos notes</h2>

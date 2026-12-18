@@ -53,6 +53,10 @@ create table if not exists ingredients (
   piece_plural text,                 -- ex. « gousses »
   grams_per_cc numeric,              -- poids d'une cuillère à café (épices…)
   piece_weight numeric,              -- poids moyen d'une pièce (g) quand elle s'achète au poids
+  -- Nutrition pour 100 g (100 ml si unit = ml), produit tel que pesé dans les fiches
+  kcal numeric, protein_g numeric, carbs_g numeric, fat_g numeric, fiber_g numeric,
+  unit_weight numeric,               -- g par pièce, pour la nutrition (boîtes : poids égoutté)
+  food_group text,                   -- groupe d'aliments : volaille, legumineuse, legume…
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -78,6 +82,7 @@ create table if not exists recipes (
   mold_size text,                    -- taille du moule (gâteaux)
   steps jsonb not null default '[]'::jsonb,     -- liste d'étapes (texte)
   notes text,                        -- nos notes perso
+  tips text,                         -- astuces, variantes, conservation (fiches de départ)
   image_url text,
   source text,                       -- texte collé, lien, TheMealDB…
   liked boolean not null default false,         -- mis de côté
@@ -95,6 +100,14 @@ alter table recipes add column if not exists disliked boolean not null default f
 alter table recipes add column if not exists hidden boolean not null default false;
 alter table recipes add column if not exists equipment text[] not null default '{}';
 alter table ingredients add column if not exists piece_weight numeric;
+alter table ingredients add column if not exists kcal numeric;
+alter table ingredients add column if not exists protein_g numeric;
+alter table ingredients add column if not exists carbs_g numeric;
+alter table ingredients add column if not exists fat_g numeric;
+alter table ingredients add column if not exists fiber_g numeric;
+alter table ingredients add column if not exists unit_weight numeric;
+alter table ingredients add column if not exists food_group text;
+alter table recipes add column if not exists tips text;
 
 create index if not exists recipes_kind_idx on recipes (kind) where not archived;
 

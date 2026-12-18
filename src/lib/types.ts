@@ -18,6 +18,16 @@ export interface Ingredient {
   grams_per_cc: number | null
   /** poids moyen d'une pièce (g), quand une pièce s'achète au poids (oignon, chou-fleur…) */
   piece_weight?: number | null
+  /** Apports pour 100 g (ou 100 ml si unit = ml). null = inconnu. */
+  kcal?: number | null
+  protein_g?: number | null
+  carbs_g?: number | null
+  fat_g?: number | null
+  fiber_g?: number | null
+  /** poids d'une pièce en g pour la nutrition (boîtes : poids égoutté) */
+  unit_weight?: number | null
+  /** groupe d'aliments (volaille, legumineuse, legume…), voir FOOD_GROUPS */
+  food_group?: string | null
 }
 
 export interface RecipeIngredient {
@@ -52,6 +62,8 @@ export interface Recipe {
   mold_size: string | null
   steps: string[]
   notes: string | null
+  /** astuces, variantes et conservation (fiches de départ) */
+  tips?: string | null
   image_url: string | null
   source: string | null
   liked: boolean
