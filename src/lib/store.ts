@@ -55,7 +55,7 @@ function seedToRecipe(r: SeedRecipe): Recipe {
     id: r.slug, slug: r.slug, kind: 'recette', title: r.title, category: r.category as Recipe['category'],
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
     rest_min: r.rest_min ?? null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
-    notes: r.notes ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
+    notes: null, tips: r.tips ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
     created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
   }
@@ -222,11 +222,11 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   // piece_weight n'existe qu'après la mise à jour 4 : on ne l'envoie que s'il sert
   const row: Partial<Ingredient> = { ...ing }
   if (row.piece_weight === undefined) delete row.piece_weight
-  // colonnes nutrition : seulement après la mise à jour 5
+  // colonnes nutrition : seulement après la mise à jour 6
   for (const k of ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'unit_weight', 'food_group'] as const) if (row[k] === undefined) delete row[k]
   const { error } = await supabase.from('ingredients').upsert(row)
   if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
-  if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 5 dans Supabase (supabase/mise-a-jour-5.sql).')
+  if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 6 dans Supabase (supabase/mise-a-jour-6.sql).')
   if (error) throw new Error(error.message)
   notifyChange('recipes')
 }

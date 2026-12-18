@@ -43,15 +43,18 @@ Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. 
 ## Base Supabase
 
 1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
-2. `supabase/seed.sql` : ingrédients avec prix et formats d’achat, 102 recettes de départ.
+2. `supabase/seed.sql` : ingrédients avec prix, formats d’achat et valeurs nutritionnelles, 255 recettes de départ.
 3. `supabase/members.sql` : vos deux e-mails (à adapter).
 
 Les trois fichiers se relancent sans créer de doublons.
 
 ## Données de départ
 
-Les recettes sont écrites dans `data/recipes-*.mjs` et les ingrédients dans `data/ingredients.mjs`.
-`npm run seed` vérifie les restrictions (pas de poivron, truffe, abats, quinoa, risotto ni endives ;
+Les recettes sont écrites dans `data/recipes-*.mjs` (étapes détaillées, astuces et conservation dans `tips`),
+les ingrédients dans `data/ingredients.mjs` et leurs valeurs nutritionnelles dans `data/nutrition.mjs`
+(table Ciqual : kcal, protéines, glucides, lipides, fibres pour 100 g ou 100 ml, poids d’une pièce, groupe d’aliments).
+`npm run seed` vérifie que chaque ingrédient a ses valeurs nutritionnelles (et que les kcal collent aux macros),
+que chaque fiche a une famille, un féculent et des saisons connus, puis les restrictions (pas de poivron, truffe, abats, quinoa, risotto ni endives ;
 pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénère
 `src/seed/seed.json` et `supabase/seed.sql`.
 
@@ -68,3 +71,7 @@ pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénè
 
 Les fichiers `supabase/mise-a-jour-N.sql` se collent en entier dans SQL Editor : ils ajoutent les colonnes
 manquantes, retirent les recettes de départ supprimées et ajoutent les nouvelles, sans toucher à vos likes ni à vos fiches.
+
+`mise-a-jour-6.sql` ajoute les valeurs nutritionnelles, les nouveaux ingrédients, 153 nouvelles fiches et les astuces.
+Il réécrit aussi en plus détaillé les 102 fiches de départ d’origine **que vous n’avez jamais modifiées** (vos prix, likes et fiches
+modifiées restent tels quels).

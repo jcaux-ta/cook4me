@@ -30,7 +30,8 @@ export function R(title, category, family, starch, seasons, prep, cook, ingredie
     equipment: opts.equipment ?? null, // sinon déduit des étapes
     lunchbox: opts.lunchbox ?? true, reheats: opts.reheats ?? true,
     rest_min: opts.rest ?? null,
-    // Astuces, variantes, conservation : affichées sous les étapes (modifiables dans « Nos notes »)
-    notes: opts.notes ?? null,
+    // Astuces, variantes, conservation : texte commun de la fiche, affiché sous les étapes
+    // (différent de « Nos notes », propres à chaque foyer)
+    tips: opts.tips ?? opts.notes ?? null,
   }
 }

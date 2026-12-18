@@ -25,6 +25,14 @@ export const FAMILIES: Record<string, { label: string; emoji: string }> = {
   omelette: { label: 'Omelette', emoji: '🍳' },
   soupe: { label: 'Soupe', emoji: '🥣' },
   bol: { label: 'Bol complet', emoji: '🥗' },
+  salade: { label: 'Salade complète', emoji: '🥗' },
+  pizza: { label: 'Pizza et tarte flambée', emoji: '🍕' },
+  wrap: { label: 'Wraps, tacos et pitas', emoji: '🌯' },
+  burger: { label: 'Burger', emoji: '🍔' },
+  farci: { label: 'Légumes farcis', emoji: '🍅' },
+  brochettes: { label: 'Brochettes', emoji: '🍢' },
+  grillade: { label: 'Grillade', emoji: '🥩' },
+  papillote: { label: 'Papillote', emoji: '🐟' },
   gateau: { label: 'Gâteau', emoji: '🍰' },
 }
 
@@ -38,7 +46,7 @@ export function familyEmoji(f: string | null): string {
 
 export const SEASON_LABEL: Record<string, string> = { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' }
 
-export const STARCHES = ['riz', 'pâtes', 'pommes de terre', 'patate douce', 'semoule', 'boulgour', 'polenta', 'gnocchis', 'nouilles', 'lentilles', 'haricots', 'légumineuses', 'pâte', 'aucun']
+export const STARCHES = ['riz', 'pâtes', 'pommes de terre', 'patate douce', 'semoule', 'boulgour', 'polenta', 'gnocchis', 'nouilles', 'sarrasin', 'orge', 'épeautre', 'pain', 'tortillas', 'lentilles', 'haricots', 'légumineuses', 'pâte', 'aucun']
 
 // ---------------------------------------------------------------------------
 // Équipement de cuisine (hors plaques, casseroles et poêles, qu'on suppose toujours là)

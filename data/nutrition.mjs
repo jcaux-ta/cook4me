@@ -146,6 +146,7 @@ export const NUTRITION = {
   'pate-pizza': [280, 7, 47, 6, 2, 'feculent', 260],
   'tortilla': [300, 8, 50, 7, 3, 'feculent', 40],
   'pain-pita': [270, 9, 55, 1.2, 2.5, 'feculent', 70],
+  'pain-burger': [270, 9, 49, 4.5, 2.5, 'feculent', 75],
   'pain-campagne': [250, 9, 48, 1.5, 4, 'feculent'],
   'galette-sarrasin': [200, 6, 40, 1.5, 4, 'cereale-complete', 50],
 
@@ -170,6 +171,7 @@ export const NUTRITION = {
   'sarrasin': [345, 13, 68, 3.4, 10, 'cereale-complete'],
   'orge': [350, 10, 73, 1.2, 15, 'cereale-complete'],
   'epeautre': [340, 13, 66, 2.5, 9, 'cereale-complete'],
+  'flocons-avoine': [370, 13, 58, 7, 10, 'cereale-complete'],
   'polenta': [360, 8, 78, 1.5, 3, 'feculent'],
 
   // Légumineuses (sèches ou égouttées pour les boîtes)
@@ -188,6 +190,7 @@ export const NUTRITION = {
   'tomates-concassees': [25, 1.2, 3.5, 0.3, 1.3, 'legume', 400],
   'coulis-tomate': [35, 1.5, 6, 0.2, 1.5, 'legume'],
   'concentre-tomate': [85, 4.5, 14, 0.5, 4, 'legume'],
+  'choucroute': [25, 1.5, 1.5, 0.5, 3, 'legume'],
   'tomates-sechees': [210, 5, 14, 14, 5, 'legume'],
   'lait-coco': [180, 2, 3, 18, 0, 'matiere-grasse'],
   'olives-vertes': [145, 1, 0.5, 15, 3, 'matiere-grasse'],

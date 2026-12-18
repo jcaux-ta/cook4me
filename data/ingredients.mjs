@@ -164,6 +164,7 @@ export const INGREDIENTS = [
   ing('pate-pizza', 'Pâte à pizza', A.CR, 'piece', 2, 1, 'rouleau', { piece: ['rouleau', 'rouleaux'] }),
   ing('tortilla', 'Tortillas de blé', A.EP, 'piece', 0.3, 8, 'paquet de 8', { plural: 'Tortillas de blé', piece: ['tortilla', 'tortillas'] }),
   ing('pain-pita', 'Pains pita', A.EP, 'piece', 0.35, 6, 'paquet de 6', { piece: ['pain', 'pains'] }),
+  ing('pain-burger', 'Pains à burger nature', A.EP, 'piece', 0.45, 4, 'paquet de 4', { piece: ['pain', 'pains'] }),
   ing('pain-campagne', 'Pain de campagne', A.EP, 'g', 5, 500, 'boule de 500 g'),
   ing('galette-sarrasin', 'Galettes de sarrasin', A.CR, 'piece', 0.4, 6, 'paquet de 6', { piece: ['galette', 'galettes'] }),
 
@@ -192,6 +193,7 @@ export const INGREDIENTS = [
   ing('lentilles-vertes', 'Lentilles vertes', A.EP, 'g', 3.5, 500, 'paquet de 500 g'),
   ing('lentilles-corail', 'Lentilles corail', A.EP, 'g', 4.5, 500, 'paquet de 500 g'),
   ing('pois-casses', 'Pois cassés', A.EP, 'g', 3.5, 500, 'paquet de 500 g'),
+  ing('flocons-avoine', 'Flocons d’avoine', A.EP, 'g', 2.5, 500, 'paquet de 500 g'),
   ing('farine-pois-chiche', 'Farine de pois chiche', A.EP, 'g', 6, 500, 'paquet de 500 g'),
   ing('pois-chiches', 'Pois chiches', A.CO, 'piece', 0.95, 1, 'boîte de 400 g (265 g égouttés)', { piece: ['boîte', 'boîtes'] }),
   ing('haricots-rouges', 'Haricots rouges', A.CO, 'piece', 0.95, 1, 'boîte de 400 g (250 g égouttés)', { piece: ['boîte', 'boîtes'] }),
@@ -202,6 +204,7 @@ export const INGREDIENTS = [
   ing('tomates-concassees', 'Tomates concassées', A.CO, 'piece', 1, 1, 'boîte de 400 g', { piece: ['boîte', 'boîtes'] }),
   ing('coulis-tomate', 'Coulis de tomate (passata)', A.CO, 'g', 2.6, 500, 'bocal de 500 g'),
   ing('concentre-tomate', 'Concentré de tomate', A.CO, 'g', 7, 140, 'boîte de 140 g'),
+  ing('choucroute', 'Choucroute cuite nature', A.CO, 'g', 4.5, 800, 'sachet de 800 g'),
   ing('tomates-sechees', 'Tomates séchées à l’huile', A.CO, 'g', 22, 180, 'bocal (180 g égouttés)'),
   ing('lait-coco', 'Lait de coco', A.CO, 'ml', 4, 400, 'boîte de 40 cl'),
   ing('olives-vertes', 'Olives vertes dénoyautées', A.CO, 'g', 11, 150, 'bocal de 150 g'),
