@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import * as store from '../lib/store'
+import { useLiveRefresh } from '../lib/live'
 import { addDays, defaultWeek, menuBudget, parseISODate, type Menu } from '../lib/menu'
 import {
   OTHER_AISLE, STAPLES_AISLE, aisleRank, applyPantryUpdate, buildShoppingList, listIsStale, mergeShoppingList,
@@ -32,7 +33,7 @@ function itemDetail(i: ShoppingItem, ing: Ingredient | undefined): string | null
 }
 
 export function CoursesPage() {
-  const { recipes, ingredients, ingredientMap, settings, pantry, savePantryItem, deletePantryItem, saveSetting } = useData()
+  const { recipeById, ingredients, ingredientMap, settings, pantry, savePantryItem, deletePantryItem, saveSetting } = useData()
   const [params] = useSearchParams()
   const [week, setWeek] = useState(() => params.get('semaine') ?? defaultWeek())
   const [menu, setMenu] = useState<Menu | null>(null)
@@ -45,7 +46,7 @@ export function CoursesPage() {
   const [done, setDone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const byId = recipeById
   const fresh = useMemo(() => (menu ? buildShoppingList(menu, byId, ingredientMap, pantry, settings.price_coefficient) : []), [menu, byId, ingredientMap, pantry, settings.price_coefficient])
   const finished = menu?.status === 'termine'
   const stale = !!menu && !finished && items.length > 0 && listIsStale(items, fresh)
@@ -62,15 +63,25 @@ export function CoursesPage() {
 
   useEffect(() => { setDone(null); load() }, [load])
 
-  // L'autre téléphone coche aussi : on relit la liste régulièrement quand l'écran est ouvert.
-  useEffect(() => {
-    if (!menu?.id) return
-    const id = menu.id
-    const t = setInterval(() => {
-      if (document.visibilityState === 'visible') store.loadShopping(id).then(setItems).catch(() => {})
-    }, 15000)
-    return () => clearInterval(t)
-  }, [menu?.id])
+  // L'autre téléphone change le menu ou coche aussi : on relit menu et liste dès qu'il prévient,
+  // au retour sur l'app, et toutes les 15 s tant que l'écran est ouvert.
+  const busyRef = useRef(false)
+  busyRef.current = busy || loading
+  const shownWeek = useRef(week)
+  shownWeek.current = week
+  const refreshRemote = useCallback(async () => {
+    if (busyRef.current) return
+    try {
+      const m = await store.loadMenu(week)
+      if (m && m.days.length === 0) return // relu pendant un enregistrement sur l'autre téléphone
+      const list = m?.id ? await store.loadShopping(m.id) : []
+      if (busyRef.current || shownWeek.current !== week) return
+      setMenu((cur) => (JSON.stringify(cur) === JSON.stringify(m) ? cur : m))
+      // Liste vide d'un coup : souvent l'autre téléphone en train de la réécrire, on attend la suite.
+      setItems((cur) => (JSON.stringify(cur) === JSON.stringify(list) || (list.length === 0 && cur.length > 0) ? cur : list))
+    } catch { /* réseau : on réessaiera */ }
+  }, [week])
+  useLiveRefresh(['menu', 'shopping'], refreshRemote, 15000)
 
   // Première ouverture : la liste est créée à partir du menu.
   useEffect(() => {

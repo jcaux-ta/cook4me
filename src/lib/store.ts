@@ -4,6 +4,8 @@ import seed from '../seed/seed.json'
 import type { Menu, MenuDay, MenuHistory, PantryItem } from './menu'
 import { addDays } from './menu'
 import type { ShoppingItem } from './shopping'
+import { initLive, notifyChange, setLiveRoom } from './live'
+import { withFlags, type FlagRow, type Household } from './sharing'
 
 // Projet Supabase du foyer. La clé « publishable » est faite pour être publique : la sécurité
 // repose sur les règles d'accès (table members). Ne JAMAIS mettre ici la clé secrète / service_role.
@@ -18,6 +20,8 @@ export const supabase: SupabaseClient | null = url && anonKey
   ? createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } })
   : null
 
+initLive(supabase)
+
 /** Sans clés Supabase, l'app tourne en « mode démo » : données de départ gardées sur cet appareil. */
 export const isDemo = !supabase
 
@@ -28,8 +32,10 @@ export interface Settings {
   default_servings: number
   /** appareils qu'on a ; null = pas encore renseigné (tout est permis) */
   equipment: string[] | null
+  /** aliments évités : ids d'ingrédients ou groupes « groupe:… » (voir avoid.ts) */
+  avoided_foods: string[]
 }
-export const DEFAULT_SETTINGS: Settings = { budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4, equipment: null }
+export const DEFAULT_SETTINGS: Settings = { budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4, equipment: null, avoided_foods: [] }
 
 export interface AllData { ingredients: Ingredient[]; recipes: Recipe[]; settings: Settings }
 
@@ -53,7 +59,7 @@ function seedToRecipe(r: SeedRecipe): Recipe {
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
     rest_min: r.rest_min ?? null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
     notes: null, tips: r.tips ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
-    created_at: now(), updated_at: now(),
+    household_id: null, owner: 'seed', editable: true, created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
   }
 }
@@ -62,7 +68,10 @@ function demoLoad(): AllData {
   const raw = localStorage.getItem(DEMO_KEY)
   if (raw) {
     const d = JSON.parse(raw) as AllData
-    const out = { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings }, recipes: d.recipes.map((r) => ({ ...r, equipment: r.equipment ?? [] })) }
+    const out = {
+      ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings },
+      recipes: d.recipes.map((r) => ({ ...r, equipment: r.equipment ?? [], owner: r.owner ?? (r.is_seed ? 'seed' : 'mine'), editable: true })),
+    }
     return localStorage.getItem(DEMO_SEED_KEY) === SEED_VERSION ? out : refreshDemoSeed(out)
   }
   const data: AllData = {
@@ -117,22 +126,26 @@ export async function signOut() { await supabase?.auth.signOut() }
 
 export async function loadAll(): Promise<AllData> {
   if (!supabase) return demoLoad()
-  const [ings, recs, sets] = await Promise.all([
+  const [ings, recs, sets, flags, home] = await Promise.all([
     supabase.from('ingredients').select('*').order('name'),
     supabase.from('recipes').select('*, ingredients:recipe_ingredients(*)').eq('archived', false).order('title'),
     supabase.from('settings').select('*'),
+    supabase.from('recipe_flags').select('*'),
+    supabase.from('households').select('id, edits_library').maybeSingle(),
   ])
+  for (const r of [flags, home]) if (r.error) throw new Error(MISSING_UPDATE_5)
   for (const r of [ings, recs, sets]) if (r.error) throw new Error(r.error.message)
+  const household = home.data as Household | null
+  if (!household) throw new Error('Ce compte n’est rattaché à aucun foyer (colonne household_id de la table members).')
+  setLiveRoom(household.id)
   const settings = { ...DEFAULT_SETTINGS }
   for (const s of sets.data ?? []) {
     if (s.key === 'equipment') settings.equipment = Array.isArray(s.value) ? s.value : null
+    else if (s.key === 'avoided_foods') settings.avoided_foods = Array.isArray(s.value) ? s.value : []
     else (settings as unknown as Record<string, number>)[s.key] = Number(s.value)
   }
-  const recipes = (recs.data as Recipe[]).map((r) => ({
-    ...r,
-    equipment: r.equipment ?? [],
-    ingredients: [...r.ingredients].sort((a, b) => a.position - b.position).map((i) => ({ ...i, quantity: i.quantity === null ? null : Number(i.quantity) })),
-  }))
+  const flagMap = new Map((flags.data as FlagRow[]).map((f) => [f.recipe_id, f]))
+  const recipes = (recs.data as Recipe[]).map((r) => withFlags(r, flagMap.get(r.id), household))
   const ingredients = (ings.data as Ingredient[]).map((i) => ({
     ...i,
     price: i.price === null ? null : Number(i.price),
@@ -145,15 +158,31 @@ export async function loadAll(): Promise<AllData> {
   return { ingredients, recipes, settings }
 }
 
-export async function setRecipeFlags(id: string, flags: Partial<Pick<Recipe, 'liked' | 'disliked' | 'pinned' | 'hidden' | 'archived'>>) {
+const MISSING_UPDATE_5 = 'Il manque la mise à jour 5 dans Supabase (supabase/mise-a-jour-5.sql).'
+
+type FlagPatch = Partial<Pick<Recipe, 'liked' | 'disliked' | 'pinned' | 'hidden' | 'notes'>>
+
+async function upsertFlags(id: string, flags: FlagPatch) {
+  const { error } = await supabase!.from('recipe_flags').upsert({ recipe_id: id, ...flags }, { onConflict: 'household_id,recipe_id' })
+  if (error) throw new Error(/recipe_flags/.test(error.message) ? MISSING_UPDATE_5 : error.message)
+}
+
+export async function setRecipeFlags(id: string, flags: FlagPatch & { archived?: boolean }) {
   if (!supabase) {
     const d = demoLoad()
     d.recipes = d.recipes.map((r) => (r.id === id ? { ...r, ...flags, updated_at: now() } : r))
     if (flags.archived) d.recipes = d.recipes.filter((r) => r.id !== id)
     return demoSave(d)
   }
-  const { error } = await supabase.from('recipes').update(flags).eq('id', id)
-  if (error) throw new Error(error.message)
+  const { archived, ...own } = flags
+  if (archived !== undefined) {
+    // Supprimer une fiche la retire pour tous les foyers : seul son foyer peut le faire.
+    const { data, error } = await supabase.from('recipes').update({ archived }).eq('id', id).select('id')
+    if (error) throw new Error(error.message)
+    if (!data?.length) throw new Error('Seul le foyer qui a ajouté cette fiche peut la supprimer.')
+  }
+  if (Object.keys(own).length) await upsertFlags(id, own)
+  notifyChange('recipes')
 }
 
 function uniqueSlug(title: string, taken: Set<string>): string {
@@ -174,7 +203,7 @@ export async function saveRecipe(draft: RecipeDraft): Promise<Recipe> {
     const existing = draft.id ? d.recipes.find((r) => r.id === draft.id) : undefined
     const slug = existing?.slug ?? uniqueSlug(draft.title, new Set(d.recipes.map((r) => r.slug)))
     const recipe: Recipe = {
-      liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: false, created_at: now(),
+      liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: false, owner: 'mine', editable: true, created_at: now(),
       ...existing, ...fields, id: existing?.id ?? slug, slug, updated_at: now(), ingredients: cleanIngredients,
     }
     d.recipes = existing ? d.recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...d.recipes, recipe]
@@ -183,18 +212,26 @@ export async function saveRecipe(draft: RecipeDraft): Promise<Recipe> {
   }
 
   let id = draft.id
-  const row = { ...fields }
-  delete (row as Partial<RecipeDraft>).id
-  delete (row as Partial<RecipeDraft>).slug
+  // Les notes sont propres à notre foyer (recipe_flags) ; le reste de la fiche est partagé.
+  const { notes, ...row } = fields as typeof fields & Partial<Recipe>
+  for (const k of ['id', 'slug', 'owner', 'editable', 'household_id', 'liked', 'disliked', 'pinned', 'hidden', 'archived', 'is_seed', 'created_at', 'updated_at'] as const) {
+    delete (row as Partial<Recipe>)[k]
+  }
   if (id) {
-    const { error } = await supabase.from('recipes').update(row).eq('id', id)
+    const { data, error } = await supabase.from('recipes').update(row).eq('id', id).select('id')
     if (error) throw new Error(error.message)
+    if (!data?.length) throw new Error('Seul le foyer qui a ajouté cette fiche peut la modifier. Vous pouvez y ajouter vos notes.')
   } else {
     const { data: slugs } = await supabase.from('recipes').select('slug')
-    const slug = uniqueSlug(draft.title, new Set((slugs ?? []).map((s) => s.slug as string)))
-    const { data, error } = await supabase.from('recipes').insert({ ...row, slug }).select('id').single()
-    if (error) throw new Error(error.message)
-    id = data.id as string
+    let slug = uniqueSlug(draft.title, new Set((slugs ?? []).map((s) => s.slug as string)))
+    let res = await supabase.from('recipes').insert({ ...row, slug }).select('id').single()
+    // Un autre foyer a peut-être un gâteau du même nom (invisible pour nous) : autre adresse.
+    if (res.error?.code === '23505') {
+      slug = `${slug}-${crypto.randomUUID().slice(0, 4)}`
+      res = await supabase.from('recipes').insert({ ...row, slug }).select('id').single()
+    }
+    if (res.error) throw new Error(res.error.message)
+    id = res.data.id as string
   }
   const del = await supabase.from('recipe_ingredients').delete().eq('recipe_id', id)
   if (del.error) throw new Error(del.error.message)
@@ -202,9 +239,20 @@ export async function saveRecipe(draft: RecipeDraft): Promise<Recipe> {
     const ins = await supabase.from('recipe_ingredients').insert(cleanIngredients.map((i) => ({ ...i, recipe_id: id })))
     if (ins.error) throw new Error(ins.error.message)
   }
-  const { data, error } = await supabase.from('recipes').select('*, ingredients:recipe_ingredients(*)').eq('id', id).single()
-  if (error) throw new Error(error.message)
-  return { ...(data as Recipe), ingredients: (data as Recipe).ingredients.sort((a, b) => a.position - b.position) }
+  await upsertFlags(id, { notes: notes ?? null })
+  const [rec, flag, home] = await Promise.all([
+    supabase.from('recipes').select('*, ingredients:recipe_ingredients(*)').eq('id', id).single(),
+    supabase.from('recipe_flags').select('*').eq('recipe_id', id).maybeSingle(),
+    supabase.from('households').select('id, edits_library').single(),
+  ])
+  for (const r of [rec, flag, home]) if (r.error) throw new Error(r.error.message)
+  notifyChange('recipes')
+  return withFlags(rec.data as Recipe, (flag.data as FlagRow | null) ?? undefined, home.data as Household)
+}
+
+/** Nos notes perso sur une fiche, même quand elle vient d'un autre foyer. */
+export async function saveRecipeNotes(id: string, notes: string | null) {
+  return setRecipeFlags(id, { notes })
 }
 
 export async function saveIngredient(ing: Ingredient): Promise<void> {
@@ -223,6 +271,7 @@ export async function saveIngredient(ing: Ingredient): Promise<void> {
   if (error && /piece_weight/.test(error.message)) throw new Error('Il manque la mise à jour 4 dans Supabase (supabase/mise-a-jour-4.sql).')
   if (error && /kcal|protein_g|carbs_g|fat_g|fiber_g|unit_weight|food_group/.test(error.message)) throw new Error('Il manque la mise à jour 6 dans Supabase (supabase/mise-a-jour-6.sql).')
   if (error) throw new Error(error.message)
+  notifyChange('recipes')
 }
 
 export async function saveSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
@@ -231,8 +280,9 @@ export async function saveSetting<K extends keyof Settings>(key: K, value: Setti
     d.settings = { ...d.settings, [key]: value }
     return demoSave(d)
   }
-  const { error } = await supabase.from('settings').upsert({ key, value })
+  const { error } = await supabase.from('settings').upsert({ key, value }, { onConflict: 'household_id,key' })
   if (error) throw new Error(error.message)
+  notifyChange('settings')
 }
 
 export function resetDemo() { localStorage.removeItem(DEMO_KEY) }
@@ -285,6 +335,7 @@ export async function savePantryItem(item: Omit<PantryItem, 'id'> & { id?: strin
   }
   const { data, error } = await supabase.from('pantry_items').upsert(item).select('*').single()
   if (error) throw new Error(error.message)
+  notifyChange('pantry')
   return { ...(data as PantryItem), quantity: num((data as PantryItem).quantity) }
 }
 
@@ -292,6 +343,7 @@ export async function deletePantryItem(id: string) {
   if (!supabase) return demoSet(DEMO_PANTRY, demoGet<PantryItem[]>(DEMO_PANTRY, []).filter((p) => p.id !== id))
   const { error } = await supabase.from('pantry_items').delete().eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('pantry')
 }
 
 type MenuRow = Omit<Menu, 'days'> & { id: string; menu_days: (MenuDay & { menu_id: string })[] }
@@ -321,13 +373,14 @@ export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: 
     week_start: menu.week_start, cake_recipe_id: menu.cake_recipe_id, no_cake: menu.no_cake, cake_servings: menu.cake_servings,
     status: menu.status, estimated_cost: costs?.estimated ?? null, guests_extra_cost: costs?.guests ?? 0,
   }
-  const { data, error } = await supabase.from('menus').upsert(row, { onConflict: 'week_start' }).select('id').single()
+  const { data, error } = await supabase.from('menus').upsert(row, { onConflict: 'household_id,week_start' }).select('id').single()
   if (error) throw new Error(error.message)
   const id = data.id as string
   const del = await supabase.from('menu_days').delete().eq('menu_id', id)
   if (del.error) throw new Error(del.error.message)
   const ins = await supabase.from('menu_days').insert(menu.days.map((d) => ({ ...d, menu_id: id })))
   if (ins.error) throw new Error(ins.error.message)
+  notifyChange('menu')
   return { ...menu, id }
 }
 
@@ -339,6 +392,7 @@ export async function deleteMenu(weekStart: string) {
   }
   const { error } = await supabase.from('menus').delete().eq('week_start', weekStart)
   if (error) throw new Error(error.message)
+  notifyChange('menu')
 }
 
 /** Ce qui a été servi avant cette semaine : recettes des 4 dernières semaines, et gâteaux. */
@@ -388,9 +442,10 @@ export async function replaceShopping(menuId: string, items: ShoppingItem[]): Pr
   }
   const del = await supabase.from('shopping_items').delete().eq('menu_id', menuId)
   if (del.error) throw new Error(del.error.message)
-  if (!rows.length) return []
+  if (!rows.length) { notifyChange('shopping'); return [] }
   const { data, error } = await supabase.from('shopping_items').insert(rows).select('*')
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
   return (data as ShoppingItem[]).map(rowToItem)
 }
 
@@ -405,6 +460,7 @@ export async function addShoppingItem(menuId: string, item: ShoppingItem): Promi
   const { id: _id, ...row } = item
   const { data, error } = await supabase.from('shopping_items').insert({ ...row, menu_id: menuId }).select('*').single()
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
   return rowToItem(data as ShoppingItem)
 }
 
@@ -416,6 +472,7 @@ export async function updateShoppingItem(menuId: string, id: string, patch: Part
   }
   const { error } = await supabase.from('shopping_items').update(patch).eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
 }
 
 export async function deleteShoppingItem(menuId: string, id: string) {
@@ -426,6 +483,7 @@ export async function deleteShoppingItem(menuId: string, id: string) {
   }
   const { error } = await supabase.from('shopping_items').delete().eq('id', id)
   if (error) throw new Error(error.message)
+  notifyChange('shopping')
 }
 
 /** Derniers tickets, du plus récent au plus ancien. */
@@ -450,4 +508,6 @@ export async function finishShopping(menu: Menu, receipt: { estimated: number; a
   }
   const { error } = await supabase.from('menus').update({ status: 'termine', receipt_amount: receipt?.actual ?? null }).eq('id', menu.id)
   if (error) throw new Error(error.message)
+  notifyChange('menu')
+  notifyChange('shopping')
 }

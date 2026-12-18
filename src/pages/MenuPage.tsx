@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import * as store from '../lib/store'
+import { useLiveRefresh } from '../lib/live'
 import {
   DAY_NAMES, addDays, baseServings, defaultWeek, emptyWeek, generateMenu, isMenuCandidate, menuBudget, nextCake,
   parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
@@ -16,7 +17,7 @@ import type { Recipe } from '../lib/types'
 const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
 
 export function MenuPage() {
-  const { recipes, ingredientMap, settings, pantry, togglePin } = useData()
+  const { recipes, recipeById, ingredientMap, settings, pantry, togglePin } = useData()
   const [week, setWeek] = useState(defaultWeek)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [history, setHistory] = useState<MenuHistory>({ recentRecipeIds: new Set(), pastCakeIds: [] })
@@ -26,7 +27,7 @@ export function MenuPage() {
   const [guestEdit, setGuestEdit] = useState<number | null>(null)
   const [regenHelp, setRegenHelp] = useState(false)
 
-  const byId = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes])
+  const byId = recipeById
   const cakes = recipes.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, settings.equipment))
   const opts = { budgetTarget: settings.budget_target, budgetCap: settings.budget_cap, coefficient: settings.price_coefficient, equipment: settings.equipment }
 
@@ -40,16 +41,33 @@ export function MenuPage() {
     return () => { cancel = true }
   }, [week])
 
+  // Le menu modifié sur l'autre téléphone s'affiche tout seul ici.
+  const saving = useRef(0)
+  const shownWeek = useRef(week)
+  shownWeek.current = week
+  const refreshMenu = useCallback(() => {
+    if (saving.current > 0) return
+    Promise.all([store.loadMenu(week), store.loadHistory(week)]).then(([m, h]) => {
+      // Enregistrement en cours ici, semaine changée entre-temps, ou menu relu pendant
+      // qu'il s'enregistre sur l'autre téléphone (jours pas encore écrits) : on attend.
+      if (saving.current > 0 || shownWeek.current !== week || (m && m.days.length === 0)) return
+      setMenu((cur) => (JSON.stringify(cur) === JSON.stringify(m) ? cur : m))
+      setHistory(h)
+    }).catch(() => {})
+  }, [week])
+  useLiveRefresh(['menu'], refreshMenu)
+
   const budget = useMemo(() => (menu ? menuBudget(menu, byId, ingredientMap, pantry, settings.price_coefficient) : null), [menu, byId, ingredientMap, pantry, settings])
 
   const persist = useCallback(async (m: Menu) => {
     setMenu(m)
+    saving.current++
     try {
       const b = menuBudget(m, byId, ingredientMap, pantry, settings.price_coefficient)
       const saved = await store.saveMenu(m, { estimated: Math.round(b.budget.total * 100) / 100, guests: Math.round(b.guestsExtra * 100) / 100 })
       setMenu(saved)
       setError(null)
-    } catch (e) { setError((e as Error).message) }
+    } catch (e) { setError((e as Error).message) } finally { saving.current-- }
   }, [byId, ingredientMap, pantry, settings])
 
   const generate = (onlyDay?: number) => {

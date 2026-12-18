@@ -15,6 +15,13 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | 5 | Liste de courses par rayon, hors menu, ticket de caisse → coefficient de prix, restes de paquets au frigo | ✅ |
 | 6 | Widget Scriptable « menu du jour » (public/scriptable/cook4me-widget.js) et guide d’installation dans Réglages | ✅ |
 
+## Synchronisation entre les deux téléphones
+
+Chaque modification (menu, courses, frigo, recettes, réglages) envoie un signal sur un canal Supabase Realtime
+(`src/lib/live.ts`, broadcast : rien à régler dans la base). L’autre téléphone, app ouverte, se met à jour aussitôt.
+En secours, le menu se relit toutes les 20 s et la liste de courses toutes les 15 s quand l’écran est affiché,
+et tout se relit au retour sur l’app.
+
 ## Lancer en local
 
 ```bash
@@ -35,11 +42,22 @@ Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. 
 
 ## Base Supabase
 
-1. `supabase/schema.sql` : tables, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
+1. `supabase/schema.sql` : tables, foyers, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
 2. `supabase/seed.sql` : ingrédients avec prix, formats d’achat et valeurs nutritionnelles, 255 recettes de départ.
-3. `supabase/members.sql` : vos deux e-mails (à adapter).
+3. `supabase/members.sql` : vos deux e-mails (à adapter), qui forment le premier foyer.
+4. `supabase/nouveau-foyer.sql` : pour chaque autre foyer (amis, famille), au besoin.
 
-Les trois fichiers se relancent sans créer de doublons.
+Les fichiers se relancent sans créer de doublons.
+
+## Plusieurs foyers, plats partagés
+
+Chaque compte appartient à un foyer (`households`). Menus, frigo, courses, tickets, réglages, likes,
+épingles, « bof », masquées et notes perso sont propres au foyer (colonne `household_id`, table
+`recipe_flags`). Les plats ajoutés par un foyer apparaissent chez tous les autres (icône 🌍), sauf chez
+ceux qui évitent l’un de leurs ingrédients (réglage `avoided_foods`, voir `src/lib/avoid.ts` et
+`src/lib/sharing.ts`). Les gâteaux restent privés. Seul le foyer qui a ajouté un plat peut le modifier
+ou le supprimer ; les autres peuvent y mettre leurs notes. Les recettes de départ ne sont modifiables que
+par le premier foyer (`households.edits_library`). Le catalogue d’ingrédients et ses prix sont communs.
 
 ## Données de départ
 

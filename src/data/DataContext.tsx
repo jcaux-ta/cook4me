@@ -1,12 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Ingredient, Recipe, RecipeDraft } from '../lib/types'
 import * as store from '../lib/store'
+import { useLiveRefresh } from '../lib/live'
 import type { PantryItem } from '../lib/menu'
+import { visibleRecipes } from '../lib/sharing'
 
 interface DataState {
   loading: boolean
   error: string | null
+  /** fiches visibles : les plats des autres foyers qui contiennent un aliment évité sont retirés */
   recipes: Recipe[]
+  /** toutes les fiches chargées, pour retrouver un plat d'un ancien menu même s'il est retiré */
+  recipeById: Map<string, Recipe>
+  /** plats d'autres foyers retirés parce qu'ils contiennent un aliment évité */
+  avoidedSharedCount: number
   ingredients: Ingredient[]
   ingredientMap: Map<string, Ingredient>
   settings: store.Settings
@@ -20,6 +27,7 @@ interface DataState {
   toggleHidden: (r: Recipe) => Promise<void>
   saveRecipe: (d: RecipeDraft) => Promise<Recipe>
   archiveRecipe: (id: string) => Promise<void>
+  saveNotes: (r: Recipe, notes: string | null) => Promise<void>
   saveIngredient: (i: Ingredient) => Promise<void>
   saveSetting: <K extends keyof store.Settings>(k: K, v: store.Settings[K]) => Promise<void>
 }
@@ -49,19 +57,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => {
-    reload()
-    // Données partagées à deux : on rafraîchit quand l'app revient au premier plan.
-    const onVisible = () => { if (document.visibilityState === 'visible') reload() }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [reload])
+  useEffect(() => { reload() }, [reload])
+  // Données partagées à deux : on relit quand l'autre téléphone modifie quelque chose
+  // et quand l'app revient au premier plan.
+  useLiveRefresh(['recipes', 'pantry', 'settings'], reload, 0)
 
   const patch = (id: string, p: Partial<Recipe>) => setRecipes((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)))
 
+  const ingredientMap = useMemo(() => new Map(ingredients.map((i) => [i.id, i])), [ingredients])
+  // Plats partagés par les autres foyers : on ne montre pas ceux qui contiennent un aliment qu'on évite.
+  const visible = useMemo(() => visibleRecipes(recipes, settings.avoided_foods, ingredientMap), [recipes, settings.avoided_foods, ingredientMap])
+
   const value = useMemo<DataState>(() => ({
-    loading, error, recipes, ingredients, settings, pantry, reload,
-    ingredientMap: new Map(ingredients.map((i) => [i.id, i])),
+    loading, error, ingredients, settings, pantry, reload, ingredientMap,
+    recipes: visible,
+    recipeById: new Map(recipes.map((r) => [r.id, r])),
+    avoidedSharedCount: recipes.length - visible.length,
     async toggleLike(r) {
       const next = { liked: !r.liked, disliked: r.liked ? r.disliked : false }
       patch(r.id, next)
@@ -91,6 +102,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       })
       return saved
     },
+    async saveNotes(r, notes) {
+      patch(r.id, { notes })
+      try { await store.saveRecipeNotes(r.id, notes) } catch (e) { patch(r.id, { notes: r.notes }); throw e }
+    },
     async archiveRecipe(id) {
       await store.setRecipeFlags(id, { archived: true })
       setRecipes((rs) => rs.filter((r) => r.id !== id))
@@ -114,7 +129,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       await store.saveSetting(k, v)
       setSettings((s) => ({ ...s, [k]: v }))
     },
-  }), [loading, error, recipes, ingredients, settings, pantry, reload])
+  }), [loading, error, recipes, visible, ingredients, ingredientMap, settings, pantry, reload])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
