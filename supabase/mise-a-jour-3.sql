@@ -8,11 +8,13 @@ alter table recipes add column if not exists equipment text[] not null default '
 -- Appareils nécessaires pour les recettes de départ
 begin;
 update recipes set equipment = array['four']::text[] where slug = 'cuisses-de-poulet-roties-pommes-de-terre-et-carottes' and is_seed and equipment = '{}';
-update recipes set equipment = array['four']::text[] where slug = 'hachis-parmentier' and is_seed and equipment = '{}';
+update recipes set equipment = array['four']::text[] where slug = 'boeuf-bourguignon' and is_seed and equipment = '{}';
+update recipes set equipment = array['four', 'mixeur']::text[] where slug = 'hachis-parmentier' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'lasagnes-a-la-bolognaise' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'tartiflette' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'gratin-de-pates-au-jambon' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'quiche-lorraine-sans-creme' and is_seed and equipment = '{}';
+update recipes set equipment = array['four']::text[] where slug = 'carbonade-flamande' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'gratin-de-courgettes-au-boeuf-hache' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'moussaka-sans-lactose' and is_seed and equipment = '{}';
 update recipes set equipment = array['four']::text[] where slug = 'poulet-au-citron-et-au-thym-boulgour' and is_seed and equipment = '{}';

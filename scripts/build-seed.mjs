@@ -10,6 +10,7 @@ import { VEGE } from '../data/recipes-vege.mjs'
 import { VIANDE_2 } from '../data/recipes-viande-2.mjs'
 import { POISSON_2 } from '../data/recipes-poisson-2.mjs'
 import { VEGE_2 } from '../data/recipes-vege-2.mjs'
+import { REWRITE_VIANDE } from '../data/rewrites-viande.mjs'
 
 // Appareils (même liste que src/lib/meta.ts)
 const EQUIPMENT_WORDS = [
@@ -38,7 +39,12 @@ const INGREDIENTS = RAW_INGREDIENTS.map((i) => {
   return { ...i, nutr: { kcal, protein_g: protein, carbs_g: carbs, fat_g: fat, fiber_g: fiber, unit_weight: unitWeight ?? null, food_group: group } }
 })
 for (const id of Object.keys(NUTRITION)) if (!RAW_INGREDIENTS.some((i) => i.id === id)) errors.push(`data/nutrition.mjs : ${id} n'est pas au catalogue`)
-const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE, ...VEGE_2].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
+// Fiches d'origine réécrites (étapes détaillées, astuces) : mêmes ingrédients
+const REWRITES = { ...REWRITE_VIANDE }
+const ALL_ORIGINAL = [...VIANDE, ...POISSON, ...VEGE]
+for (const slug of Object.keys(REWRITES)) if (!ALL_ORIGINAL.some((r) => r.slug === slug)) errors.push(`Réécriture : fiche inconnue ${slug}`)
+const rw = (r) => (REWRITES[r.slug] ? { ...r, ...REWRITES[r.slug], rest_min: REWRITES[r.slug].rest ?? r.rest_min } : r)
+const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE, ...VEGE_2].map(rw).map(({ rest, ...r }) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
