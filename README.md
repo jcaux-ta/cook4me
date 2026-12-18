@@ -15,6 +15,13 @@ Supabase (offre gratuite) pour les données partagées, Vercel pour l’héberge
 | 5 | Liste de courses par rayon, hors menu, ticket de caisse → coefficient de prix, restes de paquets au frigo | ✅ |
 | 6 | Widget Scriptable « menu du jour » (public/scriptable/cook4me-widget.js) et guide d’installation dans Réglages | ✅ |
 
+## Synchronisation entre les deux téléphones
+
+Chaque modification (menu, courses, frigo, recettes, réglages) envoie un signal sur un canal Supabase Realtime
+(`src/lib/live.ts`, broadcast : rien à régler dans la base). L’autre téléphone, app ouverte, se met à jour aussitôt.
+En secours, le menu se relit toutes les 20 s et la liste de courses toutes les 15 s quand l’écran est affiché,
+et tout se relit au retour sur l’app.
+
 ## Lancer en local
 
 ```bash
