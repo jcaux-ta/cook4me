@@ -13,7 +13,7 @@ export type Flavor =
   | 'asiatique' | 'mexicaine' | 'africaine' | 'antillaise' | 'americaine' | 'europe-centrale'
 
 export const FLAVORS: Record<Flavor, { label: string; emoji: string }> = {
-  francaise: { label: 'Française', emoji: '🥖' },
+  francaise: { label: 'France', emoji: '🥖' },
   mediterraneenne: { label: 'Méditerranée', emoji: '🫒' },
   italienne: { label: 'Italie', emoji: '🍅' },
   espagnole: { label: 'Espagne', emoji: '🥘' },

@@ -60,7 +60,7 @@ export function WeekBalance({ report, ingredients }: { report: MenuReport; ingre
       <p className="small"><b>Protéines</b> : {uniq(d.proteins).map((x) => speciesLabel(x, ingredients)).join(', ') || '–'}
         {d.proteinClasses.length > 0 && <span className="muted"> ({uniq(d.proteinClasses).map((c) => PROTEIN_CLASS_LABEL[c]).join(', ')})</span>}.</p>
       <p className="small"><b>Féculents</b> : {uniq(d.starches).join(', ') || '–'}.</p>
-      <p className="small"><b>Cuisines</b> : {uniq(d.flavors).map((f) => `${FLAVORS[f].emoji} ${FLAVORS[f].label.toLowerCase()}`).join(', ')}.</p>
+      <p className="small"><b>Cuisines</b> : {uniq(d.flavors).map((f) => `${FLAVORS[f].emoji} ${FLAVORS[f].label}`).join(', ')}.</p>
 
       <p className="muted small">
         Calculé sur les quantités de chaque jour (portions ajustées, arrondis compris) avec les valeurs nutritionnelles
