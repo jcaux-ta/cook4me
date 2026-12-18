@@ -9,6 +9,7 @@ import { POISSON } from '../data/recipes-poisson.mjs'
 import { VEGE } from '../data/recipes-vege.mjs'
 import { VIANDE_2 } from '../data/recipes-viande-2.mjs'
 import { POISSON_2 } from '../data/recipes-poisson-2.mjs'
+import { VEGE_2 } from '../data/recipes-vege-2.mjs'
 
 // Appareils (même liste que src/lib/meta.ts)
 const EQUIPMENT_WORDS = [
@@ -37,7 +38,7 @@ const INGREDIENTS = RAW_INGREDIENTS.map((i) => {
   return { ...i, nutr: { kcal, protein_g: protein, carbs_g: carbs, fat_g: fat, fiber_g: fiber, unit_weight: unitWeight ?? null, food_group: group } }
 })
 for (const id of Object.keys(NUTRITION)) if (!RAW_INGREDIENTS.some((i) => i.id === id)) errors.push(`data/nutrition.mjs : ${id} n'est pas au catalogue`)
-const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
+const recipes = [...VIANDE, ...VIANDE_2, ...POISSON, ...POISSON_2, ...VEGE, ...VEGE_2].map((r) => ({ ...r, equipment: r.equipment ?? detectEquipment(r.steps) }))
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
@@ -86,21 +87,42 @@ writeFileSync(new URL('../src/seed/seed.json', import.meta.url), JSON.stringify(
 // --- SQL ---
 const q = (v) => v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? String(v) : `'${String(v).replace(/'/g, "''")}'`
 const arr = (a) => `array[${a.map(q).join(', ')}]::text[]`
+const NUTR_COLS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'unit_weight', 'food_group']
 let sql = `-- Données de départ cook4me : ${INGREDIENTS.length} ingrédients et ${recipes.length} recettes.\n-- Généré par scripts/build-seed.mjs. À exécuter après schema.sql. Peut être relancé sans doublon.\n\nbegin;\n\n`
-sql += `insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is_staple, is_seasoning, plural_name, piece_singular, piece_plural, grams_per_cc) values\n`
-sql += INGREDIENTS.map((i) => `  (${[i.id, i.name, i.aisle, i.unit, i.price, i.pack, i.packLabel, i.staple, i.seasoning, i.plural, i.piece?.[0] ?? null, i.piece?.[1] ?? null, i.ccG].map(q).join(', ')})`).join(',\n')
-sql += `\non conflict (id) do nothing;\n\n`
-for (const r of recipes) {
-  sql += `insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, lunchbox, reheats, vessel, equipment, steps, is_seed)\nvalues (${[r.slug, 'recette', r.title, r.category, r.family, r.starch].map(q).join(', ')}, ${arr(r.seasons)}, 4, ${r.prep_min}, ${r.cook_min}, ${r.lunchbox}, ${r.reheats}, ${q(r.vessel)}, ${arr(r.equipment)}, ${q(JSON.stringify(r.steps))}::jsonb, true)\non conflict (slug) do nothing;\n`
-  sql += `insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)\nselect id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values\n`
-  sql += r.ingredients.map((it, n) => `  (${n}, ${q(it.ingredient_id)}, ${it.quantity === null ? 'null::numeric' : it.quantity + '::numeric'}, ${q(it.unit)}, ${q(it.note)})`).join(',\n')
-  sql += `\n) as v(position, ingredient_id, quantity, unit, note)\nwhere recipes.slug = ${q(r.slug)} and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);\n\n`
+sql += `insert into ingredients (id, name, aisle, unit, price, pack_size, pack_label, is_staple, is_seasoning, plural_name, piece_singular, piece_plural, grams_per_cc, ${NUTR_COLS.join(', ')}) values\n`
+sql += INGREDIENTS.map((i) => `  (${[i.id, i.name, i.aisle, i.unit, i.price, i.pack, i.packLabel, i.staple, i.seasoning, i.plural, i.piece?.[0] ?? null, i.piece?.[1] ?? null, i.ccG, ...NUTR_COLS.map((c) => i.nutr?.[c] ?? null)].map(q).join(', ')})`).join(',\n')
+// Les prix et formats restent ceux du foyer ; seules les valeurs nutritionnelles sont mises à jour
+sql += `\non conflict (id) do update set ${NUTR_COLS.map((c) => `${c} = excluded.${c}`).join(', ')};\n\n`
+const recipeSql = (r) => {
+  let s = `insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)\nvalues (${[r.slug, 'recette', r.title, r.category, r.family, r.starch].map(q).join(', ')}, ${arr(r.seasons)}, 4, ${r.prep_min}, ${r.cook_min}, ${q(r.rest_min)}, ${r.lunchbox}, ${r.reheats}, ${q(r.vessel)}, ${arr(r.equipment)}, ${q(JSON.stringify(r.steps))}::jsonb, ${q(r.tips)}, true)\non conflict (slug) do nothing;\n`
+  s += `insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)\nselect id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values\n`
+  s += r.ingredients.map((it, n) => `  (${n}, ${q(it.ingredient_id)}, ${it.quantity === null ? 'null::numeric' : it.quantity + '::numeric'}, ${q(it.unit)}, ${q(it.note)})`).join(',\n')
+  s += `\n) as v(position, ingredient_id, quantity, unit, note)\nwhere recipes.slug = ${q(r.slug)} and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);\n\n`
+  return s
 }
+for (const r of recipes) sql += recipeSql(r)
 sql += 'commit;\n'
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), sql)
-// Fichier unique à coller dans Supabase pour passer à la version actuelle
-const migration2 = readFileSync(new URL('../supabase/migrations/002_gateaux_masquer.sql', import.meta.url), 'utf8')
-writeFileSync(new URL('../supabase/mise-a-jour-2.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n\n${migration2}\n${sql}`)
+// (mise-a-jour-2.sql n'est plus régénéré : il correspond à l'ancienne base de départ)
+
+// Mise à jour 6 : nutrition, nouvelles fiches, fiches de départ réécrites.
+// Une fiche de départ n'est réécrite que si ses étapes sont encore celles d'origine (jamais modifiée dans l'app).
+const V1_STEPS = JSON.parse(readFileSync(new URL('../data/seed-v1-steps.json', import.meta.url), 'utf8'))
+const unchanged = (slug) => `slug = ${q(slug)} and is_seed and steps = ${q(JSON.stringify(V1_STEPS[slug]))}::jsonb`
+let m6 = readFileSync(new URL('../supabase/migrations/006_nutrition_bibliotheque.sql', import.meta.url), 'utf8')
+m6 += `\n-- Ingrédients (valeurs nutritionnelles) et fiches de départ : ${INGREDIENTS.length} ingrédients, ${recipes.length} recettes\nbegin;\n\n`
+const rewritten = recipes.filter((r) => V1_STEPS[r.slug] && JSON.stringify(V1_STEPS[r.slug]) !== JSON.stringify(r.steps))
+m6 += '-- Fiches de départ réécrites : on retire leurs anciens ingrédients si la fiche n\'a pas été modifiée\n'
+for (const r of rewritten) m6 += `delete from recipe_ingredients where recipe_id in (select id from recipes where ${unchanged(r.slug)});\n`
+m6 += '\n' + sql.slice(sql.indexOf('insert into ingredients'), sql.lastIndexOf('commit;'))
+m6 += '-- Nouveau contenu des fiches de départ non modifiées\n'
+for (const r of rewritten) {
+  m6 += `update recipes set family = ${q(r.family)}, starch = ${q(r.starch)}, seasons = ${arr(r.seasons)}, prep_min = ${r.prep_min}, cook_min = ${r.cook_min}, rest_min = ${q(r.rest_min)}, lunchbox = ${r.lunchbox}, reheats = ${r.reheats}, vessel = ${q(r.vessel)}, equipment = ${arr(r.equipment)}, steps = ${q(JSON.stringify(r.steps))}::jsonb where ${unchanged(r.slug)};\n`
+}
+m6 += '\n-- Astuces : ajoutées à toutes les fiches de départ qui n\'en ont pas\n'
+for (const r of recipes) if (r.tips) m6 += `update recipes set tips = ${q(r.tips)} where slug = ${q(r.slug)} and is_seed and tips is null;\n`
+m6 += '\ncommit;\n'
+writeFileSync(new URL('../supabase/mise-a-jour-6.sql', import.meta.url), `-- À coller en entier dans Supabase > SQL Editor, puis Run. Peut être relancé sans risque.\n-- Indépendant de la mise à jour 5 : les deux peuvent être lancées dans n'importe quel ordre.\n\n${m6}`)
 // Mise à jour 3 : équipement des recettes de départ (ne touche pas aux recettes modifiées à la main)
 let m3 = readFileSync(new URL('../supabase/migrations/003_equipement.sql', import.meta.url), 'utf8')
 m3 += '\n-- Appareils nécessaires pour les recettes de départ\nbegin;\n'

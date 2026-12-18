@@ -62,6 +62,8 @@ export interface Recipe {
   mold_size: string | null
   steps: string[]
   notes: string | null
+  /** astuces, variantes et conservation (fiches de départ) */
+  tips?: string | null
   image_url: string | null
   source: string | null
   liked: boolean

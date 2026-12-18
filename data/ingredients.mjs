@@ -193,6 +193,7 @@ export const INGREDIENTS = [
   ing('lentilles-vertes', 'Lentilles vertes', A.EP, 'g', 3.5, 500, 'paquet de 500 g'),
   ing('lentilles-corail', 'Lentilles corail', A.EP, 'g', 4.5, 500, 'paquet de 500 g'),
   ing('pois-casses', 'Pois cassés', A.EP, 'g', 3.5, 500, 'paquet de 500 g'),
+  ing('flocons-avoine', 'Flocons d’avoine', A.EP, 'g', 2.5, 500, 'paquet de 500 g'),
   ing('farine-pois-chiche', 'Farine de pois chiche', A.EP, 'g', 6, 500, 'paquet de 500 g'),
   ing('pois-chiches', 'Pois chiches', A.CO, 'piece', 0.95, 1, 'boîte de 400 g (265 g égouttés)', { piece: ['boîte', 'boîtes'] }),
   ing('haricots-rouges', 'Haricots rouges', A.CO, 'piece', 0.95, 1, 'boîte de 400 g (250 g égouttés)', { piece: ['boîte', 'boîtes'] }),

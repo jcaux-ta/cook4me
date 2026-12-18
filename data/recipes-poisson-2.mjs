@@ -290,7 +290,7 @@ export const POISSON_2 = [
     { notes: 'Version de semaine de la bouillabaisse, avec des poissons surgelés. Ne pas faire bouillir fort une fois le poisson ajouté.' }),
 
   R('Soupe thaïe aux crevettes et nouilles (tom yum)', 'poisson', 'soupe', 'nouilles', '*', 15, 20,
-    ['crevettes-crues 400', 'nouilles-riz 200', 'citronnelle 2', 'gingembre 30', 'champignon 250', 'tomate-cerise 200', 'concentre-tomate 1cs', 'sauce-poisson 4cs', 'citron-vert 3', 'cassonade 1cc', 'coriandre 1', 'bouillon 2', 'piment 0.5cc'],
+    ['crevettes-crues 400', 'nouilles-riz 260', 'citronnelle 2', 'gingembre 30', 'champignon 250', 'tomate-cerise 200', 'concentre-tomate 1cs', 'sauce-poisson 4cs', 'citron-vert 3', 'cassonade 1cc', 'coriandre 1', 'bouillon 2', 'piment 0.5cc'],
     ['Porter à ébullition 1,5 L d’eau avec le bouillon, la citronnelle écrasée et le gingembre tranché. Laisser infuser 10 min.',
       'Ajouter le concentré, les champignons émincés et le piment, cuire 5 min.',
       'Ajouter les tomates cerises, la sauce poisson et la cassonade.',

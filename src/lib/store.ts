@@ -52,7 +52,7 @@ function seedToRecipe(r: SeedRecipe): Recipe {
     id: r.slug, slug: r.slug, kind: 'recette', title: r.title, category: r.category as Recipe['category'],
     family: r.family, starch: r.starch, seasons: r.seasons, servings: 4, prep_min: r.prep_min, cook_min: r.cook_min,
     rest_min: r.rest_min ?? null, lunchbox: r.lunchbox, reheats: r.reheats, vessel: r.vessel, equipment: r.equipment ?? [], mold_size: null, steps: r.steps,
-    notes: r.notes ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
+    notes: null, tips: r.tips ?? null, image_url: null, source: null, liked: false, disliked: false, pinned: false, hidden: false, archived: false, is_seed: true,
     created_at: now(), updated_at: now(),
     ingredients: r.ingredients.map((it, position) => ({ ...it, position, name: null, unit: (it.unit ?? null) as Recipe['ingredients'][number]['unit'] })),
   }

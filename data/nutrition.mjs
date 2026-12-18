@@ -171,6 +171,7 @@ export const NUTRITION = {
   'sarrasin': [345, 13, 68, 3.4, 10, 'cereale-complete'],
   'orge': [350, 10, 73, 1.2, 15, 'cereale-complete'],
   'epeautre': [340, 13, 66, 2.5, 9, 'cereale-complete'],
+  'flocons-avoine': [370, 13, 58, 7, 10, 'cereale-complete'],
   'polenta': [360, 8, 78, 1.5, 3, 'feculent'],
 
   // Légumineuses (sèches ou égouttées pour les boîtes)
