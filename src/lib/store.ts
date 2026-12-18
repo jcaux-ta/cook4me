@@ -1,8 +1,10 @@
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js'
 import type { Ingredient, Recipe, RecipeDraft } from './types'
 import seed from '../seed/seed.json'
-import type { Menu, MenuDay, MenuHistory, PantryItem } from './menu'
+import type { GenerateOptions, Menu, MenuDay, MenuHistory, PantryItem } from './menu'
 import { addDays } from './menu'
+import { DEFAULT_MENU_SHARE, type Person } from './needs'
+import { DEFAULT_MIX, type CategoryMix } from './planner/targets'
 import type { ShoppingItem } from './shopping'
 import { initLive, notifyChange, setLiveRoom } from './live'
 import { withFlags, type FlagRow, type Household } from './sharing'
@@ -34,8 +36,44 @@ export interface Settings {
   equipment: string[] | null
   /** aliments évités : ids d'ingrédients ou groupes « groupe:… » (voir avoid.ts) */
   avoided_foods: string[]
+  /** personnes du foyer et leurs besoins de la journée (kcal) ; [] = pas encore renseigné */
+  people: Person[]
+  /** part de la journée couverte par le déjeuner + le dîner (0,65 = 65 %) */
+  menu_share: number
+  /** quantités des recettes ajustées aux besoins */
+  adjust_portions: boolean
+  /** recettes par semaine : viande, poisson, végétarien */
+  menu_mix: CategoryMix
+  /** temps max (préparation + cuisson) du lundi au vendredi, en minutes ; 0 = sans limite */
+  weekday_max_minutes: number
 }
-export const DEFAULT_SETTINGS: Settings = { budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4, equipment: null, avoided_foods: [] }
+export const DEFAULT_SETTINGS: Settings = {
+  budget_target: 100, budget_cap: 120, price_coefficient: 1, default_servings: 4, equipment: null,
+  avoided_foods: [], people: [], menu_share: DEFAULT_MENU_SHARE, adjust_portions: true, menu_mix: { ...DEFAULT_MIX }, weekday_max_minutes: 0,
+}
+
+/** Lit la valeur d'un réglage (colonne JSON) selon le type de sa valeur par défaut. */
+export function readSetting(settings: Settings, key: string, value: unknown): void {
+  const out = settings as unknown as Record<string, unknown>
+  const def = (DEFAULT_SETTINGS as unknown as Record<string, unknown>)[key]
+  if (key === 'equipment') out[key] = Array.isArray(value) ? value : null
+  else if (Array.isArray(def)) out[key] = Array.isArray(value) ? value : def
+  else if (typeof def === 'boolean') out[key] = value === true || value === 'true'
+  else if (def !== null && typeof def === 'object') out[key] = value && typeof value === 'object' && !Array.isArray(value) ? { ...def, ...value } : def
+  else {
+    const n = Number(value)
+    out[key] = Number.isFinite(n) ? n : def
+  }
+}
+
+/** Réglages de la génération du menu (budget, appareils, aliments évités, besoins…). */
+export function planOptions(s: Settings): GenerateOptions {
+  return {
+    budgetTarget: s.budget_target, budgetCap: s.budget_cap, coefficient: s.price_coefficient, equipment: s.equipment,
+    avoided: s.avoided_foods, people: s.people, menuShare: s.menu_share, adjustPortions: s.adjust_portions,
+    mix: s.menu_mix, weekdayMaxMinutes: s.weekday_max_minutes,
+  }
+}
 
 export interface AllData { ingredients: Ingredient[]; recipes: Recipe[]; settings: Settings }
 
@@ -139,11 +177,7 @@ export async function loadAll(): Promise<AllData> {
   if (!household) throw new Error('Ce compte n’est rattaché à aucun foyer (colonne household_id de la table members).')
   setLiveRoom(household.id)
   const settings = { ...DEFAULT_SETTINGS }
-  for (const s of sets.data ?? []) {
-    if (s.key === 'equipment') settings.equipment = Array.isArray(s.value) ? s.value : null
-    else if (s.key === 'avoided_foods') settings.avoided_foods = Array.isArray(s.value) ? s.value : []
-    else (settings as unknown as Record<string, number>)[s.key] = Number(s.value)
-  }
+  for (const s of sets.data ?? []) readSetting(settings, s.key, s.value)
   const flagMap = new Map((flags.data as FlagRow[]).map((f) => [f.recipe_id, f]))
   const recipes = (recs.data as Recipe[]).map((r) => withFlags(r, flagMap.get(r.id), household))
   const ingredients = (ings.data as Ingredient[]).map((i) => ({
@@ -405,12 +439,29 @@ export async function loadHistory(weekStart: string): Promise<MenuHistory> {
     if (error) throw new Error(error.message)
     menus = (data as MenuRow[]).map(rowToMenu)
   }
+  return historyFrom(menus, weekStart)
+}
+
+/** Historique utile à la génération : recettes récentes (et il y a combien de semaines), gâteaux, dimanche précédent. */
+export function historyFrom(menus: Menu[], weekStart: string): MenuHistory {
   const past = menus.filter((m) => m.week_start < weekStart).sort((a, b) => b.week_start.localeCompare(a.week_start))
   const from = addDays(weekStart, -28)
   const recentRecipeIds = new Set<string>()
   for (const m of past) if (m.week_start >= from) for (const d of m.days) if (d.recipe_id) recentRecipeIds.add(d.recipe_id)
   const pastCakeIds = past.map((m) => m.cake_recipe_id).filter(Boolean) as string[]
-  return { recentRecipeIds, pastCakeIds }
+  // Semaines depuis le dernier passage de chaque recette (12 semaines au plus)
+  const weeksAgo = new Map<string, number>()
+  const [y, mo, da] = weekStart.split('-').map(Number)
+  const start = Date.UTC(y, mo - 1, da)
+  for (const m of past) {
+    const [y2, m2, d2] = m.week_start.split('-').map(Number)
+    const w = Math.round((start - Date.UTC(y2, m2 - 1, d2)) / (7 * 86400000))
+    if (w < 1 || w > 12) continue
+    for (const d of m.days) if (d.recipe_id && !weeksAgo.has(d.recipe_id)) weeksAgo.set(d.recipe_id, w)
+  }
+  const prevWeek = past.find((m) => m.week_start === addDays(weekStart, -7))
+  const previousSunday = prevWeek?.days.find((d) => d.day === addDays(weekStart, -1)) ?? null
+  return { recentRecipeIds, pastCakeIds, weeksAgo, previousSunday }
 }
 
 // ---------------------------------------------------------------------------

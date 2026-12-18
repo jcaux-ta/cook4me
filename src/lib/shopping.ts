@@ -1,6 +1,7 @@
 import type { Ingredient, Recipe } from './types'
-import { effectiveUnit, scaleQuantity, toBaseAmount } from './quantities'
+import { effectiveUnit, pieceGramsOf, scaleQuantity, toBaseAmount } from './quantities'
 import { menuPortions, weekCost, type Menu, type PantryItem } from './menu'
+import { NO_SCALE, type PortionScale } from './portions'
 
 // ---------------------------------------------------------------------------
 // Liste de courses : tirée du menu (invités compris), au paquet entier, frigo déduit
@@ -41,8 +42,10 @@ export function aisleRank(aisle: string): number {
 export const itemKey = (i: Pick<ShoppingItem, 'ingredient_id' | 'name' | 'off_menu'>) =>
   (i.off_menu ? 'hors:' : '') + (i.ingredient_id ?? `libre:${(i.name ?? '').trim().toLowerCase()}`)
 
-export function buildShoppingList(menu: Menu, recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[], coefficient = 1): ShoppingItem[] {
-  const portions = menuPortions(menu, recipes, true)
+export function buildShoppingList(
+  menu: Menu, recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[], coefficient = 1, scale: PortionScale = NO_SCALE,
+): ShoppingItem[] {
+  const portions = menuPortions(menu, recipes, true, scale)
   const cost = weekCost(portions, ingredients, pantry, coefficient)
   const items: ShoppingItem[] = []
   for (const l of cost.lines) {
@@ -65,7 +68,7 @@ export function buildShoppingList(menu: Menu, recipes: Map<string, Recipe>, ingr
       }
       if (!ing.is_staple) continue
       const unit = effectiveUnit(ri, ing)
-      staples.set(ing.id, (staples.get(ing.id) ?? 0) + toBaseAmount(scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning), unit, ing))
+      staples.set(ing.id, (staples.get(ing.id) ?? 0) + toBaseAmount(scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning, pieceGramsOf(ing)), unit, ing))
     }
   }
   for (const [id, q] of staples) {
@@ -152,8 +155,10 @@ export interface PantryUpdate {
   leftovers: { ingredient_id: string; quantity: number; unit: string; location: PantryItem['location'] }[]
 }
 
-export function pantryUpdate(menu: Menu, items: ShoppingItem[], recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[]): PantryUpdate {
-  const cost = weekCost(menuPortions(menu, recipes, true), ingredients, pantry)
+export function pantryUpdate(
+  menu: Menu, items: ShoppingItem[], recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[], scale: PortionScale = NO_SCALE,
+): PantryUpdate {
+  const cost = weekCost(menuPortions(menu, recipes, true, scale), ingredients, pantry)
   const consume = cost.lines.filter((l) => l.fromPantry > 0).map((l) => ({ ingredient_id: l.ingredient.id, quantity: l.fromPantry }))
   const leftovers: PantryUpdate['leftovers'] = []
   for (const i of boughtItems(items)) {

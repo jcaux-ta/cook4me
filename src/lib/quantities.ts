@@ -12,11 +12,14 @@ export function effectiveUnit(ri: RecipeIngredient, ing?: Ingredient | null): Qt
 /**
  * Recalcule une quantité pour un nouveau nombre de portions, avec des arrondis pratiques :
  * - pièces (œufs, oignons, gousses…) : à l'unité supérieure (au demi si la fiche en prévoit un demi) ;
+ * - grosses pièces qui se partagent (boîte, rouleau de pâte, chou, concombre… : `pieceGrams` ≥ 200 g) :
+ *   au quart le plus proche, et pièces moyennes (avocat, oignon, boîte de thon… : ≥ 100 g) au demi
+ *   le plus proche, pour que les portions ajustées restent justes ;
  * - grammes et millilitres : à 5 près jusqu'à 50, à 10 près au-delà ;
  * - cuillères : à la demi-cuillère ; pincées : à l'unité ;
  * - sel et épices : facteur ratio^0,8.
  */
-export function scaleQuantity(qty: number | null, unit: QtyUnit, ratio: number, seasoning = false): number | null {
+export function scaleQuantity(qty: number | null, unit: QtyUnit, ratio: number, seasoning = false, pieceGrams: number | null = null): number | null {
   if (qty === null || unit === 'qs') return null
   if (Math.abs(ratio - 1) < EPS) return qty
   const factor = seasoning || unit === 'pincee' ? Math.pow(ratio, SEASONING_EXPONENT) : ratio
@@ -28,6 +31,8 @@ export function scaleQuantity(qty: number | null, unit: QtyUnit, ratio: number, 
     case 'cc':
       return Math.max(0.5, Math.round(x * 2) / 2)
     case 'piece':
+      if (pieceGrams !== null && pieceGrams >= BIG_PIECE_GRAMS && !seasoning) return Math.max(0.25, Math.round(x * 4) / 4)
+      if (pieceGrams !== null && pieceGrams >= MEDIUM_PIECE_GRAMS && !seasoning) return Math.max(0.5, Math.round(x * 2) / 2)
       if (qty < 1 || (seasoning && qty % 1 !== 0)) return Math.max(0.5, Math.ceil(x * 2 - EPS) / 2)
       return Math.max(1, Math.ceil(x - EPS))
     case 'g':
@@ -37,8 +42,20 @@ export function scaleQuantity(qty: number | null, unit: QtyUnit, ratio: number, 
   }
 }
 
+/** Au-delà de ce poids, une pièce se partage (boîte, rouleau de pâte, chou…) : arrondi au quart. */
+export const BIG_PIECE_GRAMS = 200
+/** Pièce moyenne (avocat, oignon, boîte de thon…) : arrondi au demi. */
+export const MEDIUM_PIECE_GRAMS = 100
+
+/** Poids d'une pièce de l'ingrédient (g), s'il est connu. */
+export function pieceGramsOf(ing: Ingredient | null | undefined): number | null {
+  if (!ing || ing.unit !== 'piece') return null
+  const w = ing.unit_weight ?? ing.piece_weight
+  return w !== null && w !== undefined && Number(w) > 0 ? Number(w) : null
+}
+
 export function scaleRecipeIngredient(ri: RecipeIngredient, ing: Ingredient | undefined, ratio: number): number | null {
-  return scaleQuantity(ri.quantity, effectiveUnit(ri, ing), ratio, !!ing?.is_seasoning)
+  return scaleQuantity(ri.quantity, effectiveUnit(ri, ing), ratio, !!ing?.is_seasoning, pieceGramsOf(ing))
 }
 
 /** Quantité exprimée dans l'unité de base de l'ingrédient (g, ml ou pièce), pour le coût et les courses. */
@@ -88,7 +105,7 @@ export function recipeCost(
       continue
     }
     const unit = effectiveUnit(ri, ing)
-    const qty = scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning)
+    const qty = scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning, pieceGramsOf(ing))
     const cost = ingredientCost(toBaseAmount(qty, unit, ing), ing, coefficient)
     if (cost === null) { unknown.push(ing.name); continue }
     if (ing.is_staple) staples += cost

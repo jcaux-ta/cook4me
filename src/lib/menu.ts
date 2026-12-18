@@ -1,6 +1,11 @@
 import type { Ingredient, Recipe } from './types'
 import { canMake } from './meta'
-import { effectiveUnit, ingredientCost, recipeCost, scaleQuantity, toBaseAmount } from './quantities'
+import { isRecipeAllowed } from './avoid'
+import { effectiveUnit, ingredientCost, pieceGramsOf, recipeCost, scaleQuantity, toBaseAmount } from './quantities'
+import { NO_SCALE, makePortionScale, type PortionScale } from './portions'
+import { planWeek, type PlanOptions, type PlanResult } from './planner'
+
+export { isMenuCandidate } from './planner'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -43,17 +48,14 @@ export interface MenuHistory {
   recentRecipeIds: Set<string>
   /** gâteaux des semaines précédentes, du plus récent au plus ancien */
   pastCakeIds: string[]
+  /** semaines écoulées depuis le dernier passage de chaque recette (1 = la semaine d'avant) */
+  weeksAgo?: Map<string, number>
+  /** dimanche de la semaine précédente : son plat fait le déjeuner de lundi */
+  previousSunday?: (Pick<MenuDay, 'recipe_id' | 'include_leftovers'> & Partial<MenuDay>) | null
 }
 
-export interface GenerateOptions {
-  budgetTarget: number
-  budgetCap: number
-  coefficient: number
-  /** appareils qu'on a (null = pas renseigné : tout est permis) */
-  equipment?: string[] | null
-  /** pour des tests reproductibles */
-  random?: () => number
-}
+/** Réglages de la génération (budget, appareils, aliments évités, besoins du foyer…) */
+export type GenerateOptions = PlanOptions
 
 // ---------------------------------------------------------------------------
 // Dates
@@ -92,19 +94,19 @@ export function defaultWeek(today = new Date()): string {
 
 export const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 
-/** Portions « normales » d'un jour : nous 2 au dîner + 2 pour le déjeuner du lendemain (si coché). */
-export function baseServings(day: Pick<MenuDay, 'include_leftovers'>): number {
-  return day.include_leftovers ? 4 : 2
+/** Parts « normales » d'un jour : le foyer au dîner + le foyer au déjeuner du lendemain (si coché). */
+export function baseServings(day: Pick<MenuDay, 'include_leftovers'>, household = 2): number {
+  return day.include_leftovers ? household * 2 : household
 }
 
-/** « On reçoit X personnes » : invités + nous 2 + 2 portions pour le lendemain. */
-export function servingsForGuests(guests: number, includeLeftovers: boolean): number {
-  return guests + 2 + (includeLeftovers ? 2 : 0)
+/** « On reçoit X personnes » : invités + le foyer + ses parts pour le lendemain. */
+export function servingsForGuests(guests: number, includeLeftovers: boolean, household = 2): number {
+  return guests + household + (includeLeftovers ? household : 0)
 }
 
-export function emptyWeek(weekStart: string): MenuDay[] {
+export function emptyWeek(weekStart: string, household = 2): MenuDay[] {
   return Array.from({ length: 7 }, (_, i) => ({
-    day: addDays(weekStart, i), recipe_id: null, servings: 4, guests: 0, include_leftovers: true, locked: false,
+    day: addDays(weekStart, i), recipe_id: null, servings: household * 2, guests: 0, include_leftovers: true, locked: false,
   }))
 }
 
@@ -146,7 +148,7 @@ export function weekCost(portions: Portion[], ingredients: Map<string, Ingredien
       const ing = ri.ingredient_id ? ingredients.get(ri.ingredient_id) : undefined
       if (!ing) continue
       const unit = effectiveUnit(ri, ing)
-      const base = toBaseAmount(scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning), unit, ing)
+      const base = toBaseAmount(scaleQuantity(ri.quantity, unit, ratio, ing.is_seasoning, pieceGramsOf(ing)), unit, ing)
       if (ing.is_staple) {
         staples += ingredientCost(base, ing, coefficient) ?? 0
         continue
@@ -187,13 +189,22 @@ function pantryStock(pantry: PantryItem[]): Map<string, number> {
   return m
 }
 
+/** Portions de la fiche pour les parts d'un jour : le foyer (portions ajustées) et les invités. */
+export function dayPortions(d: MenuDay, r: Recipe, scale: PortionScale = NO_SCALE): { members: number; extra: number; household: number; guests: number } {
+  const members = Math.min(d.servings, baseServings(d, scale.household))
+  const extra = Math.max(0, d.servings - members)
+  const household = members * scale.factor(r)
+  return { members, extra, household, guests: extra * scale.guestFactor(r) }
+}
+
 /** Portions qui comptent dans le budget (hors invités) et portions réelles. */
-export function menuPortions(menu: Menu, recipes: Map<string, Recipe>, withGuests: boolean): Portion[] {
+export function menuPortions(menu: Menu, recipes: Map<string, Recipe>, withGuests: boolean, scale: PortionScale = NO_SCALE): Portion[] {
   const out: Portion[] = []
   for (const d of menu.days) {
     const r = d.recipe_id ? recipes.get(d.recipe_id) : undefined
     if (!r) continue
-    out.push({ recipe: r, servings: withGuests ? d.servings : Math.min(d.servings, baseServings(d)) })
+    const p = dayPortions(d, r, scale)
+    out.push({ recipe: r, servings: p.household + (withGuests ? p.guests : 0) })
   }
   const cake = !menu.no_cake && menu.cake_recipe_id ? recipes.get(menu.cake_recipe_id) : undefined
   if (cake) out.push({ recipe: cake, servings: menu.cake_servings ?? cake.servings })
@@ -210,38 +221,26 @@ export interface MenuBudget {
   guestsByDay: { day: string; extra: number }[]
 }
 
-export function menuBudget(menu: Menu, recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[], coefficient = 1): MenuBudget {
-  const budget = weekCost(menuPortions(menu, recipes, false), ingredients, pantry, coefficient)
-  const real = weekCost(menuPortions(menu, recipes, true), ingredients, pantry, coefficient)
+export function menuBudget(
+  menu: Menu, recipes: Map<string, Recipe>, ingredients: Map<string, Ingredient>, pantry: PantryItem[], coefficient = 1, scale: PortionScale = NO_SCALE,
+): MenuBudget {
+  const budget = weekCost(menuPortions(menu, recipes, false, scale), ingredients, pantry, coefficient)
+  const real = weekCost(menuPortions(menu, recipes, true, scale), ingredients, pantry, coefficient)
   const guestsByDay: { day: string; extra: number }[] = []
   for (const d of menu.days) {
     const r = d.recipe_id ? recipes.get(d.recipe_id) : undefined
-    const base = baseServings(d)
-    if (!r || d.servings <= base) continue
-    const extra = recipeCost(r, ingredients, d.servings, coefficient).total - recipeCost(r, ingredients, base, coefficient).total
+    if (!r) continue
+    const p = dayPortions(d, r, scale)
+    if (p.extra <= 0) continue
+    const extra = recipeCost(r, ingredients, p.household + p.guests, coefficient).total - recipeCost(r, ingredients, p.household, coefficient).total
     guestsByDay.push({ day: d.day, extra })
   }
   return { budget, real, guestsExtra: Math.max(0, real.total - budget.total), guestsByDay }
 }
 
 // ---------------------------------------------------------------------------
-// Génération (règles v1)
+// Génération (algorithme v2 : voir src/lib/planner)
 // ---------------------------------------------------------------------------
-
-const CATEGORY_TARGET: Record<string, number> = { viande: 3, poisson: 2, vegetarien: 2 }
-
-const PRODUCE_AISLES = new Set(['Fruits et légumes', 'Surgelés'])
-
-function vegGrams(r: Recipe, ingredients: Map<string, Ingredient>): number {
-  let g = 0
-  for (const ri of r.ingredients) {
-    const ing = ri.ingredient_id ? ingredients.get(ri.ingredient_id) : undefined
-    if (!ing || !PRODUCE_AISLES.has(ing.aisle) || ing.unit !== 'g') continue
-    if (/poisson|colin|cabillaud|saumon|crevette/i.test(ing.name)) continue
-    g += ri.quantity ?? 0
-  }
-  return g
-}
 
 function pantryHits(r: Recipe, pantryIds: Set<string>, ingredients: Map<string, Ingredient>): number {
   let n = 0
@@ -251,75 +250,6 @@ function pantryHits(r: Recipe, pantryIds: Set<string>, ingredients: Map<string, 
     n++
   }
   return n
-}
-
-export function isMenuCandidate(r: Recipe): boolean {
-  return r.kind === 'recette' && !r.hidden && !r.archived && r.reheats
-}
-
-interface Ctx {
-  recipes: Recipe[]
-  byId: Map<string, Recipe>
-  ingredients: Map<string, Ingredient>
-  pantryIds: Set<string>
-  history: MenuHistory
-  season: string
-  opts: GenerateOptions
-  rand: () => number
-  costOf: Map<string, number>
-  targetPerRecipe: number
-}
-
-function scoreCandidate(ctx: Ctx, r: Recipe, i: number, days: (Recipe | null)[]): number | null {
-  const prev = i > 0 ? days[i - 1] : null
-  const next = i < 6 ? days[i + 1] : null
-  if (days.some((d, k) => k !== i && d?.id === r.id)) return null
-  // Jamais deux plats de la même famille d'affilée
-  if (r.family && (prev?.family === r.family || next?.family === r.family)) return null
-
-  let s = ctx.rand() * 3
-  // Variété : une même famille au plus une fois par semaine si possible
-  if (r.family && days.some((d, k) => k !== i && d?.family === r.family)) s -= 5
-  if (r.liked) s += 2
-  if (r.disliked) s -= 5 // « Bof » : rarement choisie
-  if (r.seasons.includes(ctx.season)) s += 1.5
-  s += Math.min(3, pantryHits(r, ctx.pantryIds, ctx.ingredients)) * 2
-
-  // Alternance viande / poisson / végétarien
-  const counts: Record<string, number> = {}
-  days.forEach((d, k) => { if (d && k !== i && d.category) counts[d.category] = (counts[d.category] ?? 0) + 1 })
-  if (r.category && prev?.category === r.category) s -= 3
-  if (r.category && next?.category === r.category) s -= 3
-  if (r.category && (counts[r.category] ?? 0) >= (CATEGORY_TARGET[r.category] ?? 2)) s -= 4
-
-  // Féculents et légumes équilibrés
-  if (r.starch && r.starch !== 'aucun' && (prev?.starch === r.starch || next?.starch === r.starch)) s -= 2
-  const sameStarch = days.filter((d, k) => d && k !== i && d.starch === r.starch).length
-  if (sameStarch >= 2) s -= 2
-  s += Math.min(1.5, vegGrams(r, ctx.ingredients) / 400)
-
-  // Budget : on vise l'objectif
-  const c = ctx.costOf.get(r.id) ?? 0
-  if (c > ctx.targetPerRecipe) s -= (c - ctx.targetPerRecipe) / 1.5
-  return s
-}
-
-function pick(ctx: Ctx, i: number, days: (Recipe | null)[], filter: (r: Recipe) => boolean = () => true): Recipe | null {
-  const tries: ((r: Recipe) => boolean)[] = [
-    (r) => !ctx.history.recentRecipeIds.has(r.id),
-    () => true, // si on manque de recettes, on relâche la règle des 4 semaines
-  ]
-  for (const ok of tries) {
-    let best: Recipe | null = null
-    let bestScore = -Infinity
-    for (const r of ctx.recipes) {
-      if (!filter(r) || !ok(r)) continue
-      const s = scoreCandidate(ctx, r, i, days)
-      if (s !== null && s > bestScore) { best = r; bestScore = s }
-    }
-    if (best) return best
-  }
-  return null
 }
 
 function pickCake(cakes: Recipe[], history: MenuHistory, pantryIds: Set<string>, ingredients: Map<string, Ingredient>, rand: () => number, exclude?: string | null): Recipe | null {
@@ -336,89 +266,76 @@ function pickCake(cakes: Recipe[], history: MenuHistory, pantryIds: Set<string>,
   return [...pool].sort((a, b) => rank(b) - rank(a))[0]
 }
 
-function makeCtx(all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory, opts: GenerateOptions, season: string): Ctx {
-  const recipes = all.filter((r) => isMenuCandidate(r) && canMake(r, opts.equipment))
-  const costOf = new Map(recipes.map((r) => [r.id, recipeCost(r, ingredients, 4, opts.coefficient).total]))
-  return {
-    recipes, byId: new Map(all.map((r) => [r.id, r])), ingredients,
-    pantryIds: new Set(pantry.filter((p) => p.ingredient_id && (p.quantity ?? 1) > 0).map((p) => p.ingredient_id!)),
-    history, season, opts, rand: opts.random ?? Math.random, costOf,
-    targetPerRecipe: opts.budgetTarget / 7.5,
-  }
+function cakePool(all: Recipe[], ingredients: Map<string, Ingredient>, equipment?: string[] | null, avoided?: string[] | null): Recipe[] {
+  return all.filter((r) => r.kind === 'gateau' && canMake(r, equipment) && isRecipeAllowed(r, avoided, ingredients))
+}
+
+/** Parts du foyer et portions ajustées, d'après les réglages. */
+export function scaleFor(opts: Pick<GenerateOptions, 'people' | 'menuShare' | 'adjustPortions'>, ingredients: Map<string, Ingredient>): PortionScale {
+  return makePortionScale(opts.people, opts.menuShare, opts.adjustPortions, ingredients)
+}
+
+export interface MenuPlan {
+  menu: Menu
+  plan: PlanResult
 }
 
 /**
- * Génère (ou complète) le menu d'une semaine.
- * Les jours verrouillés (`locked`) sont gardés ; les recettes épinglées sont placées en premier.
+ * Compose (ou complète) le menu d'une semaine avec l'algorithme v2.
+ * Les jours verrouillés (`locked`) sont gardés ; les recettes épinglées sont placées au jour qui
+ * leur va le mieux et deviennent gardées. Avec `onlyDay`, seul ce jour change.
  */
+export function planMenu(
+  base: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory,
+  opts: GenerateOptions, season: string, onlyDay?: number, scale: PortionScale = scaleFor(opts, ingredients),
+): MenuPlan {
+  const rand = opts.random ?? Math.random
+  const byId = new Map(all.map((r) => [r.id, r]))
+  const daysIn = base.days.length === 7 ? base.days : emptyWeek(base.week_start, scale.household)
+  const pantryIds = new Set(pantry.filter((p) => p.ingredient_id && (p.quantity ?? 1) > 0).map((p) => p.ingredient_id!))
+
+  // Gâteau d'abord : son coût compte dans le budget de la semaine (jamais remplacé pour le budget)
+  let cakeId = base.no_cake ? null : base.cake_recipe_id
+  const cakeOk = (id: string | null) => {
+    const c = id ? byId.get(id) : undefined
+    return !!c && c.kind === 'gateau' && !c.archived && canMake(c, opts.equipment) && isRecipeAllowed(c, opts.avoided, ingredients)
+  }
+  if (!base.no_cake && (onlyDay === undefined || !cakeOk(cakeId))) {
+    cakeId = pickCake(cakePool(all, ingredients, opts.equipment, opts.avoided), history, pantryIds, ingredients, rand)?.id ?? null
+  }
+  const cake = cakeId ? byId.get(cakeId) ?? null : null
+  const cakeServings = cake ? base.cake_servings ?? cake.servings : null
+
+  const withIds = (ids: (string | null)[]): Menu => ({
+    ...base, cake_recipe_id: cakeId, cake_servings: cakeServings,
+    days: daysIn.map((d, i) => ({ ...d, recipe_id: ids[i] })),
+  })
+  const plan = planWeek(
+    { base, days: daysIn, recipes: all, ingredients, pantry, history, options: opts, season, onlyDay, cake, cakeServings },
+    (ids) => weekCost(menuPortions(withIds(ids), byId, false, scale), ingredients, pantry, opts.coefficient).total,
+  )
+  const pinned = new Set(plan.pinnedDays)
+  const menu: Menu = {
+    ...withIds(plan.ids),
+    days: daysIn.map((d, i) => ({ ...d, recipe_id: plan.ids[i], locked: d.locked || pinned.has(i) })),
+  }
+  return { menu, plan }
+}
+
+/** Compose (ou complète) le menu d'une semaine ; voir `planMenu`. */
 export function generateMenu(
   base: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory,
   opts: GenerateOptions, season: string, onlyDay?: number,
 ): Menu {
-  const ctx = makeCtx(all, ingredients, pantry, history, opts, season)
-  const daysIn = base.days.length === 7 ? base.days : emptyWeek(base.week_start)
-  const days: (Recipe | null)[] = daysIn.map((d) => (d.recipe_id ? ctx.byId.get(d.recipe_id) ?? null : null))
-  const keep = daysIn.map((d, i) => (onlyDay !== undefined ? i !== onlyDay : d.locked) && days[i] !== null)
-  const locked = daysIn.map((d) => d.locked)
-  for (let i = 0; i < 7; i++) if (!keep[i]) days[i] = null
-
-  if (onlyDay === undefined) {
-    // 1. Recettes épinglées d'abord, sur des jours libres et sans casser la règle des familles
-    const pinned = ctx.recipes.filter((r) => r.pinned && !days.some((d) => d?.id === r.id))
-    for (const r of pinned) {
-      const free = [0, 1, 2, 3, 4, 5, 6].filter((i) => !days[i])
-      const ok = free.find((i) => !(r.family && (days[i - 1]?.family === r.family || days[i + 1]?.family === r.family))) ?? free[0]
-      if (ok === undefined) break
-      days[ok] = r
-      locked[ok] = true
-    }
-  }
-
-  // 2. Les autres jours, dans un ordre mélangé pour varier
-  const order = [0, 1, 2, 3, 4, 5, 6].filter((i) => !days[i]).sort(() => ctx.rand() - 0.5)
-  for (const i of order) days[i] = pick(ctx, i, days)
-
-  // 3. Gâteau : l'épinglé, sinon la rotation (jamais remplacé pour le budget)
-  let cakeId = base.cake_recipe_id
-  if (!base.no_cake && (onlyDay === undefined || !cakeId)) {
-    const keepCake = cakeId && ctx.byId.get(cakeId) && onlyDay !== undefined
-    if (!keepCake) cakeId = pickCake(all.filter((r) => r.kind === 'gateau' && canMake(r, opts.equipment)), history, ctx.pantryIds, ingredients, ctx.rand)?.id ?? null
-  }
-
-  const out: Menu = {
-    ...base,
-    cake_recipe_id: base.no_cake ? null : cakeId,
-    cake_servings: cakeId ? base.cake_servings ?? ctx.byId.get(cakeId)?.servings ?? null : null,
-    days: daysIn.map((d, i) => ({ ...d, recipe_id: days[i]?.id ?? null, locked: locked[i] || (onlyDay === undefined ? d.locked : d.locked) })),
-  }
-
-  // 4. Budget : tant que le plafond est dépassé, on remplace la recette non imposée la plus chère
-  for (let guard = 0; guard < 14; guard++) {
-    const total = weekCost(menuPortions(out, ctx.byId, false), ingredients, pantry, opts.coefficient).total
-    if (total <= opts.budgetCap) break
-    const candidates = out.days
-      .map((d, i) => ({ i, r: days[i], d }))
-      .filter((x) => x.r && !x.d.locked && (onlyDay === undefined || x.i === onlyDay))
-      .sort((a, b) => (ctx.costOf.get(b.r!.id) ?? 0) - (ctx.costOf.get(a.r!.id) ?? 0))
-    let replaced = false
-    for (const c of candidates) {
-      const current = ctx.costOf.get(c.r!.id) ?? 0
-      const cheaper = pick(ctx, c.i, days, (r) => (ctx.costOf.get(r.id) ?? 0) < current - 0.5)
-      if (cheaper) {
-        days[c.i] = cheaper
-        out.days[c.i] = { ...out.days[c.i], recipe_id: cheaper.id }
-        replaced = true
-        break
-      }
-    }
-    if (!replaced) break
-  }
-  return out
+  return planMenu(base, all, ingredients, pantry, history, opts, season, onlyDay).menu
 }
 
 /** Change le gâteau de la semaine (le suivant dans la rotation). */
-export function nextCake(menu: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory, equipment?: string[] | null): string | null {
-  const cakes = all.filter((r) => r.kind === 'gateau' && !r.hidden && canMake(r, equipment))
+export function nextCake(
+  menu: Menu, all: Recipe[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], history: MenuHistory,
+  equipment?: string[] | null, avoided?: string[] | null,
+): string | null {
+  const cakes = cakePool(all, ingredients, equipment, avoided).filter((r) => !r.hidden)
   if (!cakes.length) return null
   const pantryIds = new Set(pantry.map((p) => p.ingredient_id).filter(Boolean) as string[])
   const h = { ...history, pastCakeIds: menu.cake_recipe_id ? [menu.cake_recipe_id, ...history.pastCakeIds] : history.pastCakeIds }
