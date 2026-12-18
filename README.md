@@ -105,20 +105,20 @@ visé, 110 € au plus) :
 
 | | v1 | v2 |
 |---|---|---|
-| Écart moyen aux kcal visées | 16,4 % | 0,7 % |
+| Écart moyen aux kcal visées | 16,4 % | 0,6 % |
 | Jours à ± 5 % des kcal visées | 16 % | 100 % |
 | Semaines dans les repères de macros | 83 % | 100 % |
 | Semaines avec assez de fibres | 60 % | 100 % |
 | Semaines avec 2 poissons dont 1 gras | 13 % | 100 % |
 | Semaines sous 150 g de charcuterie | 53 % | 100 % |
 | Semaines qui respectent **tous** les repères | 7 % | 100 % |
-| Végétaux différents par semaine | 20,2 | 22,6 |
+| Végétaux différents par semaine | 20,2 | 22,5 |
 | Sources de protéines différentes | 6,1 | 7,0 |
-| Cuisines différentes | 4,9 | 5,6 |
-| Féculents différents | 5,4 | 6,1 |
+| Cuisines différentes | 4,9 | 5,8 |
+| Féculents différents | 5,4 | 6,0 |
 | Même féculent deux jours de suite (par semaine) | 0,6 | 0 |
-| Coût moyen de la semaine | 102,5 € | 99,7 € |
-| Plats différents sur 8 semaines (sur 56) | 47,3 | 52,0 |
+| Coût moyen de la semaine | 102,5 € | 100,9 € |
+| Plats différents sur 8 semaines (sur 56) | 47,3 | 53,0 |
 
 Les profils testés (sans poisson, végétarien, sans porc ni gluten, solo à 3 200 kcal, famille de 4, petits besoins)
 gardent aussi tous les repères. Deux réglages très serrés obligent à des compromis, que le bilan signale :
