@@ -43,7 +43,7 @@ Importer le dépôt sur vercel.com/new : Vercel détecte Vite, rien à régler. 
 ## Base Supabase
 
 1. `supabase/schema.sql` : tables, foyers, sécurité (seuls les e-mails de `members` voient les données), bucket photos.
-2. `supabase/seed.sql` : ingrédients avec prix, formats d’achat et valeurs nutritionnelles, 255 recettes de départ.
+2. `supabase/seed.sql` : ingrédients avec prix, formats d’achat et valeurs nutritionnelles, 301 recettes de départ (dont 82 prêtes en 30 min ou moins).
 3. `supabase/members.sql` : vos deux e-mails (à adapter), qui forment le premier foyer.
 4. `supabase/nouveau-foyer.sql` : pour chaque autre foyer (amis, famille), au besoin.
 
@@ -86,3 +86,6 @@ manquantes, retirent les recettes de départ supprimées et ajoutent les nouvell
 `mise-a-jour-6.sql` ajoute les valeurs nutritionnelles, les nouveaux ingrédients, 153 nouvelles fiches et les astuces.
 Il réécrit aussi en plus détaillé les 102 fiches de départ d’origine **que vous n’avez jamais modifiées** (vos prix, likes et fiches
 modifiées restent tels quels).
+
+`mise-a-jour-7.sql` (après la 6) ajoute 46 recettes rapides de 30 min au plus, préparation et cuisson comprises,
+pensées pour la limite de temps des dîners de semaine : riches en légumes, en légumineuses et en poisson, sans charcuterie.
