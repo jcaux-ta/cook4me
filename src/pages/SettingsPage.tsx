@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { isDemo, resetDemo, signOut, supabase } from '../lib/store'
 import { EQUIPMENT, canMake } from '../lib/meta'
+import { NeedsSettings } from '../components/NeedsSettings'
+import { AvoidedFoodsSettings } from '../components/AvoidedFoodsSettings'
+import { MenuBalanceSettings } from '../components/MenuBalanceSettings'
 
 export function SettingsPage({ email }: { email: string | null }) {
   const { settings, saveSetting, recipes } = useData()
@@ -38,6 +41,10 @@ export function SettingsPage({ email }: { email: string | null }) {
         <p className="muted small">1 = prix moyens. Il s’ajuste tout seul quand vous saisissez le montant de vos tickets dans Courses. Exemple : 1,1 si votre magasin est 10 % plus cher.</p>
         {msg && <p className="muted small">{msg}</p>}
       </section>
+
+      <NeedsSettings />
+      <AvoidedFoodsSettings />
+      <MenuBalanceSettings />
 
       <section>
         <h2>Notre équipement</h2>

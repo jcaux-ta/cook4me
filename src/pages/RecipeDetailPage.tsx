@@ -1,6 +1,10 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
+import { usePortionScale } from '../data/usePlan'
+import { recipeAvoidedBy } from '../lib/avoid'
+import { energyShares, recipeNutrition } from '../lib/nutrition'
+import { personShares } from '../lib/needs'
 import { Illustration } from '../components/Illustration'
 import { FlagButtons } from '../components/FlagButtons'
 import { ServingsPicker } from '../components/ServingsPicker'
@@ -19,15 +23,34 @@ export function RecipeDetailPage() {
   const [notesError, setNotesError] = useState<string | null>(null)
   const [servings, setServings] = useState<number | null>(null)
   const [done, setDone] = useState<Set<number>>(new Set())
+  const [raw, setRaw] = useState(false)
+  const [params] = useSearchParams()
+  const scale = usePortionScale()
 
   if (!recipe) return <div className="page">{loading ? <p className="muted">Chargement…</p> : <p>Fiche introuvable. <Link to="/">Retour</Link></p>}</div>
 
-  const n = servings ?? recipe.servings
-  const ratio = n / recipe.servings
-  const cost = recipeCost(recipe, ingredientMap, n, settings.price_coefficient)
   const isCake = recipe.kind === 'gateau'
-  const note = vesselNote(recipe.mold_size ? `moule ${recipe.mold_size}` : recipe.vessel, recipe.servings, n, isCake ? 'parts' : 'portions')
-  const unit: [string, string] = isCake ? ['part', 'parts'] : ['portion', 'portions']
+  // Portions ajustées aux besoins : on compte des « parts » (une par personne et par repas) ;
+  // chaque part vaut `factor` portions de la fiche. Depuis le menu, on reprend les parts du jour.
+  const adjusted = !isCake && scale.needs.adjust && !raw
+  const factor = adjusted ? scale.factor(recipe) : 1
+  const household = scale.household
+  const menuParts = Number(params.get('parts')) || null
+  const menuPortions = Number(params.get('portions')) || null
+  const n = servings ?? menuParts ?? (isCake ? recipe.servings : adjusted ? household * 2 : recipe.servings)
+  const cooked = servings === null && menuPortions && adjusted ? menuPortions : n * factor
+  const ratio = cooked / recipe.servings
+  const cost = recipeCost(recipe, ingredientMap, cooked, settings.price_coefficient)
+  const note = vesselNote(recipe.mold_size ? `moule ${recipe.mold_size}` : recipe.vessel, recipe.servings, cooked, isCake ? 'parts' : 'portions')
+  const unit: [string, string] = isCake || adjusted ? ['part', 'parts'] : ['portion', 'portions']
+  const avoidedBy = recipeAvoidedBy(recipe, settings.avoided_foods, ingredientMap)
+  // Apports d'une part (assiette moyenne) avec les quantités affichées
+  const nut = recipeNutrition(recipe, ingredientMap, cooked, { rounded: true })
+  const plate = { kcal: nut.kcal * factor, protein: nut.protein * factor, carbs: nut.carbs * factor, fat: nut.fat * factor, fiber: nut.fiber * factor }
+  const shares = energyShares(plate)
+  const people = adjusted ? scale.needs.people : []
+  const parts = adjusted ? personShares(scale.needs) : []
+  const g = (x: number) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString('fr-FR')
 
   const main = recipe.ingredients.filter((ri) => !ri.ingredient_id || !ingredientMap.get(ri.ingredient_id)?.is_staple)
   const staples = recipe.ingredients.filter((ri) => ri.ingredient_id && ingredientMap.get(ri.ingredient_id)?.is_staple)
@@ -66,6 +89,9 @@ export function RecipeDetailPage() {
         {!isCake && recipe.seasons.length < 4 && <span className={`tag ${recipe.seasons.includes(currentSeason()) ? 'good' : ''}`}>{recipe.seasons.map((s) => SEASON_LABEL[s]).join(', ')}</span>}
         {(recipe.equipment ?? []).map((e) => <span key={e} className={`tag ${settings.equipment && !settings.equipment.includes(e) ? 'bad' : ''}`}>{equipmentEmoji(e)} {equipmentLabel(e)}</span>)}
       </p>
+      {avoidedBy.length > 0 && (
+        <p className="warn small">Contient un aliment évité ({avoidedBy.join(', ')}) : ce plat n’est pas proposé dans vos menus.</p>
+      )}
       {recipe.owner === 'other' && <p className="muted small">🌍 Plat ajouté par un autre foyer cook4me. Vos likes, épingles et notes restent à vous.</p>}
       {recipe.owner === 'mine' && recipe.kind === 'recette' && <p className="muted small">🌍 Plat partagé avec les autres foyers cook4me (sauf ceux qui évitent l’un de ses ingrédients). Vos likes et vos notes restent privés.</p>}
       {!canMake(recipe, settings.equipment) && (
@@ -84,13 +110,22 @@ export function RecipeDetailPage() {
         <div><small>Préparation</small><strong>{formatMinutes(recipe.prep_min)}</strong></div>
         <div><small>Cuisson</small><strong>{formatMinutes(recipe.cook_min)}</strong></div>
         {recipe.rest_min ? <div><small>Repos</small><strong>{formatMinutes(recipe.rest_min)}</strong></div> : null}
-        <div><small>Coût estimé</small><strong>{formatEuro(cost.total)}</strong><small>{formatEuro(cost.perServing)} / {unit[0]}</small></div>
+        <div><small>Coût estimé</small><strong>{formatEuro(cost.total)}</strong><small>{formatEuro(cost.total / n)} / {unit[0]}</small></div>
+        {!isCake && plate.kcal > 0 && <div><small>Énergie</small><strong>{Math.round(plate.kcal)} kcal</strong><small>par {unit[0]}</small></div>}
       </div>
 
       <section>
         <h2>Ingrédients</h2>
         <ServingsPicker value={n} onChange={setServings} base={recipe.servings} unitLabel={unit} shortcuts={isCake ? [6, 8, 10, 12] : [2, 4, 6, 8]} />
-        {!isCake && n === 4 && <p className="muted small center">2 portions pour le dîner, 2 pour le déjeuner du lendemain.</p>}
+        {!isCake && n === household * 2 && <p className="muted small center">{household} {unit[household > 1 ? 1 : 0]} pour le dîner, {household} pour le déjeuner du lendemain.</p>}
+        {adjusted && Math.abs(factor - 1) > 0.005 && (
+          <p className="note small">
+            🔥 Quantités ajustées à vos besoins : ×{factor.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} la fiche, pour {Math.round(plate.kcal)} kcal par part.
+            {people.length > 1 && <> Chacun se sert sa part : {people.map((p, i) => `${p.name} ${parts[i].toLocaleString('fr-FR', { maximumFractionDigits: 2 })}`).join(', ')}.</>}
+            {' '}<button className="link small" onClick={() => { setRaw(true); setServings(null) }}>Voir les quantités de la fiche</button>
+          </p>
+        )}
+        {raw && scale.needs.adjust && !isCake && <p className="muted small">Quantités de la fiche. <button className="link small" onClick={() => { setRaw(false); setServings(null) }}>Ajuster à nos besoins</button></p>}
         <ul className="ingredients">{main.map(row)}</ul>
         {staples.length > 0 && (
           <>
@@ -103,9 +138,27 @@ export function RecipeDetailPage() {
           {settings.price_coefficient !== 1 && <> · prix ajustés ×{settings.price_coefficient.toLocaleString('fr-FR')}</>}
         </p>
         {cost.unknown.length > 0 && <p className="warn small">Sans prix, non compté : {cost.unknown.join(', ')}. <Link to="/prix">Renseigner les prix</Link></p>}
-        {ratio !== 1 && <p className="muted small">Quantités arrondies : pièces à l’unité supérieure, grammes à 5 ou 10 g près, sel et épices un peu moins augmentés. Les temps de cuisson ne changent pas.</p>}
+        {ratio !== 1 && <p className="muted small">Quantités arrondies : petites pièces à l’unité supérieure, boîtes et grosses pièces au quart près, grammes à 5 ou 10 g près, sel et épices un peu moins augmentés. Les temps de cuisson ne changent pas.</p>}
         {note && <p className="note">🍲 {note}</p>}
       </section>
+
+      {!isCake && plate.kcal > 0 && (
+        <section>
+          <h2>Apports par {unit[0]}</h2>
+          <div className="stats nutrition">
+            <div><small>Énergie</small><strong>{Math.round(plate.kcal)}</strong><small>kcal</small></div>
+            <div><small>Protéines</small><strong>{g(plate.protein)} g</strong><small>{Math.round(shares.protein)} % de l’énergie</small></div>
+            <div><small>Glucides</small><strong>{g(plate.carbs)} g</strong><small>{Math.round(shares.carbs)} %</small></div>
+            <div><small>Lipides</small><strong>{g(plate.fat)} g</strong><small>{Math.round(shares.fat)} %</small></div>
+            <div><small>Fibres</small><strong>{g(plate.fiber)} g</strong></div>
+          </div>
+          {people.length > 1 && <p className="small">Assiette de chacun : {people.map((p, i) => `${p.name} ${Math.round(plate.kcal * parts[i]).toLocaleString('fr-FR')} kcal`).join(' · ')}.</p>}
+          <p className="muted small">
+            Valeurs nutritionnelles Ciqual (ANSES), calculées sur les quantités ci-dessus.
+            {nut.estimated.length > 0 && <> Estimées pour : {nut.estimated.join(', ')}.</>}
+          </p>
+        </section>
+      )}
 
       <section>
         <h2>Étapes</h2>
