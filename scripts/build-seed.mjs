@@ -80,6 +80,41 @@ for (const r of recipes) {
   if (!r.seasons.length || r.seasons.some((x) => !SEASON_IDS.has(x))) errors.push(`${r.title} : saisons ${r.seasons}`)
   if (r.steps.length < 3) errors.push(`${r.title} : moins de 3 étapes`)
 }
+// Quantités par part : repère les erreurs de saisie (un zéro de trop, une boîte au lieu de grammes…).
+// Les fiches sont pour 4 parts ; les bornes sont larges, elles ne visent que l'anormal.
+const MEAT = new Set(['viande-rouge', 'volaille', 'porc', 'charcuterie', 'poisson-maigre', 'poisson-gras', 'fruits-de-mer'])
+const DRY_STARCH = new Set(['feculent', 'cereale-complete'])
+const portionGrams = (it, ing) => {
+  if (it.quantity === null) return 0
+  const unit = it.unit ?? ing.unit
+  const cc = ing.ccG ?? 5
+  const g = unit === 'cc' ? it.quantity * cc : unit === 'cs' ? it.quantity * cc * 3 : unit === 'pincee' ? it.quantity * 0.5
+    : unit === 'piece' ? it.quantity * (ing.nutr?.unit_weight ?? 100) : it.quantity
+  return g / 4
+}
+const PORTION_LIMITS = [
+  // [libellé, filtre sur l'ingrédient, maximum par part en g ou ml]
+  ['viande ou poisson', (i) => MEAT.has(i.nutr?.food_group), 450], // moules avec coquilles, travers avec os
+  ['féculents secs', (i) => DRY_STARCH.has(i.nutr?.food_group) && i.unit === 'g' && (i.nutr?.kcal ?? 0) > 300, 150],
+  ['légumineuses', (i) => i.nutr?.food_group === 'legumineuse', 220],
+  ['huile', (i) => i.id.startsWith('huile'), 30],
+  ['fromage', (i) => i.nutr?.food_group === 'fromage', 120],
+  ['sel', (i) => i.id === 'sel', 3],
+  ['épices', (i) => i.nutr?.food_group === 'epice', 8], // goulash : 2 c. à soupe de paprika
+]
+for (const r of recipes) {
+  const sums = new Map()
+  let kcal = 0
+  for (const it of r.ingredients) {
+    const ing = byId.get(it.ingredient_id)
+    if (!ing?.nutr) continue
+    const g = portionGrams(it, ing)
+    kcal += (ing.nutr.kcal * g) / 100
+    for (const [label, test] of PORTION_LIMITS) if (test(ing)) sums.set(label, (sums.get(label) ?? 0) + g)
+  }
+  for (const [label, , max] of PORTION_LIMITS) if ((sums.get(label) ?? 0) > max) errors.push(`${r.title} : ${Math.round(sums.get(label))} g par part (${label}), au-delà de ${max} g`)
+  if (kcal < 350 || kcal > 1100) errors.push(`${r.title} : ${Math.round(kcal)} kcal par part, hors de 350 à 1 100 kcal`)
+}
 // Recettes rapides : 30 min au plus, préparation et cuisson comprises (limite des dîners de semaine)
 for (const r of RAPIDES) if (r.prep_min + r.cook_min > 30) errors.push(`${r.title} : ${r.prep_min + r.cook_min} min, trop long pour une recette rapide`)
 for (const i of INGREDIENTS) {

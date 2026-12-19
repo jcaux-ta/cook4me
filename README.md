@@ -65,6 +65,7 @@ Les recettes sont écrites dans `data/recipes-*.mjs` (étapes détaillées, astu
 les ingrédients dans `data/ingredients.mjs` et leurs valeurs nutritionnelles dans `data/nutrition.mjs`
 (table Ciqual : kcal, protéines, glucides, lipides, fibres pour 100 g ou 100 ml, poids d’une pièce, groupe d’aliments).
 `npm run seed` vérifie que chaque ingrédient a ses valeurs nutritionnelles (et que les kcal collent aux macros),
+que les quantités par part restent plausibles (viande ou poisson, féculents secs, légumineuses, huile, fromage, sel, épices, et 350 à 1 100 kcal par part),
 que chaque fiche a une famille, un féculent et des saisons connus, puis les restrictions (pas de poivron, truffe, abats, quinoa, risotto ni endives ;
 pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénère
 `src/seed/seed.json` et `supabase/seed.sql`.
