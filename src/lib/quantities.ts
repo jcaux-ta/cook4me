@@ -148,6 +148,19 @@ export function formatQuantity(qty: number | null, unit: QtyUnit, ing?: Ingredie
   }
 }
 
+/**
+ * Format d'achat quand on achète à l'unité un contenant précis (boîte de conserve…) :
+ * « 3 boîtes de 400 g (250 g égouttés) » plutôt que « 3 boîtes ». null si le libellé
+ * n'apprend rien de plus (botte, rouleau, pièce…).
+ */
+export function formatPacks(count: number, ing: Ingredient): string | null {
+  const label = ing.pack_label?.trim()
+  const one = ing.piece_singular
+  if (!label || !one || !label.toLowerCase().startsWith(one.toLowerCase() + ' ')) return null
+  const rest = label.slice(one.length).trim()
+  return rest ? `${formatQuantity(count, 'piece', ing)} ${rest}` : null
+}
+
 export function ingredientDisplayName(ri: RecipeIngredient, ing: Ingredient | undefined, qty: number | null): string {
   if (!ing) return ri.name ? ri.name.charAt(0).toUpperCase() + ri.name.slice(1) : '?'
   const unit = effectiveUnit(ri, ing)

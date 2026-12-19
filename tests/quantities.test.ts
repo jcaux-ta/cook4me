@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatQuantity, scaleQuantity, recipeCost, vesselNote } from '../src/lib/quantities'
+import { formatPacks, formatQuantity, scaleQuantity, recipeCost, vesselNote } from '../src/lib/quantities'
 import seed from '../src/seed/seed.json'
 import type { Ingredient, Recipe } from '../src/lib/types'
 
@@ -37,6 +37,12 @@ describe('arrondis des portions', () => {
     expect(formatQuantity(0.5, 'cc')).toBe('½ c. à café')
     expect(formatQuantity(2, 'piece', map.get('ail'))).toBe('2 gousses')
     expect(formatQuantity(1.5, 'cs')).toBe('1 ½ c. à soupe')
+  })
+  it('précise la taille des boîtes de conserve à acheter', () => {
+    expect(formatPacks(3, map.get('haricots-rouges')!)).toBe('3 boîtes de 400 g (250 g égouttés)')
+    expect(formatPacks(1, map.get('mais')!)).toBe('1 boîte de 285 g')
+    expect(formatPacks(2, map.get('persil')!)).toBeNull() // « botte » : rien à ajouter
+    expect(formatPacks(2, map.get('citron')!)).toBeNull()
   })
   it('signale un plat plus grand, sans toucher au temps', () => {
     expect(vesselNote('plat à gratin', 4, 8)).toMatch(/plus grand.*ne changent pas/)
