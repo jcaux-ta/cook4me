@@ -26,6 +26,8 @@ export interface PlanOptions {
   mix?: Partial<CategoryMix> | null
   /** temps max (préparation + cuisson) du lundi au vendredi ; 0 ou null = sans limite */
   weekdayMaxMinutes?: number | null
+  /** « Autre » : recettes déjà proposées pour ce jour, à ne pas reproposer */
+  proposed?: string[] | null
   /** pour des tests reproductibles */
   random?: () => number
   /** effort de recherche (1 = normal) */

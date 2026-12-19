@@ -303,3 +303,26 @@ describe('algorithme v2 : objectif de budget', () => {
     }
   })
 })
+
+describe('« Autre » sur un jour', () => {
+  it('ne repropose pas un plat déjà vu et varie les protéines', () => {
+    let { menu } = planMenu(week(), base, ings, [], noHistory, opts(4), 'hiver')
+    const seen: string[] = [menu.days[2].recipe_id!]
+    for (let k = 0; k < 12; k++) {
+      menu = planMenu(menu, base, ings, [], noHistory, opts(10 + k, { proposed: seen }), 'hiver', 2).menu
+      const id = menu.days[2].recipe_id!
+      expect(seen, `${id} reproposé`).not.toContain(id)
+      seen.push(id)
+    }
+    const proteins = new Set(seen.map((id) => recipeFeatures(byId.get(id)!, ings, needsStd, 'hiver').mainProtein))
+    expect(proteins.size).toBeGreaterThanOrEqual(6)
+  })
+
+  it('quand tout a été vu, repart de zéro au lieu de rester bloqué', () => {
+    const { menu } = planMenu(week(), base, ings, [], noHistory, opts(5), 'hiver')
+    const all = base.map((r) => r.id)
+    const next = planMenu(menu, base, ings, [], noHistory, opts(6, { proposed: all }), 'hiver', 3).menu
+    expect(next.days[3].recipe_id).toBeTruthy()
+    expect(next.days[3].recipe_id).not.toBe(menu.days[3].recipe_id)
+  })
+})

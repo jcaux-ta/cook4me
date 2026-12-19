@@ -314,3 +314,7 @@ img.illu.hero { display: block; }
 .check-list .icon { width: 20px; flex: none; text-align: center; }
 .check-list li.ok .icon { color: var(--good); }
 .check-list small { color: var(--muted); }
+
+/* Choisir un plat : filtres et titres de catégorie */
+.picker-chips { margin-top: 8px; }
+.picker-group { font-size: 15px; margin: 14px 0 4px; }
