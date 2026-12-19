@@ -225,10 +225,15 @@ export function pickForDay(m: Model, week: Int32Array, day: number, rand: () => 
   return top[0].c
 }
 
-/** Recul d'une recette qui ressemble à un plat déjà proposé ce jour-là (voir `pickForDay`). */
-const SEEN_PROTEIN = 15
-const SEEN_FAMILY = 10
-const SEEN_CAP = 45
+/**
+ * Recul d'une recette qui ressemble à un plat déjà proposé ce jour-là (voir `pickForDay`), à l'échelle
+ * de la fonction objectif : un plat proche déjà vu pèse un peu plus que passer l'objectif de budget.
+ * Le plafond du recul dépasse un repère du bilan : après plusieurs plats proches (le seul poisson gras
+ * de la semaine, par exemple), « Autre » peut proposer tout autre chose, et le bilan le signale.
+ */
+const SEEN_PROTEIN = 80
+const SEEN_FAMILY = 50
+const SEEN_CAP = 400
 
 function shuffle<T>(a: T[], rand: () => number): T[] {
   for (let i = a.length - 1; i > 0; i--) {
