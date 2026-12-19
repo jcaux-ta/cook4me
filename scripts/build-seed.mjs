@@ -54,8 +54,8 @@ const byId = new Map(INGREDIENTS.map((i) => [i.id, i]))
 // Aliments interdits (voir cahier des charges) : on vérifie les noms et les textes.
 const FORBIDDEN = [/poivron/i, /truffe/i, /\bfoie\b/i, /rognon/i, /g[ée]sier/i, /tripe/i, /\bboudin\b/i,
   /andouill/i, /\bcœur\b|\bcoeur\b/i, /cervelle/i, /\blangue\b/i, /ris de veau/i, /quinoa/i, /risotto/i, /endive/i]
-// Produits laitiers : seuls les fromages, le lait sans lactose et la crème de riz sont permis.
-const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
+// Produits laitiers : seuls les fromages, le lait sans lactose, la crème de riz et le yaourt au soja sont permis.
+const DAIRY = [/\bbeurre\b(?! de cacahu)/i, /crème(?! de riz)/i, /yaourt(?! au soja)/i, /\blait\b(?! (sans lactose|de coco))/i, /ricotta|mascarpone|fromage blanc|faisselle/i]
 
 // Familles, féculents et saisons : mêmes listes que src/lib/meta.ts (l'algorithme de menus s'en sert)
 const metaSrc = readFileSync(new URL('../src/lib/meta.ts', import.meta.url), 'utf8')

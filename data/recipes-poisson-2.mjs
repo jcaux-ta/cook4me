@@ -134,7 +134,7 @@ export const POISSON_2 = [
     ['Cuire les pâtes, les rincer à l’eau froide. Cuire les petits pois 4 min avec les pâtes.',
       'Cuire les œufs 9 min, les refroidir et les écaler.',
       'Couper le concombre en dés, les radis en rondelles, le saumon en lanières.',
-      'Sauce : mélanger la spécialité au soja, le jus du citron, la moutarde, l’huile, l’aneth haché, sel et poivre.',
+      'Sauce : mélanger le yaourt au soja, le jus du citron, la moutarde, l’huile, l’aneth haché, sel et poivre.',
       'Mélanger les pâtes, les légumes, le saumon et la sauce. Ajouter les œufs en quartiers.'],
     { reheats: false, notes: 'Les pâtes complètes apportent des fibres et tiennent bien au frigo. Salade de boîte à lunch idéale.' }),
 
@@ -218,7 +218,7 @@ export const POISSON_2 = [
       'Couper le poisson en bâtonnets, saler et poivrer. Les passer dans la farine, l’œuf battu puis la chapelure mélangée au paprika.',
       'Les poser sur une plaque, arroser du reste d’huile et cuire 15 min, en les retournant à mi-cuisson.',
       'Cuire les petits pois 5 min, les écraser grossièrement avec la menthe, un filet de citron et du sel.',
-      'Sauce : spécialité au soja, câpres hachées et jus d’½ citron.',
+      'Sauce : yaourt au soja, câpres hachées et jus d’½ citron.',
       'Servir le poisson avec les frites, les petits pois et la sauce.'],
     { notes: 'Version maison des bâtonnets de poisson, cuite au four. Bien décongeler et éponger le poisson.' }),
 
@@ -243,7 +243,7 @@ export const POISSON_2 = [
   R('Tacos de poisson, chou rouge et sauce citron vert', 'poisson', 'wrap', 'tortillas', '*', 25, 10,
     ['cabillaud 500', 'tortilla 8', 'chou-rouge 0.25', 'carotte 150', 'avocat 2', 'citron-vert 3', 'soja-nature 150', 'cumin 1cc', 'paprika-fume 1cc', 'coriandre 1', 'farine 2cs', 'huile-olive 3cs', 'sel 1cc'],
     ['Salade : émincer très finement le chou rouge, râper la carotte, mélanger avec le jus d’1 citron vert et une pincée de sel.',
-      'Sauce : spécialité au soja, zeste et jus d’1 citron vert, coriandre hachée, sel.',
+      'Sauce : yaourt au soja, zeste et jus d’1 citron vert, coriandre hachée, sel.',
       'Couper le poisson en morceaux, saler, les rouler dans la farine mélangée au cumin et au paprika fumé.',
       'Les cuire 2 min de chaque côté dans l’huile chaude.',
       'Réchauffer les tortillas, couper l’avocat en lamelles.',

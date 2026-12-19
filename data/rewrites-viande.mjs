@@ -328,7 +328,7 @@ export const REWRITE_VIANDE = {
       'Ajouter les tomates, le bouillon, le laurier et 50 cl d’eau. Couvrir et laisser mijoter 1 h 15 à feu doux.',
       'Ajouter les carottes en rondelles et les pommes de terre en cubes, cuire encore 40 min.',
       'Rectifier l’assaisonnement et servir.'],
-    tips: 'Plat hongrois. Une cuillère de spécialité au soja nature sur le dessus remplace la crème aigre. Se congèle.' },
+    tips: 'Plat hongrois. Une cuillère de yaourt au soja nature sur le dessus remplace la crème aigre. Se congèle.' },
   'poulet-au-paprika-et-creme-de-riz': {
     steps: ['Saler le poulet et le faire dorer 8 min dans l’huile dans une cocotte. Réserver.',
       'Faire fondre les oignons émincés 8 min, ajouter l’ail.',
