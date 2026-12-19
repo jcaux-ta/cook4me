@@ -71,7 +71,7 @@ export const REWRITE_POISSON = {
       'Huiler le fond d’une cocotte ou d’un tajine, étaler les pommes de terre et les carottes, puis les tomates.',
       'Ajouter 15 cl d’eau, couvrir et cuire 20 min à feu doux.',
       'Poser le poisson, les olives et le reste du citron en rondelles. Couvrir et cuire encore 12 min.',
-      'Parsemer du reste de coriandre.'],
+      'Parsemer du reste de coriandre et servir avec le pain, pour la sauce.'],
     tips: 'La chermoula se prépare la veille : le poisson n’en est que plus parfumé.' },
   'saumon-teriyaki-et-nouilles-sautees': {
     steps: ['Sauce : mélanger la sauce soja, le miel, le gingembre et l’ail râpés et 3 cs d’eau.',
@@ -123,11 +123,11 @@ export const REWRITE_POISSON = {
     tips: 'Parfait pour finir un reste de riz. Ajouter les crevettes cuites à la fin pour qu’elles restent tendres.' },
   'chaudree-de-poisson-au-mais': {
     steps: ['Faire revenir le poireau émincé et la carotte en dés 5 min dans l’huile.',
-      'Ajouter les pommes de terre en petits cubes, le thym, le paprika, le bouillon et 50 cl d’eau. Cuire 15 min.',
+      'Ajouter les pommes de terre en petits cubes, le thym, le paprika, le bouillon et 70 cl d’eau. Cuire 15 min.',
       'Écraser une partie des pommes de terre dans la casserole pour épaissir.',
       'Ajouter le lait, le maïs égoutté et le colin en morceaux. Cuire 6 min à frémissement, sans bouillir.',
       'Saler et poivrer.',
-      'Servir dans des bols avec la ciboulette.'],
+      'Servir dans des bols avec la ciboulette et le pain grillé.'],
     tips: 'Soupe-repas inspirée de la chowder américaine. Ne pas faire bouillir après avoir ajouté le lait.' },
   'pates-au-saumon-et-creme-de-riz': {
     steps: ['Cuire les tagliatelles dans l’eau salée.',
@@ -151,8 +151,8 @@ export const REWRITE_POISSON = {
       'Ajouter les épinards jusqu’à ce qu’ils tombent.',
       'Poser le cabillaud dans la sauce, saler et poivrer, couvrir et cuire 8 min à feu doux.',
       'Arroser du jus de citron.',
-      'Servir tel quel ou avec du pain.'],
-    tips: 'Plat complet sans féculent : les pois chiches suffisent. Très riche en protéines et en fibres.' },
+      'Servir avec le pain, pour saucer.'],
+    tips: 'Avec les pois chiches et le pain, un plat complet, très riche en protéines et en fibres.' },
   'gratin-de-courgettes-au-thon': {
     steps: ['Préchauffer le four à 190 °C. Cuire le riz.',
       'Couper les courgettes en rondelles et les faire revenir 10 min dans l’huile avec l’ail, pour qu’elles rendent leur eau. Saler.',

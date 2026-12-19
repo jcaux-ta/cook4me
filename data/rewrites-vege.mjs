@@ -52,7 +52,7 @@ export const REWRITE_VEGE = {
   'minestrone': {
     steps: ['Couper tous les légumes en petits dés de taille égale.',
       'Faire revenir le poireau, le céleri, les carottes et l’ail 5 min dans l’huile.',
-      'Ajouter les tomates, le bouillon et 1,2 L d’eau. Cuire 15 min.',
+      'Ajouter les tomates, le bouillon et 1,5 L d’eau. Cuire 15 min.',
       'Ajouter les courgettes, les haricots blancs rincés et les pâtes. Cuire 12 min.',
       'Goûter et saler.',
       'Servir chaque bol avec une cuillère de pesto et du parmesan.'],
@@ -63,7 +63,7 @@ export const REWRITE_VEGE = {
       'Cuire 20 min : lentilles et carottes doivent être très tendres.',
       'Mixer avec le lait de coco jusqu’à ce que ce soit lisse. Saler.',
       'Ajouter le jus du citron.',
-      'Servir avec la coriandre et du pain.'],
+      'Servir avec la coriandre et le pain grillé.'],
     equipment: ['mixeur'], tips: 'Soupe-repas riche en protéines grâce aux lentilles. Se congèle.' },
   'ratatouille-oeufs-et-semoule': {
     steps: ['Couper courgettes et aubergines en dés de 2 cm, les tomates en quartiers et les oignons en lamelles.',
@@ -235,7 +235,7 @@ export const REWRITE_VEGE = {
       'Ajouter les champignons en quartiers 5 min.',
       'Ajouter les tomates, le thym, le laurier, le bouillon, 30 cl d’eau et les haricots égouttés. Cuire 10 min.',
       'Verser dans un plat, parsemer de chapelure et arroser du reste d’huile.',
-      'Cuire 30 min au four, jusqu’à ce que la croûte soit dorée.'],
+      'Cuire 30 min au four, jusqu’à ce que la croûte soit dorée. Servir avec le pain.'],
     tips: 'Ajouter des saucisses végétales ou du tofu fumé pour plus de protéines. Se congèle.' },
   'bol-de-boulgour-pois-chiches-rotis-et-legumes': {
     steps: ['Préchauffer le four à 210 °C. Couper la patate douce en cubes.',

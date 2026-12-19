@@ -72,7 +72,7 @@ export const POISSON_2 = [
     { notes: 'L’ananas adoucit le piquant de la pâte de curry rouge.' }),
 
   R('Udon sautés aux crevettes et légumes', 'poisson', 'wok', 'nouilles', '*', 15, 10,
-    ['udon 600', 'crevettes-crues 400', 'chou-chinois 0.5', 'carotte 200', 'champignon 200', 'oignon-nouveau 3', 'ail 2', 'gingembre 15', 'sauce-soja 4cs', 'sauce-hoisin 1cs', 'huile-sesame 1cs', 'huile-neutre 2cs', 'graines-sesame 1cs'],
+    ['udon 800', 'crevettes-crues 400', 'chou-chinois 0.5', 'carotte 200', 'champignon 200', 'oignon-nouveau 3', 'ail 2', 'gingembre 15', 'sauce-soja 4cs', 'sauce-hoisin 1cs', 'huile-sesame 1cs', 'huile-neutre 2cs', 'graines-sesame 1cs'],
     ['Plonger les udon 1 min dans l’eau bouillante pour les détacher, égoutter.',
       'Émincer le chou chinois, la carotte en julienne et les champignons.',
       'Saisir les crevettes 2 min dans le wok très chaud avec 1 cs d’huile, réserver.',
@@ -290,7 +290,7 @@ export const POISSON_2 = [
     { notes: 'Version de semaine de la bouillabaisse, avec des poissons surgelés. Ne pas faire bouillir fort une fois le poisson ajouté.' }),
 
   R('Soupe thaïe aux crevettes et nouilles (tom yum)', 'poisson', 'soupe', 'nouilles', '*', 15, 20,
-    ['crevettes-crues 400', 'nouilles-riz 260', 'citronnelle 2', 'gingembre 30', 'champignon 250', 'tomate-cerise 200', 'concentre-tomate 1cs', 'sauce-poisson 4cs', 'citron-vert 3', 'cassonade 1cc', 'coriandre 1', 'bouillon 2', 'piment 0.5cc'],
+    ['crevettes-crues 400', 'nouilles-riz 400', 'citronnelle 2', 'gingembre 30', 'champignon 250', 'tomate-cerise 200', 'concentre-tomate 1cs', 'sauce-poisson 4cs', 'citron-vert 3', 'cassonade 1cc', 'coriandre 1', 'bouillon 2', 'piment 0.5cc'],
     ['Porter à ébullition 1,5 L d’eau avec le bouillon, la citronnelle écrasée et le gingembre tranché. Laisser infuser 10 min.',
       'Ajouter le concentré, les champignons émincés et le piment, cuire 5 min.',
       'Ajouter les tomates cerises, la sauce poisson et la cassonade.',
@@ -320,13 +320,13 @@ export const POISSON_2 = [
     { notes: 'Les lentilles complètent les protéines du saumon : plat très rassasiant.' }),
 
   R('Frittata au saumon fumé et pommes de terre', 'poisson', 'omelette', 'pommes de terre', '*', 15, 25,
-    ['oeuf 8', 'saumon-fume 120', 'pomme-de-terre 500', 'oignon-rouge 1', 'epinards-frais 100', 'aneth 0.5', 'salade 1', 'vinaigre 1cs', 'moutarde 1cc', 'huile-olive 4cs', 'poivre 0.5cc', 'sel 0.5cc'],
+    ['oeuf 8', 'saumon-fume 120', 'pomme-de-terre 800', 'oignon-rouge 1', 'epinards-frais 100', 'aneth 0.5', 'salade 1', 'vinaigre 1cs', 'moutarde 1cc', 'pain-campagne 150', 'huile-olive 4cs', 'poivre 0.5cc', 'sel 0.5cc'],
     ['Cuire les pommes de terre en rondelles 10 min à l’eau salée.',
       'Les faire dorer 5 min dans 2 cs d’huile avec l’oignon émincé, dans une poêle allant au four. Ajouter les épinards 1 min.',
       'Battre les œufs avec l’aneth et le poivre, ajouter le saumon en lanières.',
       'Verser sur les légumes, cuire 8 min à feu doux à couvert.',
       'Finir 5 min sous le gril du four pour dorer le dessus (ou retourner sur une assiette et cuire 3 min).',
-      'Servir en parts avec la salade assaisonnée.'],
+      'Servir en parts avec la salade assaisonnée et le pain.'],
     { notes: 'Se mange chaude ou froide. Le saumon fumé est salé : peu de sel dans les œufs.' }),
 
   R('Pizza au thon, oignon rouge et olives', 'poisson', 'pizza', 'pâte', '*', 15, 15,

@@ -63,7 +63,7 @@ export const POISSON = [
       'Ajouter les crevettes, couvrir et laisser reposer 5 min. Servir avec des quartiers de citron.']),
 
   R('Tajine de poisson aux pommes de terre', 'poisson', 'tajine', 'pommes de terre', '*', 20, 35,
-    ['colin 600', 'pomme-de-terre 600', 'tomate 400', 'carotte 200', 'citron 1', 'ail 3', 'cumin 1cc', 'paprika 1cc', 'curcuma 1cc', 'coriandre 1', 'olives-vertes 80', 'huile-olive 3cs', 'sel 1cc'],
+    ['colin 600', 'pomme-de-terre 600', 'tomate 400', 'carotte 200', 'citron 1', 'ail 3', 'cumin 1cc', 'paprika 1cc', 'curcuma 1cc', 'coriandre 1', 'olives-vertes 80', 'pain-campagne 250', 'huile-olive 3cs', 'sel 1cc'],
     ['Préparer la marinade : coriandre hachée, ail, cumin, paprika, curcuma, jus de citron, huile et sel. Y enrober le poisson.',
       'Disposer dans une cocotte les pommes de terre en rondelles, les carottes, puis les tomates.',
       'Ajouter 15 cl d’eau, couvrir et cuire 20 min.',
@@ -115,7 +115,7 @@ export const POISSON = [
       'Ajouter le riz et le reste d’huile, sauter 4 min, puis les crevettes, les œufs, la sauce soja et l’huile de sésame.']),
 
   R('Chaudrée de poisson au maïs', 'poisson', 'soupe', 'pommes de terre', 'AH', 15, 30,
-    ['colin 500', 'pomme-de-terre 600', 'mais 1', 'poireau 1', 'carotte 200', 'lait-sans-lactose 500', 'bouillon 1', 'paprika 1cc', 'thym 0.5cc', 'ciboulette 0.5', 'huile-olive 1cs', 'sel 0.5cc', 'poivre 0.5cc'],
+    ['colin 500', 'pomme-de-terre 900', 'mais 1', 'poireau 1', 'carotte 200', 'lait-sans-lactose 500', 'bouillon 1', 'paprika 1cc', 'thym 0.5cc', 'ciboulette 0.5', 'pain-campagne 200', 'huile-olive 1cs', 'sel 0.5cc', 'poivre 0.5cc'],
     ['Faire revenir le poireau et la carotte en dés dans l’huile 5 min.',
       'Ajouter les pommes de terre en cubes, le bouillon, le paprika, le thym et 50 cl d’eau. Cuire 15 min.',
       'Ajouter le lait, le maïs égoutté et le colin en morceaux. Cuire 8 min à frémissement.',
@@ -137,7 +137,7 @@ export const POISSON = [
     { vessel: 'plaque de four' }),
 
   R('Cabillaud à la tomate et aux pois chiches', 'poisson', 'mijote', 'légumineuses', '*', 15, 25,
-    ['cabillaud 500', 'pois-chiches 2', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'cumin 1cc', 'paprika 1cc', 'epinards-frais 150', 'citron 0.5', 'huile-olive 2cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['cabillaud 500', 'pois-chiches 2', 'tomates-concassees 2', 'oignon 1', 'ail 2', 'cumin 1cc', 'paprika 1cc', 'epinards-frais 150', 'citron 0.5', 'pain-campagne 250', 'huile-olive 2cs', 'sel 1cc', 'poivre 0.5cc'],
     ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin et le paprika.',
       'Ajouter les tomates et les pois chiches égouttés, mijoter 12 min.',
       'Ajouter les épinards, puis poser le cabillaud en morceaux. Couvrir et cuire 8 min.',
@@ -180,7 +180,7 @@ export const POISSON = [
       'Mélanger le tout avec le jus du citron, la sauce soja et le reste d’huile. Se mange chaud ou froid.']),
 
   R('Cabillaud au paprika fumé et pommes de terre rôties', 'poisson', 'roti-four', 'pommes de terre', '*', 15, 40,
-    ['cabillaud 600', 'pomme-de-terre 900', 'oignon-rouge 1', 'ail 3', 'paprika 2cc', 'tomate-cerise 250', 'citron 1', 'persil 0.5', 'huile-olive 4cs', 'sel 1cc', 'poivre 0.5cc'],
+    ['cabillaud 600', 'pomme-de-terre 1200', 'oignon-rouge 1', 'ail 3', 'paprika 2cc', 'tomate-cerise 250', 'citron 1', 'persil 0.5', 'huile-olive 4cs', 'sel 1cc', 'poivre 0.5cc'],
     ['Préchauffer le four à 200 °C. Mélanger les pommes de terre en quartiers et l’oignon avec 3 cs d’huile, la moitié du paprika et le sel.',
       'Rôtir 25 min.',
       'Ajouter les tomates cerises et le cabillaud, badigeonné du reste d’huile, de l’ail écrasé et du reste de paprika.',

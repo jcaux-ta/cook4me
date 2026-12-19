@@ -66,7 +66,7 @@ export const WEIGHTS = {
   pantryPresent: 3, // produit du frigo sans quantité notée, utilisé
   pantryUrgent: 10, // produit qui périme cette semaine, utilisé à temps
   pantryLate: 30, // utilisé après sa date
-  draft: 40, // « Régénérer » : plat du brouillon précédent (on veut d'autres plats, même avec un budget serré)
+  draft: 60, // « Régénérer » : plat du brouillon précédent (on veut d'autres plats, même avec un budget serré)
   noise: 10, // part de hasard (pour que deux menus ne se ressemblent pas)
   costLinear: 0.3, // par €
   costOverTarget: 20, // par € au-delà de l'objectif
