@@ -390,10 +390,16 @@ function rowToMenu(r: MenuRow): Menu {
 
 export async function loadMenu(weekStart: string): Promise<Menu | null> {
   if (!supabase) return demoGet<Record<string, Menu>>(DEMO_MENUS, {})[weekStart] ?? null
+  // Un enregistrement de cette semaine est en cours (on vient de toucher le menu puis
+  // d'ouvrir une fiche, par exemple) : on attend qu'il soit fini pour relire la bonne version.
+  await pendingSaves.get(weekStart)?.catch(() => {})
   const { data, error } = await supabase.from('menus').select('*, menu_days(*)').eq('week_start', weekStart).maybeSingle()
   if (error) throw new Error(error.message)
   return data ? rowToMenu(data as MenuRow) : null
 }
+
+/** Enregistrements de menu en cours, par semaine : relire ou réenregistrer attend la fin du précédent. */
+const pendingSaves = new Map<string, Promise<unknown>>()
 
 export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: number }): Promise<Menu> {
   if (!supabase) {
@@ -403,18 +409,42 @@ export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: 
     demoSet(DEMO_MENUS, all)
     return saved
   }
+  // Les enregistrements d'une même semaine passent l'un après l'autre, dans l'ordre des clics.
+  const before = pendingSaves.get(menu.week_start)
+  const run = (async () => {
+    await before?.catch(() => {})
+    return writeMenu(menu, costs)
+  })()
+  pendingSaves.set(menu.week_start, run)
+  try { return await run } finally { if (pendingSaves.get(menu.week_start) === run) pendingSaves.delete(menu.week_start) }
+}
+
+async function writeMenu(menu: Menu, costs?: { estimated: number; guests: number }): Promise<Menu> {
   const row = {
     week_start: menu.week_start, cake_recipe_id: menu.cake_recipe_id, no_cake: menu.no_cake, cake_servings: menu.cake_servings,
     status: menu.status, estimated_cost: costs?.estimated ?? null, guests_extra_cost: costs?.guests ?? 0,
   }
-  const { data, error } = await supabase.from('menus').upsert(row, { onConflict: 'household_id,week_start' }).select('id').single()
+  const { data, error } = await supabase!.from('menus').upsert(row, { onConflict: 'household_id,week_start' }).select('id').single()
   if (error) throw new Error(error.message)
   const id = data.id as string
-  const del = await supabase.from('menu_days').delete().eq('menu_id', id)
-  if (del.error) throw new Error(del.error.message)
-  // « skipped » n'est envoyé que s'il est coché (colonne ajoutée par la mise à jour 8)
-  const ins = await supabase.from('menu_days').insert(menu.days.map(({ skipped, ...d }) => ({ ...d, ...(skipped ? { skipped: true } : {}), menu_id: id })))
-  if (ins.error) throw new Error(ins.error.message)
+  // Jours mis à jour en place (un jour = une ligne, unique par menu et date) : jamais de moment
+  // où le menu n'a plus aucun jour, et rien n'est perdu si le réseau coupe en cours de route.
+  // Autrefois on effaçait tous les jours avant de les réécrire : relu entre les deux, le menu
+  // apparaissait vide, et le moindre clic l'enregistrait vide pour de bon.
+  if (menu.days.length > 0) {
+    const ups = await supabase!.from('menu_days').upsert(
+      menu.days.map((d) => ({ ...d, skipped: !!d.skipped, menu_id: id })),
+      { onConflict: 'menu_id,day' },
+    )
+    if (ups.error) throw new Error(ups.error.message)
+  }
+  // Jours qui ne font plus partie du menu (ne devrait pas arriver : une semaine a toujours 7 jours).
+  // Un menu sans jour n'efface jamais ceux déjà enregistrés.
+  if (menu.days.length > 0) {
+    const keep = menu.days.map((d) => `"${d.day}"`).join(',')
+    const del = await supabase!.from('menu_days').delete().eq('menu_id', id).not('day', 'in', `(${keep})`)
+    if (del.error) throw new Error(del.error.message)
+  }
   notifyChange('menu')
   return { ...menu, id }
 }

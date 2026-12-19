@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { usePlanOptions, usePortionScale } from '../data/usePlan'
 import * as store from '../lib/store'
@@ -24,7 +24,11 @@ const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', {
 
 export function MenuPage() {
   const { recipes, recipeById, ingredientMap, settings, pantry, togglePin } = useData()
-  const [week, setWeek] = useState(defaultWeek)
+  // La semaine affichée est gardée dans l'adresse (#/?semaine=…) : en revenant d'une fiche,
+  // on retrouve la semaine qu'on regardait, pas celle par défaut (la suivante dès le samedi).
+  const [params, setParams] = useSearchParams()
+  const week = /^\d{4}-\d{2}-\d{2}$/.test(params.get('semaine') ?? '') ? params.get('semaine')! : defaultWeek()
+  const setWeek = (w: string) => setParams(w === defaultWeek() ? {} : { semaine: w }, { replace: true })
   const [menu, setMenu] = useState<Menu | null>(null)
   const [history, setHistory] = useState<MenuHistory>({ recentRecipeIds: new Set(), pastCakeIds: [] })
   const [loading, setLoading] = useState(true)
@@ -81,9 +85,12 @@ export function MenuPage() {
   }, [byId, ingredientMap, pantry, settings, scale])
 
   const generate = (onlyDay?: number) => {
-    // Les jours régénérés prennent les parts du foyer tel qu'il est réglé maintenant
-    const base: Menu = menu
+    // Les jours régénérés prennent les parts du foyer tel qu'il est réglé maintenant.
+    // Un menu resté sans jours (ancien bug d'enregistrement) repart d'une semaine vide.
+    const base: Menu = menu && menu.days.length > 0
       ? { ...menu, days: refreshParts(menu.days, household, onlyDay) }
+      : menu
+      ? { ...menu, days: emptyWeek(week, household) }
       : { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week, household) }
     const { menu: next, plan } = planMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay, scale)
     setNotes(plan.rejectedPins.map((x) => `📌 « ${x.recipe.title} » n’a pas été placée : ${x.reason}.`))
@@ -121,7 +128,7 @@ export function MenuPage() {
       </header>
       {error && <p className="error">{error}</p>}
 
-      {loading ? <p className="muted">Chargement…</p> : !menu ? (
+      {loading ? <p className="muted">Chargement…</p> : !menu || menu.days.length === 0 ? (
         <div className="empty">
           <p className="big-emoji">🗓️</p>
           <p>Pas encore de menu pour cette semaine.</p>
