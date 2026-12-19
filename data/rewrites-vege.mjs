@@ -24,7 +24,7 @@ export const REWRITE_VEGE = {
       'Cuire 25 min à feu doux : les lentilles doivent être tendres.',
       'Ajouter les haricots rouges et le maïs égouttés, saler et cuire 10 min à découvert.',
       'Goûter, ajuster le piment et servir avec le riz.'],
-    tips: 'Les lentilles donnent la texture de la viande hachée. Servir avec avocat ou spécialité au soja. Se congèle.' },
+    tips: 'Les lentilles donnent la texture de la viande hachée. Servir avec avocat ou yaourt au soja. Se congèle.' },
   'lasagnes-aux-legumes-du-soleil': {
     steps: ['Couper courgettes et aubergines en petits dés. Les faire revenir 15 min dans 2 cs d’huile avec l’oignon et l’ail, à feu moyen, jusqu’à ce qu’ils soient tendres. Ajouter le coulis, saler et cuire 5 min.',
       'Béchamel : chauffer 4 cs d’huile, ajouter la farine 1 min, verser le lait en fouettant. Cuire 5 min, saler et poivrer.',

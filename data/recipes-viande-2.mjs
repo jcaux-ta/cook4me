@@ -16,7 +16,7 @@ export const VIANDE_2 = [
 
   R('Poulet tikka masala', 'viande', 'curry', 'riz', '*', 20, 35,
     ['poulet-filet 650', 'soja-nature 150', 'garam-masala 3cc', 'curcuma 1cc', 'paprika 2cc', 'cumin 1cc', 'gingembre 20', 'ail 3', 'oignon 2', 'tomates-concassees 1', 'concentre-tomate 30', 'creme-riz 200', 'coriandre 0.5', 'riz 300', 'huile-neutre 3cs', 'sel 1cc'],
-    ['Couper le poulet en gros cubes. Le mélanger avec la spécialité au soja, la moitié du garam masala, le curcuma, le paprika, 1 gousse d’ail râpée et ½ cc de sel. Laisser mariner 30 min (ou la veille au frigo).',
+    ['Couper le poulet en gros cubes. Le mélanger avec le yaourt au soja, la moitié du garam masala, le curcuma, le paprika, 1 gousse d’ail râpée et ½ cc de sel. Laisser mariner 30 min (ou la veille au frigo).',
       'Faire chauffer 2 cs d’huile dans une grande poêle à feu vif. Saisir le poulet en deux fois, 4 min par fournée, pour qu’il soit bien coloré. Réserver.',
       'Baisser le feu, ajouter le reste d’huile, les oignons hachés finement et cuire 8 min. Ajouter le gingembre râpé, le reste d’ail, le cumin et le reste de garam masala ; remuer 1 min jusqu’à ce que ça sente bon.',
       'Ajouter le concentre de tomate, cuire 1 min, puis les tomates concassées. Laisser compoter 10 min.',
@@ -32,7 +32,7 @@ export const VIANDE_2 = [
       'Faire fondre les oignons émincés 8 min dans l’huile à feu moyen, sans trop colorer. Ajouter l’ail, le gingembre râpé et toutes les épices, remuer 1 min.',
       'Ajouter le poulet en morceaux et le cuire 5 min en remuant pour qu’il soit enrobé d’épices.',
       'Verser la crème de cajou, saler et laisser mijoter 15 min à feu doux, à couvert.',
-      'Hors du feu, incorporer la spécialité au soja et les pousses d’épinards : elles tombent en 1 min.',
+      'Hors du feu, incorporer le yaourt au soja et les pousses d’épinards : elles tombent en 1 min.',
       'Servir avec le riz complet et les noix de cajou concassées grillées 2 min à sec dans une poêle.'],
     { equipment: ['mixeur'], notes: 'Plat doux, sans piment : idéal si on n’aime pas les plats relevés. Sans mixeur, utiliser 2 cs de beurre de cacahuète à la place des cajous mixées.' }),
 
@@ -114,7 +114,7 @@ export const VIANDE_2 = [
       'Pendant ce temps, faire revenir les oignons émincés et la carotte râpée 6 min dans 2 cs d’huile.',
       'Ajouter les champignons en lamelles et l’ail, cuire 6 min à feu vif pour qu’ils dorent.',
       'Ajouter le poulet en dés et le paprika, cuire 6 min. Saler et poivrer.',
-      'Mélanger avec le sarrasin. Servir avec une cuillerée de spécialité au soja mélangée à l’aneth haché et au reste d’huile.'],
+      'Mélanger avec le sarrasin. Servir avec une cuillerée de yaourt au soja mélangé à l’aneth haché et au reste d’huile.'],
     { notes: 'Le sarrasin est riche en fibres et sans gluten. Il se réchauffe très bien à la poêle.' }),
 
   R('Brochettes de dinde au citron et orzo à la tomate', 'viande', 'brochettes', 'pâtes', 'PE', 25, 20,
@@ -236,7 +236,7 @@ export const VIANDE_2 = [
     ['Mélanger l’agneau avec l’oignon râpé et bien égoutté, la moitié de la menthe et le persil hachés, les épices et ¾ cc de sel. Former 16 boulettes allongées.',
       'Cuire le boulgour 12 min dans 1,5 fois son volume d’eau salée, couvrir et laisser gonfler 5 min.',
       'Salade : couper le concombre et les tomates en dés, assaisonner avec le jus d’½ citron, 1 cs d’huile et une pincée de sel.',
-      'Sauce : mélanger la spécialité au soja avec l’ail râpé, le reste de menthe ciselée, une pincée de sel et le jus d’½ citron.',
+      'Sauce : mélanger le yaourt au soja avec l’ail râpé, le reste de menthe ciselée, une pincée de sel et le jus d’½ citron.',
       'Cuire les keftas 8 à 10 min dans une poêle avec 2 cs d’huile, en les tournant pour qu’elles dorent de tous les côtés.',
       'Servir les keftas sur le boulgour avec la salade et la sauce.'],
     { notes: 'Avec du bœuf haché 15 %, la recette marche aussi. Les keftas se congèlent crues.' }),
@@ -358,7 +358,7 @@ export const VIANDE_2 = [
       'La saisir 8 min dans une cocotte sur toutes les faces. Ajouter les oignons en quartiers, l’ail, le concentré, le vinaigre, le reste de cassonade, le bouillon et 30 cl d’eau.',
       'Couvrir et cuire 3 h au four à 150 °C (ou à feu très doux), en retournant la viande à mi-cuisson.',
       'Effilocher la viande avec deux fourchettes et la mélanger avec la sauce réduite (faire réduire 10 min à découvert si besoin).',
-      'Salade : émincer finement le chou rouge, râper les carottes, mélanger avec la spécialité au soja, le jus du citron vert et une pincée de sel.',
+      'Salade : émincer finement le chou rouge, râper les carottes, mélanger avec le yaourt au soja, le jus du citron vert et une pincée de sel.',
       'Garnir les tortillas chaudes de porc et de salade.'],
     { notes: 'En cocotte-minute : 1 h sous pression. La viande se congèle en portions.' }),
 
@@ -435,7 +435,7 @@ export const VIANDE_2 = [
     ['pate-pizza 2', 'creme-riz 200', 'soja-nature 100', 'oignon 3', 'lardons 200', 'muscade pincee', 'salade 1', 'vinaigre 1cs', 'huile-olive 2cs', 'sel 0.5cc', 'poivre 0.5cc'],
     ['Préchauffer le four à 250 °C (ou au maximum) avec la plaque à l’intérieur.',
       'Émincer les oignons très finement.',
-      'Mélanger la crème de riz et la spécialité au soja avec la muscade, le sel et le poivre.',
+      'Mélanger la crème de riz et le yaourt au soja avec la muscade, le sel et le poivre.',
       'Dérouler les pâtes sur du papier cuisson et les étaler plus finement au rouleau. Étaler la crème jusqu’au bord, répartir les oignons et les lardons.',
       'Faire glisser sur la plaque chaude et cuire 12 à 15 min, jusqu’à ce que les bords soient bien dorés.',
       'Servir avec la salade assaisonnée.'],
@@ -488,7 +488,7 @@ export const VIANDE_2 = [
       'Faire revenir les oignons hachés 8 min, ajouter l’ail, le gingembre et les épices, remuer 1 min.',
       'Ajouter les tomates, la viande et 30 cl d’eau. Couvrir et mijoter 1 h.',
       'Faire décongeler les épinards à la poêle, les presser et les mixer grossièrement.',
-      'Ajouter les épinards au curry, cuire 10 min à découvert. Hors du feu, ajouter la spécialité au soja.',
+      'Ajouter les épinards au curry, cuire 10 min à découvert. Hors du feu, ajouter le yaourt au soja.',
       'Servir avec le riz.'],
     { notes: 'Inspiré du saag gosht indien. Se congèle très bien.' }),
 
@@ -536,7 +536,7 @@ export const VIANDE_2 = [
       'Cuire les pommes de terre entières 15 min à l’eau salée, les couper en deux et les faire griller 10 min face coupée dans 2 cs d’huile.',
       'Monter les brochettes en alternant porc, oignon rouge et rondelles de courgette.',
       'Les cuire 12 min à la poêle-gril (ou au barbecue) avec le reste d’huile, en les tournant.',
-      'Sauce : mélanger la spécialité au soja avec la ciboulette ciselée, une pincée de sel et de poivre.',
+      'Sauce : mélanger le yaourt au soja avec la ciboulette ciselée, une pincée de sel et de poivre.',
       'Servir les brochettes avec les pommes de terre et la sauce.'],
     { notes: 'Parfait au barbecue. Faire tremper les piques en bois 30 min pour qu’elles ne brûlent pas.' }),
 

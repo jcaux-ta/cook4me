@@ -163,3 +163,5 @@ modifiées restent tels quels).
 pensées pour la limite de temps des dîners de semaine : riches en légumes, en légumineuses et en poisson, sans charcuterie.
 
 `mise-a-jour-8.sql` ajoute l’option « on mange dehors » d’un jour du menu (colonne `menu_days.skipped`).
+
+`mise-a-jour-9.sql` renomme « Spécialité végétale au soja nature » en « Yaourt au soja nature », dans le catalogue et dans les fiches de départ.

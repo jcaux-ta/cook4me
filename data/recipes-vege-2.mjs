@@ -139,7 +139,7 @@ export const VEGE_2 = [
       'Ajouter la patate douce en cubes de 2 cm, les tomates et 30 cl d’eau. Saler, couvrir et cuire 20 min.',
       'Ajouter les haricots noirs rincés et le maïs, cuire 10 min à découvert en écrasant quelques haricots pour épaissir.',
       'Couper l’avocat en dés, l’arroser de citron vert.',
-      'Servir avec une cuillère de spécialité au soja, l’avocat et la coriandre.'],
+      'Servir avec une cuillère de yaourt au soja, l’avocat et la coriandre.'],
     { tips: 'Le cacao (sans sucre) donne de la profondeur au chili, sans goût de chocolat. Se congèle.' }),
 
   R('Burritos végétariens riz, haricots noirs et maïs', 'vegetarien', 'wrap', 'tortillas', '*', 20, 25,
@@ -412,7 +412,7 @@ export const VEGE_2 = [
     ['Fouetter la farine de pois chiche avec 40 cl d’eau, le cumin, le curcuma, la levure et le sel. Laisser reposer 10 min.',
       'Râper la courgette (la presser) et la carotte, émincer les oignons et les épinards. Les ajouter à la pâte.',
       'Cuire des louches de pâte 3 min de chaque côté dans une poêle huilée.',
-      'Sauce : spécialité au soja, jus d’½ citron, menthe ciselée, sel.',
+      'Sauce : yaourt au soja, jus d’½ citron, menthe ciselée, sel.',
       'Servir les pancakes avec la sauce et la salade assaisonnée du reste de citron et d’huile.'],
     { rest: 10, tips: 'Sans gluten et riches en protéines végétales. Se réchauffent à la poêle.' }),
 
@@ -470,7 +470,7 @@ export const VEGE_2 = [
       'Émincer très finement les oignons et les faire frire 20 à 25 min dans 5 cs d’huile à feu moyen, jusqu’à ce qu’ils soient bruns et croustillants. Les égoutter en gardant l’huile.',
       'Ajouter le boulgour, le cumin, la cannelle et le sel aux lentilles avec leur eau (il doit en rester juste au-dessus). Couvrir et cuire 12 min à feu doux.',
       'Mélanger avec 2 cs d’huile parfumée aux oignons et la moitié des oignons.',
-      'Sauce : spécialité au soja, concombre râpé, menthe, ail râpé, jus de citron, sel.',
+      'Sauce : yaourt au soja, concombre râpé, menthe, ail râpé, jus de citron, sel.',
       'Servir couvert du reste d’oignons croustillants, avec la sauce.'],
     { tips: 'Plat libanais très économique. Les oignons croustillants font tout : ne pas les presser.' }),
 
@@ -481,7 +481,7 @@ export const VEGE_2 = [
       'Faire revenir le second oignon, l’ail, le gingembre, les épices et le laurier 3 min dans le reste d’huile.',
       'Ajouter le chou-fleur en petits bouquets et la carotte en dés, cuire 5 min. Ajouter les pois chiches et les petits pois.',
       'Ajouter le riz égoutté, 60 cl d’eau et le sel. Couvrir et cuire 15 min à feu très doux, puis 10 min hors du feu sans ouvrir.',
-      'Servir avec les oignons dorés, les cajous, les raisins, la coriandre et la spécialité au soja.'],
+      'Servir avec les oignons dorés, les cajous, les raisins, la coriandre et le yaourt au soja.'],
     { rest: 20, tips: 'Ne pas remuer le riz pendant la cuisson : il reste en grains séparés.' }),
 
   R('Paella végétarienne aux haricots et petits pois', 'vegetarien', 'riz-plat', 'riz', 'PE', 20, 35,

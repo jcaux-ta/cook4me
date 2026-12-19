@@ -144,7 +144,7 @@ export const INGREDIENTS = [
   ing('oeuf', 'Œuf', A.CR, 'piece', 0.32, 6, 'boîte de 6', { plural: 'Œufs' }),
   ing('lait-sans-lactose', 'Lait sans lactose', A.CR, 'ml', 1.2, 1000, 'brique de 1 L'),
   ing('creme-riz', 'Crème de riz (cuisine)', A.CR, 'ml', 8, 200, 'brique de 20 cl'),
-  ing('soja-nature', 'Spécialité végétale au soja nature', A.CR, 'g', 4.5, 400, 'pot de 400 g'),
+  ing('soja-nature', 'Yaourt au soja nature', A.CR, 'g', 4.5, 400, 'pot de 400 g'),
   ing('emmental', 'Emmental râpé', A.CR, 'g', 10, 200, 'sachet de 200 g'),
   ing('parmesan', 'Parmesan râpé', A.CR, 'g', 22, 100, 'sachet de 100 g'),
   ing('comte', 'Comté râpé', A.CR, 'g', 19, 150, 'sachet de 150 g'),
