@@ -48,14 +48,14 @@ export const VEGE = [
     { vessel: 'moule à tarte (28 cm)' }),
 
   R('Minestrone', 'vegetarien', 'soupe', 'pâtes', '*', 20, 35,
-    ['carotte 200', 'courgette 300', 'poireau 1', 'celeri 2', 'haricots-blancs 1', 'tomates-concassees 1', 'pates 150', 'ail 2', 'bouillon 2', 'pesto 60', 'parmesan 40', 'huile-olive 2cs', 'sel 0.5cc'],
+    ['carotte 200', 'courgette 300', 'poireau 1', 'celeri 2', 'haricots-blancs 1', 'tomates-concassees 1', 'pates 250', 'ail 2', 'bouillon 2', 'pesto 60', 'parmesan 40', 'huile-olive 2cs', 'sel 0.5cc'],
     ['Faire revenir le poireau, le céleri, les carottes et l’ail dans l’huile 5 min.',
       'Ajouter les tomates, le bouillon et 1,2 L d’eau. Cuire 15 min.',
       'Ajouter les courgettes, les haricots blancs et les pâtes, cuire 12 min.',
       'Servir avec une cuillère de pesto et du parmesan.']),
 
   R('Soupe de lentilles corail, carottes et cumin', 'vegetarien', 'soupe', 'lentilles', 'AH', 10, 25,
-    ['lentilles-corail 250', 'carotte 500', 'oignon 1', 'ail 1', 'cumin 2cc', 'paprika 1cc', 'lait-coco 200', 'bouillon 1', 'citron 0.5', 'coriandre 0.5', 'huile-olive 1cs', 'sel 1cc'],
+    ['lentilles-corail 250', 'carotte 500', 'oignon 1', 'ail 1', 'cumin 2cc', 'paprika 1cc', 'lait-coco 200', 'bouillon 1', 'citron 0.5', 'coriandre 0.5', 'pain-campagne 250', 'huile-olive 1cs', 'sel 1cc'],
     ['Faire revenir l’oignon et l’ail dans l’huile avec le cumin et le paprika.',
       'Ajouter les carottes en rondelles, les lentilles, le bouillon et 1,2 L d’eau. Cuire 20 min.',
       'Mixer avec le lait de coco et le jus de citron.',
@@ -219,7 +219,7 @@ export const VEGE = [
     { vessel: 'plaque de four' }),
 
   R('Cassoulet végétarien', 'vegetarien', 'mijote', 'haricots', 'H', 15, 40,
-    ['haricots-blancs 3', 'carotte 300', 'poireau 1', 'oignon 1', 'ail 3', 'tomates-concassees 1', 'champignon 250', 'thym 1cc', 'laurier 1', 'bouillon 1', 'chapelure 40', 'huile-olive 3cs', 'sel 0.5cc', 'poivre 0.5cc'],
+    ['haricots-blancs 3', 'carotte 300', 'poireau 1', 'oignon 1', 'ail 3', 'tomates-concassees 1', 'champignon 250', 'thym 1cc', 'laurier 1', 'bouillon 1', 'chapelure 40', 'pain-campagne 250', 'huile-olive 3cs', 'sel 0.5cc', 'poivre 0.5cc'],
     ['Préchauffer le four à 180 °C. Faire revenir l’oignon, le poireau, l’ail, les carottes et les champignons dans 2 cs d’huile.',
       'Ajouter les haricots égouttés, les tomates, le bouillon, le thym, le laurier et 20 cl d’eau.',
       'Verser dans un plat, couvrir de chapelure mélangée au reste d’huile.',

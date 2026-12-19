@@ -10,7 +10,7 @@ import { evaluate, type Model } from './objective'
 //    parfois acceptée au début pour sortir des impasses, de moins en moins ensuite.
 // 3. Finition : on essaie systématiquement chaque recette à chaque jour et chaque échange de
 //    jours, jusqu'à ce que plus rien n'améliore la semaine.
-// Plusieurs départs sont faits ; on garde la meilleure semaine.
+// Plusieurs départs sont faits, chacun fini ; on garde la meilleure semaine.
 
 /** 0 = jour libre, 1 = recette épinglée (peut changer de jour), 2 = jour verrouillé */
 export type SlotKind = 0 | 1 | 2
@@ -45,11 +45,12 @@ export function optimizeWeek(s: SearchSetup): SearchResult {
   let best: { week: Int32Array; kind: SlotKind[]; score: number } | null = null
   for (let r = 0; r < restarts; r++) {
     const { week, kind } = construct(m, s.locked, s.pinned, s.rand, counter, s.skipped)
-    const score = anneal(m, week, kind, ranked, s.rand, iterations, counter)
+    anneal(m, week, kind, ranked, s.rand, iterations, counter)
+    // Finition de chaque départ : la meilleure semaine après recuit n'est pas toujours la meilleure après finition
+    const score = polishWeek(m, week, kind, counter)
     if (!best || score < best.score) best = { week, kind, score }
   }
-  const score = polishWeek(m, best!.week, best!.kind, counter)
-  return { week: best!.week, kind: best!.kind, score, evaluations: counter.n }
+  return { week: best!.week, kind: best!.kind, score: best!.score, evaluations: counter.n }
 }
 
 /** Repart d'une semaine donnée : recuit court puis finition (après un changement de plafond). */

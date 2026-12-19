@@ -222,7 +222,7 @@ export const VIANDE_2 = [
     { notes: 'Plat cambodgien. La sauce citron vert et poivre est indispensable.' }),
 
   R('Pho au bœuf (soupe vietnamienne)', 'viande', 'soupe', 'nouilles', 'AH', 20, 45,
-    ['boeuf-steak 400', 'nouilles-riz 250', 'oignon 2', 'gingembre 40', 'badiane 3', 'cannelle 0.5cc', 'bouillon 2', 'sauce-poisson 3cs', 'cassonade 1cc', 'germes-soja 200', 'oignon-nouveau 3', 'coriandre 1', 'basilic 0.5', 'citron-vert 2', 'piment pincee'],
+    ['boeuf-steak 400', 'nouilles-riz 400', 'oignon 2', 'gingembre 40', 'badiane 3', 'cannelle 0.5cc', 'bouillon 2', 'sauce-poisson 3cs', 'cassonade 1cc', 'germes-soja 200', 'oignon-nouveau 3', 'coriandre 1', 'basilic 0.5', 'citron-vert 2', 'piment pincee'],
     ['Couper les oignons en deux et le gingembre en tranches. Les faire noircir 5 min à sec dans une casserole, face coupée vers le bas : c’est ce qui donne le goût fumé du bouillon.',
       'Ajouter 2 L d’eau, les cubes de bouillon, la badiane, la cannelle, la sauce poisson et la cassonade. Laisser frémir 40 min, puis filtrer.',
       'Mettre le bœuf 20 min au congélateur pour le trancher très finement.',

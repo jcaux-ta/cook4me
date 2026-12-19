@@ -188,3 +188,5 @@ pensées pour la limite de temps des dîners de semaine : riches en légumes, en
 `mise-a-jour-8.sql` ajoute l’option « on mange dehors » d’un jour du menu (colonne `menu_days.skipped`).
 
 `mise-a-jour-9.sql` renomme « Spécialité végétale au soja nature » en « Yaourt au soja nature », dans le catalogue et dans les fiches de départ.
+
+`mise-a-jour-10.sql` fait des 21 plats les plus légers (moins de 480 kcal par part) des repas complets : plus de féculent, ou du pain ou du riz en plus, pour 510 à 620 kcal par part. Les fiches modifiées par le foyer ne sont pas touchées.

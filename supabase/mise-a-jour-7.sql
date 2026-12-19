@@ -244,7 +244,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'saumon-laque-soja-miel-riz-brocoli-et-edamame' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('cabillaud-poele-ecrase-de-haricots-blancs-a-l-ail-et-haricots-verts', 'recette', 'Cabillaud poêlé, écrasé de haricots blancs à l’ail et haricots verts', 'poisson', 'poelee', 'haricots', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 15, null, true, true, null, array[]::text[], '["Faire décongeler le cabillaud (la veille au réfrigérateur, ou 10 min dans un sac sous l’eau froide). L’éponger soigneusement.","Cuire les haricots verts 8 min à l’eau bouillante salée, les égoutter.","Dans une casserole, faire chauffer doucement 2 cs d’huile avec l’ail émincé et le romarin 2 min, sans colorer. Ajouter les haricots blancs rincés et 5 cl d’eau, chauffer 4 min puis écraser grossièrement à la fourchette. Saler, poivrer, ajouter le zeste du citron.","Saler le cabillaud. Le cuire 3 à 4 min de chaque côté dans le reste d’huile à feu moyen : la chair se détache en lamelles nacrées.","Servir le poisson sur l’écrasé, avec les haricots verts, un filet de jus de citron et le persil haché."]'::jsonb, 'L’écrasé de haricots blancs remplace la purée : plus de fibres, plus de protéines, et prêt en 5 min.', true)
+values ('cabillaud-poele-ecrase-de-haricots-blancs-a-l-ail-et-haricots-verts', 'recette', 'Cabillaud poêlé, écrasé de haricots blancs à l’ail et haricots verts', 'poisson', 'poelee', 'haricots', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 15, null, true, true, null, array[]::text[], '["Faire décongeler le cabillaud (la veille au réfrigérateur, ou 10 min dans un sac sous l’eau froide). L’éponger soigneusement.","Cuire les haricots verts 8 min à l’eau bouillante salée, les égoutter.","Dans une casserole, faire chauffer doucement 2 cs d’huile avec l’ail émincé et le romarin 2 min, sans colorer. Ajouter les haricots blancs rincés et 5 cl d’eau, chauffer 4 min puis écraser grossièrement à la fourchette. Saler, poivrer, ajouter le zeste du citron.","Saler le cabillaud. Le cuire 3 à 4 min de chaque côté dans le reste d’huile à feu moyen : la chair se détache en lamelles nacrées.","Servir le poisson sur l’écrasé, avec les haricots verts, un filet de jus de citron et le persil haché. Accompagner de pain grillé."]'::jsonb, 'L’écrasé de haricots blancs remplace la purée : plus de fibres, plus de protéines, et prêt en 5 min.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
@@ -255,9 +255,10 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (4, 'citron', 1::numeric, null, null),
   (5, 'romarin', 0.5::numeric, 'cc', null),
   (6, 'persil', 0.5::numeric, null, null),
-  (7, 'huile-olive', 4::numeric, 'cs', null),
-  (8, 'sel', 1::numeric, 'cc', null),
-  (9, 'poivre', 1::numeric, 'pincee', null)
+  (7, 'pain-campagne', 200::numeric, null, null),
+  (8, 'huile-olive', 4::numeric, 'cs', null),
+  (9, 'sel', 1::numeric, 'cc', null),
+  (10, 'poivre', 1::numeric, 'pincee', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'cabillaud-poele-ecrase-de-haricots-blancs-a-l-ail-et-haricots-verts' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
@@ -325,12 +326,12 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'bol-de-riz-au-maquereau-chou-rouge-edamame-et-avocat' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('soupe-repas-de-poisson-au-fenouil-et-pommes-de-terre', 'recette', 'Soupe-repas de poisson au fenouil et pommes de terre', 'poisson', 'soupe', 'pommes de terre', array['automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Émincer le fenouil et le poireau (bien rincer le poireau entre les feuilles). Éplucher les pommes de terre et les couper en dés de 1,5 cm.","Dans un faitout, faire revenir le fenouil, le poireau et l’ail 4 min dans l’huile.","Ajouter les pommes de terre, les tomates, le paprika, les herbes, le bouillon et 1 L d’eau. Porter à ébullition et cuire 12 min.","Couper le merlu en gros cubes, les ajouter et cuire 4 min à frémissement, sans faire bouillir fort.","Goûter, saler si besoin, parsemer de persil. Servir avec le pain grillé."]'::jsonb, 'Une soupe complète : poisson, légumes et pommes de terre dans le même bol. Se réchauffe doucement, sans bouillir, pour que le poisson reste moelleux.', true)
+values ('soupe-repas-de-poisson-au-fenouil-et-pommes-de-terre', 'recette', 'Soupe-repas de poisson au fenouil et pommes de terre', 'poisson', 'soupe', 'pommes de terre', array['automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Émincer le fenouil et le poireau (bien rincer le poireau entre les feuilles). Éplucher les pommes de terre et les couper en dés de 1,5 cm.","Dans un faitout, faire revenir le fenouil, le poireau et l’ail 4 min dans l’huile.","Ajouter les pommes de terre, les tomates, le paprika, les herbes, le bouillon et 1,2 L d’eau. Porter à ébullition et cuire 12 min.","Couper le merlu en gros cubes, les ajouter et cuire 4 min à frémissement, sans faire bouillir fort.","Goûter, saler si besoin, parsemer de persil. Servir avec le pain grillé."]'::jsonb, 'Une soupe complète : poisson, légumes et pommes de terre dans le même bol. Se réchauffe doucement, sans bouillir, pour que le poisson reste moelleux.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
   (0, 'merlu', 500::numeric, null, null),
-  (1, 'pomme-de-terre', 500::numeric, null, null),
+  (1, 'pomme-de-terre', 800::numeric, null, null),
   (2, 'fenouil', 1::numeric, null, null),
   (3, 'poireau', 1::numeric, null, null),
   (4, 'tomates-concassees', 1::numeric, null, null),
@@ -339,7 +340,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (7, 'paprika', 1::numeric, 'cc', null),
   (8, 'herbes-provence', 1::numeric, 'cc', null),
   (9, 'persil', 0.5::numeric, null, null),
-  (10, 'pain-campagne', 200::numeric, null, null),
+  (10, 'pain-campagne', 300::numeric, null, null),
   (11, 'huile-olive', 2::numeric, 'cs', null),
   (12, 'sel', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
@@ -383,7 +384,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'nouilles-soba-au-saumon-edamame-et-brocoli' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('salade-de-lentilles-au-thon-carottes-et-pomme', 'recette', 'Salade de lentilles au thon, carottes et pomme', 'poisson', 'salade', 'lentilles', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 20, 0, null, true, false, null, array[]::text[], '["Rincer et égoutter les lentilles.","Vinaigrette au fond du saladier : moutarde, vinaigre, huile, sel et poivre, puis l’échalote finement ciselée.","Râper les carottes, couper la pomme en petits dés (sans l’éplucher) et l’ajouter tout de suite à la vinaigrette pour qu’elle ne noircisse pas.","Ajouter les lentilles, le thon égoutté émietté et le persil haché. Mélanger.","Concasser les noix et les parsemer au moment de servir."]'::jsonb, 'Zéro cuisson. La salade gagne en goût après 1 h au frais : idéale pour la boîte à lunch du lendemain.', true)
+values ('salade-de-lentilles-au-thon-carottes-et-pomme', 'recette', 'Salade de lentilles au thon, carottes et pomme', 'poisson', 'salade', 'lentilles', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 20, 0, null, true, false, null, array[]::text[], '["Rincer et égoutter les lentilles.","Vinaigrette au fond du saladier : moutarde, vinaigre, huile, sel et poivre, puis l’échalote finement ciselée.","Râper les carottes, couper la pomme en petits dés (sans l’éplucher) et l’ajouter tout de suite à la vinaigrette pour qu’elle ne noircisse pas.","Ajouter les lentilles, le thon égoutté émietté et le persil haché. Mélanger.","Concasser les noix et les parsemer au moment de servir. Servir avec le pain."]'::jsonb, 'Zéro cuisson. La salade gagne en goût après 1 h au frais : idéale pour la boîte à lunch du lendemain.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
@@ -396,9 +397,10 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (6, 'noix', 40::numeric, null, null),
   (7, 'moutarde', 1::numeric, 'cs', null),
   (8, 'vinaigre', 2::numeric, 'cs', null),
-  (9, 'huile-olive', 3::numeric, 'cs', null),
-  (10, 'sel', 0.5::numeric, 'cc', null),
-  (11, 'poivre', 1::numeric, 'pincee', null)
+  (9, 'pain-campagne', 250::numeric, null, null),
+  (10, 'huile-olive', 3::numeric, 'cs', null),
+  (11, 'sel', 0.5::numeric, 'cc', null),
+  (12, 'poivre', 1::numeric, 'pincee', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'salade-de-lentilles-au-thon-carottes-et-pomme' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
@@ -812,7 +814,7 @@ insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, un
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
   (0, 'boeuf-hache', 400::numeric, null, null),
   (1, 'haricots-rouges', 1::numeric, null, null),
-  (2, 'patate-douce', 500::numeric, null, null),
+  (2, 'patate-douce', 800::numeric, null, null),
   (3, 'mais', 1::numeric, null, null),
   (4, 'tomates-concassees', 1::numeric, null, null),
   (5, 'oignon', 1::numeric, null, null),
@@ -868,7 +870,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'poulet-saute-au-brocoli-edamame-et-cajou' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('dinde-a-la-moutarde-lentilles-et-carottes', 'recette', 'Dinde à la moutarde, lentilles et carottes', 'viande', 'poelee', 'lentilles', array['automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Éplucher les carottes et les couper en fines rondelles. Les cuire 10 min à couvert dans une casserole avec 10 cl d’eau, le thym et une pincée de sel.","Ajouter les lentilles rincées et chauffer 3 min.","Couper la dinde en lanières. La saisir 4 min dans l’huile à feu vif, saler et poivrer, réserver.","Dans la même poêle, faire suer les échalotes ciselées 2 min, ajouter la moutarde et la crème de riz, laisser épaissir 2 min. Remettre la dinde.","Servir la dinde et sa sauce sur les lentilles aux carottes, parsemer de persil."]'::jsonb, 'La crème de riz remplace la crème : la sauce reste onctueuse sans lactose.', true)
+values ('dinde-a-la-moutarde-lentilles-et-carottes', 'recette', 'Dinde à la moutarde, lentilles et carottes', 'viande', 'poelee', 'lentilles', array['automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Mettre le riz à cuire 12 min à l’eau bouillante salée. Éplucher les carottes et les couper en fines rondelles. Les cuire 10 min à couvert dans une casserole avec 10 cl d’eau, le thym et une pincée de sel.","Ajouter les lentilles rincées et chauffer 3 min.","Couper la dinde en lanières. La saisir 4 min dans l’huile à feu vif, saler et poivrer, réserver.","Dans la même poêle, faire suer les échalotes ciselées 2 min, ajouter la moutarde et la crème de riz, laisser épaissir 2 min. Remettre la dinde.","Servir la dinde et sa sauce sur les lentilles aux carottes, avec le riz, parsemer de persil."]'::jsonb, 'La crème de riz remplace la crème : la sauce reste onctueuse sans lactose.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
@@ -880,14 +882,15 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (5, 'creme-riz', 150::numeric, null, null),
   (6, 'thym', 0.5::numeric, 'cc', null),
   (7, 'persil', 0.5::numeric, null, null),
-  (8, 'huile-olive', 2::numeric, 'cs', null),
-  (9, 'sel', 0.5::numeric, 'cc', null),
-  (10, 'poivre', 1::numeric, 'pincee', null)
+  (8, 'riz', 160::numeric, null, null),
+  (9, 'huile-olive', 2::numeric, 'cs', null),
+  (10, 'sel', 0.5::numeric, 'cc', null),
+  (11, 'poivre', 1::numeric, 'pincee', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'dinde-a-la-moutarde-lentilles-et-carottes' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('pave-de-boeuf-poelee-de-flageolets-haricots-verts-et-champignons', 'recette', 'Pavé de bœuf, poêlée de flageolets, haricots verts et champignons', 'viande', 'poelee', 'haricots', array['automne', 'hiver']::text[], 4, 10, 15, null, true, true, null, array[]::text[], '["Sortir les pavés du réfrigérateur 15 min avant. Cuire les haricots verts 7 min à l’eau bouillante salée, les égoutter.","Faire dorer les champignons émincés 5 min dans 1 cs d’huile à feu vif. Ajouter les échalotes, l’ail et le thym, 2 min.","Ajouter les flageolets rincés et les haricots verts, réchauffer 3 min. Saler, poivrer.","Saisir les pavés dans le reste d’huile très chaude : 2 à 3 min par face pour une cuisson saignante à rosée. Saler et laisser reposer 3 min sous une feuille d’aluminium.","Trancher les pavés et les servir sur la poêlée, avec le persil."]'::jsonb, 'Le repos de la viande après cuisson garde le jus à l’intérieur. Pour la boîte à lunch, trancher finement et réchauffer très peu.', true)
+values ('pave-de-boeuf-poelee-de-flageolets-haricots-verts-et-champignons', 'recette', 'Pavé de bœuf, poêlée de flageolets, haricots verts et champignons', 'viande', 'poelee', 'haricots', array['automne', 'hiver']::text[], 4, 10, 15, null, true, true, null, array[]::text[], '["Sortir les pavés du réfrigérateur 15 min avant. Cuire les haricots verts 7 min à l’eau bouillante salée, les égoutter.","Faire dorer les champignons émincés 5 min dans 1 cs d’huile à feu vif. Ajouter les échalotes, l’ail et le thym, 2 min.","Ajouter les flageolets rincés et les haricots verts, réchauffer 3 min. Saler, poivrer.","Saisir les pavés dans le reste d’huile très chaude : 2 à 3 min par face pour une cuisson saignante à rosée. Saler et laisser reposer 3 min sous une feuille d’aluminium.","Trancher les pavés et les servir sur la poêlée, avec le persil et le pain."]'::jsonb, 'Le repos de la viande après cuisson garde le jus à l’intérieur. Pour la boîte à lunch, trancher finement et réchauffer très peu.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
@@ -899,9 +902,10 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (5, 'ail', 2::numeric, null, null),
   (6, 'thym', 0.5::numeric, 'cc', null),
   (7, 'persil', 0.5::numeric, null, null),
-  (8, 'huile-olive', 3::numeric, 'cs', null),
-  (9, 'sel', 1::numeric, 'cc', null),
-  (10, 'poivre', 1::numeric, 'pincee', null)
+  (8, 'pain-campagne', 200::numeric, null, null),
+  (9, 'huile-olive', 3::numeric, 'cs', null),
+  (10, 'sel', 1::numeric, 'cc', null),
+  (11, 'poivre', 1::numeric, 'pincee', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'pave-de-boeuf-poelee-de-flageolets-haricots-verts-et-champignons' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
@@ -993,7 +997,7 @@ on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
   (0, 'poulet-filet', 400::numeric, null, null),
-  (1, 'nouilles-riz', 200::numeric, null, null),
+  (1, 'nouilles-riz', 360::numeric, null, null),
   (2, 'bouillon', 2::numeric, null, null),
   (3, 'gingembre', 20::numeric, null, null),
   (4, 'badiane', 2::numeric, null, null),
@@ -1010,7 +1014,7 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
 where recipes.slug = 'soupe-de-nouilles-au-poulet-facon-pho' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 
 insert into recipes (slug, kind, title, category, family, starch, seasons, servings, prep_min, cook_min, rest_min, lunchbox, reheats, vessel, equipment, steps, tips, is_seed)
-values ('poulet-cremeux-aux-haricots-blancs-tomates-sechees-et-epinards', 'recette', 'Poulet crémeux aux haricots blancs, tomates séchées et épinards', 'viande', 'poelee', 'haricots', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Couper le poulet en morceaux, saler. Le faire dorer 6 min dans l’huile, réserver.","Dans la même poêle, faire revenir l’ail émincé et les tomates séchées en lanières 1 min avec l’origan.","Ajouter les haricots blancs rincés, la crème de riz et 5 cl d’eau. Laisser épaissir 4 min.","Ajouter les épinards et le poulet, cuire 3 min jusqu’à ce que les épinards fondent et que le poulet soit bien chaud.","Parsemer de parmesan et de basilic."]'::jsonb, 'L’huile des tomates séchées peut remplacer l’huile d’olive pour plus de goût. Les haricots blancs tiennent lieu de féculent.', true)
+values ('poulet-cremeux-aux-haricots-blancs-tomates-sechees-et-epinards', 'recette', 'Poulet crémeux aux haricots blancs, tomates séchées et épinards', 'viande', 'poelee', 'haricots', array['printemps', 'ete', 'automne', 'hiver']::text[], 4, 10, 20, null, true, true, null, array[]::text[], '["Mettre le riz à cuire 12 min à l’eau bouillante salée. Couper le poulet en morceaux, saler. Le faire dorer 6 min dans l’huile, réserver.","Dans la même poêle, faire revenir l’ail émincé et les tomates séchées en lanières 1 min avec l’origan.","Ajouter les haricots blancs rincés, la crème de riz et 5 cl d’eau. Laisser épaissir 4 min.","Ajouter les épinards et le poulet, cuire 3 min jusqu’à ce que les épinards fondent et que le poulet soit bien chaud.","Parsemer de parmesan et de basilic, servir avec le riz."]'::jsonb, 'L’huile des tomates séchées peut remplacer l’huile d’olive pour plus de goût.', true)
 on conflict (slug) do nothing;
 insert into recipe_ingredients (recipe_id, position, ingredient_id, quantity, unit, note)
 select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes, (values
@@ -1023,8 +1027,9 @@ select id, v.position, v.ingredient_id, v.quantity, v.unit, v.note from recipes,
   (6, 'parmesan', 40::numeric, null, null),
   (7, 'basilic', 0.5::numeric, null, null),
   (8, 'origan', 0.5::numeric, 'cc', null),
-  (9, 'huile-olive', 2::numeric, 'cs', null),
-  (10, 'sel', 0.5::numeric, 'cc', null)
+  (9, 'riz', 160::numeric, null, null),
+  (10, 'huile-olive', 2::numeric, 'cs', null),
+  (11, 'sel', 0.5::numeric, 'cc', null)
 ) as v(position, ingredient_id, quantity, unit, note)
 where recipes.slug = 'poulet-cremeux-aux-haricots-blancs-tomates-sechees-et-epinards' and not exists (select 1 from recipe_ingredients ri where ri.recipe_id = recipes.id);
 

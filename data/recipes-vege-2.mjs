@@ -285,12 +285,12 @@ export const VEGE_2 = [
     { tips: 'La patience sur les oignons est le secret. Sans bols allant au four, gratiner les tartines à part.' }),
 
   R('Harira (soupe marocaine aux lentilles et pois chiches)', 'vegetarien', 'soupe', 'légumineuses', 'AH', 15, 45,
-    ['lentilles-vertes 150', 'pois-chiches 1', 'tomates-concassees 1', 'concentre-tomate 30', 'oignon 1', 'celeri 2', 'coriandre 1', 'persil 1', 'gingembre-moulu 1cc', 'curcuma 1cc', 'cannelle 0.5cc', 'pates 80', 'farine 2cs', 'citron 1', 'huile-olive 2cs', 'sel 1cc'],
+    ['lentilles-vertes 150', 'pois-chiches 1', 'tomates-concassees 1', 'concentre-tomate 30', 'oignon 1', 'celeri 2', 'coriandre 1', 'persil 1', 'gingembre-moulu 1cc', 'curcuma 1cc', 'cannelle 0.5cc', 'pates 120', 'farine 2cs', 'citron 1', 'pain-campagne 200', 'huile-olive 2cs', 'sel 1cc'],
     ['Faire revenir l’oignon et le céleri hachés 5 min dans l’huile avec les épices.',
       'Ajouter les lentilles rincées, les tomates, le concentré, la moitié des herbes hachées et 1,5 L d’eau. Cuire 30 min.',
       'Ajouter les pois chiches et les pâtes (vermicelles ou petites pâtes), cuire 8 min.',
       'Délayer la farine dans 10 cl d’eau froide, verser en remuant et cuire 3 min : la soupe devient veloutée.',
-      'Ajouter le reste des herbes, le sel et le jus du citron.'],
+      'Ajouter le reste des herbes, le sel et le jus du citron. Servir avec le pain.'],
     { tips: 'Soupe complète traditionnelle du ramadan, servie avec des dattes. Se congèle.' }),
 
   R('Soupe miso aux soba et tofu', 'vegetarien', 'soupe', 'nouilles', '*', 10, 15,
@@ -408,8 +408,8 @@ export const VEGE_2 = [
     { tips: 'Bien presser les légumes râpés : c’est ce qui rend les galettes croustillantes.' }),
 
   R('Pancakes de pois chiche aux légumes, sauce soja nature', 'vegetarien', 'galettes', 'légumineuses', '*', 15, 25,
-    ['farine-pois-chiche 250', 'courgette 300', 'carotte 200', 'oignon-nouveau 3', 'epinards-frais 100', 'cumin 1cc', 'curcuma 0.5cc', 'levure 1cc', 'soja-nature 200', 'citron 1', 'menthe 0.5', 'salade 1', 'huile-olive 4cs', 'sel 1cc'],
-    ['Fouetter la farine de pois chiche avec 40 cl d’eau, le cumin, le curcuma, la levure et le sel. Laisser reposer 10 min.',
+    ['farine-pois-chiche 320', 'courgette 300', 'carotte 200', 'oignon-nouveau 3', 'epinards-frais 100', 'cumin 1cc', 'curcuma 0.5cc', 'levure 1cc', 'soja-nature 200', 'citron 1', 'menthe 0.5', 'salade 1', 'huile-olive 4cs', 'sel 1cc'],
+    ['Fouetter la farine de pois chiche avec 50 cl d’eau, le cumin, le curcuma, la levure et le sel. Laisser reposer 10 min.',
       'Râper la courgette (la presser) et la carotte, émincer les oignons et les épinards. Les ajouter à la pâte.',
       'Cuire des louches de pâte 3 min de chaque côté dans une poêle huilée.',
       'Sauce : yaourt au soja, jus d’½ citron, menthe ciselée, sel.',
