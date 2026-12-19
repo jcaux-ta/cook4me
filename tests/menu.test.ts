@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyWeek, generateMenu, menuBudget, mondayOf, servingsForGuests, weekCost, type Menu, type MenuHistory, type PantryItem } from '../src/lib/menu'
+import { emptyWeek, generateMenu, menuBudget, mondayOf, refreshParts, servingsForGuests, weekCost, type Menu, type MenuHistory, type PantryItem } from '../src/lib/menu'
 import seed from '../src/seed/seed.json'
 import type { Ingredient, Recipe } from '../src/lib/types'
 
@@ -23,6 +23,27 @@ describe('dates', () => {
   it('calcule les portions avec invités', () => {
     expect(servingsForGuests(4, true)).toBe(8)
     expect(servingsForGuests(4, false)).toBe(6)
+  })
+})
+
+describe('parts du foyer', () => {
+  it('régénérer la semaine reprend la taille du foyer réglée', () => {
+    // menu fait quand une seule personne était réglée : 2 parts par jour
+    const days = emptyWeek('2026-12-14', 1)
+    days[2] = { ...days[2], locked: true }
+    days[5] = { ...days[5], guests: 3, servings: servingsForGuests(3, true, 1) }
+    const out = refreshParts(days, 2)
+    expect(out.map((d) => d.servings)).toEqual([4, 4, 2, 4, 4, 7, 4]) // jour verrouillé inchangé, invités gardés
+    expect(refreshParts(emptyWeek('2026-12-14', 2), 2).map((d) => d.servings)).toEqual([4, 4, 4, 4, 4, 4, 4])
+  })
+
+  it('« Autre » sur un jour garde les parts ajoutées à la main et remonte seulement celles qui manquent', () => {
+    const days = emptyWeek('2026-12-14', 2)
+    days[1] = { ...days[1], servings: 6 } // 2 parts en plus pour le congélateur
+    days[3] = { ...days[3], servings: 2 } // menu d'avant le changement de foyer
+    expect(refreshParts(days, 2, 1)[1].servings).toBe(6)
+    expect(refreshParts(days, 2, 3)[3].servings).toBe(4)
+    expect(refreshParts(days, 2, 3)[1].servings).toBe(6) // les autres jours ne bougent pas
   })
 })
 

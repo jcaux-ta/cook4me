@@ -5,7 +5,7 @@ import { usePlanOptions, usePortionScale } from '../data/usePlan'
 import * as store from '../lib/store'
 import { useLiveRefresh } from '../lib/live'
 import {
-  DAY_NAMES, addDays, baseServings, dayPortions, defaultWeek, emptyWeek, menuBudget, nextCake, planMenu,
+  DAY_NAMES, addDays, baseServings, dayPortions, defaultWeek, emptyWeek, menuBudget, nextCake, planMenu, refreshParts,
   parseISODate, servingsForGuests, type Menu, type MenuDay, type MenuHistory,
 } from '../lib/menu'
 import { isEligible } from '../lib/planner'
@@ -81,7 +81,10 @@ export function MenuPage() {
   }, [byId, ingredientMap, pantry, settings, scale])
 
   const generate = (onlyDay?: number) => {
-    const base: Menu = menu ?? { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week, household) }
+    // Les jours régénérés prennent les parts du foyer tel qu'il est réglé maintenant
+    const base: Menu = menu
+      ? { ...menu, days: refreshParts(menu.days, household, onlyDay) }
+      : { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week, household) }
     const { menu: next, plan } = planMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay, scale)
     setNotes(plan.rejectedPins.map((x) => `📌 « ${x.recipe.title} » n’a pas été placée : ${x.reason}.`))
     persist(next)

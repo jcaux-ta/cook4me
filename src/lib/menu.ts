@@ -104,6 +104,21 @@ export function servingsForGuests(guests: number, includeLeftovers: boolean, hou
   return guests + household + (includeLeftovers ? household : 0)
 }
 
+/**
+ * Parts des jours que l'on (re)génère, d'après la taille actuelle du foyer : un menu fait avant un changement
+ * dans les réglages (une personne en plus, par exemple) repart sur les bonnes parts. Les jours verrouillés ne
+ * changent pas. Pour un seul jour (« Autre »), les parts ajoutées à la main sont gardées : seules des parts
+ * en dessous de ce qu'il faut au foyer sont remontées.
+ */
+export function refreshParts(days: MenuDay[], household: number, onlyDay?: number): MenuDay[] {
+  return days.map((d, i) => {
+    if (d.locked || (onlyDay !== undefined && i !== onlyDay)) return d
+    const target = servingsForGuests(d.guests, d.include_leftovers, household)
+    if (d.servings === target || (onlyDay !== undefined && d.servings > target)) return d
+    return { ...d, servings: target }
+  })
+}
+
 export function emptyWeek(weekStart: string, household = 2): MenuDay[] {
   return Array.from({ length: 7 }, (_, i) => ({
     day: addDays(weekStart, i), recipe_id: null, servings: household * 2, guests: 0, include_leftovers: true, locked: false,
