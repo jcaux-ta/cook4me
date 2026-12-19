@@ -29,6 +29,13 @@ export interface MenuDay {
   guests: number
   include_leftovers: boolean
   locked: boolean
+  /** Repas sauté (restaurant, chez des amis…) : le plat reste noté mais ne compte plus (courses, budget, équilibre) */
+  skipped?: boolean
+}
+
+/** Le jour tel qu'il est mangé : un repas sauté n'a pas de plat (ni de restes pour le lendemain midi). */
+export function asServed<T extends Pick<MenuDay, 'recipe_id'> & { skipped?: boolean }>(d: T): T {
+  return d.skipped ? { ...d, recipe_id: null } : d
 }
 
 export interface Menu {
@@ -201,7 +208,7 @@ export function dayPortions(d: MenuDay, r: Recipe, scale: PortionScale = NO_SCAL
 export function menuPortions(menu: Menu, recipes: Map<string, Recipe>, withGuests: boolean, scale: PortionScale = NO_SCALE): Portion[] {
   const out: Portion[] = []
   for (const d of menu.days) {
-    const r = d.recipe_id ? recipes.get(d.recipe_id) : undefined
+    const r = d.recipe_id && !d.skipped ? recipes.get(d.recipe_id) : undefined
     if (!r) continue
     const p = dayPortions(d, r, scale)
     out.push({ recipe: r, servings: p.household + (withGuests ? p.guests : 0) })
@@ -228,7 +235,7 @@ export function menuBudget(
   const real = weekCost(menuPortions(menu, recipes, true, scale), ingredients, pantry, coefficient)
   const guestsByDay: { day: string; extra: number }[] = []
   for (const d of menu.days) {
-    const r = d.recipe_id ? recipes.get(d.recipe_id) : undefined
+    const r = d.recipe_id && !d.skipped ? recipes.get(d.recipe_id) : undefined
     if (!r) continue
     const p = dayPortions(d, r, scale)
     if (p.extra <= 0) continue
@@ -315,9 +322,11 @@ export function planMenu(
     (ids) => weekCost(menuPortions(withIds(ids), byId, false, scale), ingredients, pantry, opts.coefficient).total,
   )
   const pinned = new Set(plan.pinnedDays)
+  // Les repas sautés gardent leur plat (il revient si on annule)
+  const ids = plan.ids.map((id, i) => (daysIn[i].skipped ? daysIn[i].recipe_id : id))
   const menu: Menu = {
-    ...withIds(plan.ids),
-    days: daysIn.map((d, i) => ({ ...d, recipe_id: plan.ids[i], locked: d.locked || pinned.has(i) })),
+    ...withIds(ids),
+    days: daysIn.map((d, i) => ({ ...d, recipe_id: ids[i], locked: d.locked || pinned.has(i) })),
   }
   return { menu, plan }
 }

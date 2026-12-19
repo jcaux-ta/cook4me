@@ -19,6 +19,8 @@ export interface SearchSetup {
   model: Model
   /** recette imposée par jour (indice dans model.feats), -1 si le jour est libre */
   locked: Int32Array
+  /** repas sautés : jours laissés vides */
+  skipped?: boolean[]
   /** recettes épinglées à placer */
   pinned: number[]
   rand: () => number
@@ -42,7 +44,7 @@ export function optimizeWeek(s: SearchSetup): SearchResult {
   const counter = { n: 0 }
   let best: { week: Int32Array; kind: SlotKind[]; score: number } | null = null
   for (let r = 0; r < restarts; r++) {
-    const { week, kind } = construct(m, s.locked, s.pinned, s.rand, counter)
+    const { week, kind } = construct(m, s.locked, s.pinned, s.rand, counter, s.skipped)
     const score = anneal(m, week, kind, ranked, s.rand, iterations, counter)
     if (!best || score < best.score) best = { week, kind, score }
   }
@@ -64,10 +66,10 @@ function inWeek(week: Int32Array, c: number): boolean {
   return false
 }
 
-function construct(m: Model, locked: Int32Array, pinned: number[], rand: () => number, counter: { n: number }) {
+function construct(m: Model, locked: Int32Array, pinned: number[], rand: () => number, counter: { n: number }, skipped?: boolean[]) {
   const n = locked.length
-  const week = Int32Array.from(locked)
-  const kind: SlotKind[] = Array.from(locked, (x) => (x >= 0 ? 2 : 0))
+  const week = Int32Array.from(locked, (x, i) => (skipped?.[i] ? -1 : x))
+  const kind: SlotKind[] = Array.from(locked, (x, i) => (x >= 0 || skipped?.[i] ? 2 : 0))
   // Recettes épinglées : au jour qui coûte le moins
   for (const p of shuffle([...pinned], rand)) {
     if (inWeek(week, p)) continue

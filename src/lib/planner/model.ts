@@ -115,7 +115,7 @@ export function buildModel(input: PlanInput): BuiltModel {
     if (r) addFeat(r)
   }
   const prevDay = history.previousSunday
-  const prevRecipe = prevDay?.include_leftovers && prevDay.recipe_id ? byId.get(prevDay.recipe_id) : undefined
+  const prevRecipe = prevDay?.include_leftovers && !prevDay.skipped && prevDay.recipe_id ? byId.get(prevDay.recipe_id) : undefined
   const prev = prevRecipe ? addFeat(prevRecipe) : -1
 
   // Jours

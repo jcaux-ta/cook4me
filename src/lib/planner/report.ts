@@ -1,6 +1,6 @@
 import type { Ingredient, Recipe } from '../types'
 import type { Menu, MenuDay } from '../menu'
-import { baseServings } from '../menu'
+import { asServed, baseServings } from '../menu'
 import { energyShares, recipeNutrition, type Nutrition } from '../nutrition'
 import { personShares, type Needs } from '../needs'
 import { NO_SCALE, type PortionScale } from '../portions'
@@ -126,7 +126,8 @@ export function analyzeMenu(
   }
 
   // Jours : déjeuner = plat de la veille (si « 2 portions pour le lendemain »), dîner = plat du jour
-  const previous = options.previous
+  menu = { ...menu, days: menu.days.map(asServed) }
+  const previous = options.previous && !options.previous.skipped
     ? { ...options.previous, servings: options.previous.servings ?? baseServings(options.previous, scale.household) }
     : null
   const days: DayInfo[] = menu.days.map((d, i) => {

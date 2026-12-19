@@ -384,7 +384,7 @@ type MenuRow = Omit<Menu, 'days'> & { id: string; menu_days: (MenuDay & { menu_i
 
 function rowToMenu(r: MenuRow): Menu {
   const days = [...r.menu_days].sort((a, b) => a.day.localeCompare(b.day))
-    .map(({ day, recipe_id, servings, guests, include_leftovers, locked }) => ({ day, recipe_id, servings, guests, include_leftovers, locked }))
+    .map(({ day, recipe_id, servings, guests, include_leftovers, locked, skipped }) => ({ day, recipe_id, servings, guests, include_leftovers, locked, ...(skipped ? { skipped: true } : {}) }))
   return { id: r.id, week_start: r.week_start, cake_recipe_id: r.cake_recipe_id, no_cake: r.no_cake, cake_servings: r.cake_servings, status: r.status, receipt_amount: num(r.receipt_amount), days }
 }
 
@@ -412,7 +412,8 @@ export async function saveMenu(menu: Menu, costs?: { estimated: number; guests: 
   const id = data.id as string
   const del = await supabase.from('menu_days').delete().eq('menu_id', id)
   if (del.error) throw new Error(del.error.message)
-  const ins = await supabase.from('menu_days').insert(menu.days.map((d) => ({ ...d, menu_id: id })))
+  // « skipped » n'est envoyé que s'il est coché (colonne ajoutée par la mise à jour 8)
+  const ins = await supabase.from('menu_days').insert(menu.days.map(({ skipped, ...d }) => ({ ...d, ...(skipped ? { skipped: true } : {}), menu_id: id })))
   if (ins.error) throw new Error(ins.error.message)
   notifyChange('menu')
   return { ...menu, id }
@@ -447,7 +448,7 @@ export function historyFrom(menus: Menu[], weekStart: string): MenuHistory {
   const past = menus.filter((m) => m.week_start < weekStart).sort((a, b) => b.week_start.localeCompare(a.week_start))
   const from = addDays(weekStart, -28)
   const recentRecipeIds = new Set<string>()
-  for (const m of past) if (m.week_start >= from) for (const d of m.days) if (d.recipe_id) recentRecipeIds.add(d.recipe_id)
+  for (const m of past) if (m.week_start >= from) for (const d of m.days) if (d.recipe_id && !d.skipped) recentRecipeIds.add(d.recipe_id)
   const pastCakeIds = past.map((m) => m.cake_recipe_id).filter(Boolean) as string[]
   // Semaines depuis le dernier passage de chaque recette (12 semaines au plus)
   const weeksAgo = new Map<string, number>()
@@ -457,7 +458,7 @@ export function historyFrom(menus: Menu[], weekStart: string): MenuHistory {
     const [y2, m2, d2] = m.week_start.split('-').map(Number)
     const w = Math.round((start - Date.UTC(y2, m2 - 1, d2)) / (7 * 86400000))
     if (w < 1 || w > 12) continue
-    for (const d of m.days) if (d.recipe_id && !weeksAgo.has(d.recipe_id)) weeksAgo.set(d.recipe_id, w)
+    for (const d of m.days) if (d.recipe_id && !d.skipped && !weeksAgo.has(d.recipe_id)) weeksAgo.set(d.recipe_id, w)
   }
   const prevWeek = past.find((m) => m.week_start === addDays(weekStart, -7))
   const previousSunday = prevWeek?.days.find((d) => d.day === addDays(weekStart, -1)) ?? null
