@@ -134,6 +134,14 @@ describe('coût de la semaine', () => {
     expect(w2.lines.find((l) => l.ingredient.id === 'pomme-de-terre')!.cost).toBe(0)
     expect(w2.total).toBeLessThan(w.total)
   })
+  it("n'ajoute pas une boîte de conserve pour un petit dépassement", () => {
+    const chili = base.find((r) => r.slug === 'chili-de-haricots-noirs-et-patate-douce')!
+    const beans = (servings: number) => weekCost([{ recipe: chili, servings }], ings, [], 1).lines.find((l) => l.ingredient.id === 'haricots-noirs')!
+    expect(beans(4).packs).toBe(2)
+    expect(beans(4.6).packs).toBe(2) // parts un peu plus grosses : 2,25 boîtes -> 2, pas 3
+    expect(beans(5).packs).toBe(3) // 2,5 boîtes : il en faut bien 3
+    expect(beans(1).packs).toBe(1)
+  })
   it('met le surplus des invités à part', () => {
     const m = week()
     m.days = m.days.map((d, i) => ({ ...d, recipe_id: base[i * 3].id }))

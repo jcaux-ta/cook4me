@@ -161,6 +161,9 @@ export interface WeekCost {
 
 export interface Portion { recipe: Recipe; servings: number }
 
+/** Part d'une pièce vendue à l'unité en dessous de laquelle on n'en achète pas une de plus. */
+export const SMALL_EXTRA = 0.35
+
 export function weekCost(portions: Portion[], ingredients: Map<string, Ingredient>, pantry: PantryItem[], coefficient = 1): WeekCost {
   const need = new Map<string, number>()
   let staples = 0
@@ -189,6 +192,9 @@ export function weekCost(portions: Portion[], ingredients: Map<string, Ingredien
     let bought = toBuy
     if (toBuy > 0 && ing.pack_size) {
       packs = Math.ceil(toBuy / ing.pack_size - 1e-9)
+      // Vendu à l'unité (boîte de conserve, botte, citron…) : pour un petit dépassement
+      // (2,25 boîtes quand les parts sont un peu plus grosses), on n'ouvre pas une boîte de plus
+      if (ing.pack_size === 1 && ing.unit === 'piece' && packs > 1 && packs - toBuy > 1 - SMALL_EXTRA) packs -= 1
       bought = packs * ing.pack_size
     } else if (toBuy > 0 && ing.unit === 'piece' && !ing.piece_weight) {
       // À l'unité : on achète des pièces entières
