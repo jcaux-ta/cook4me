@@ -13,11 +13,11 @@ import { analyzeMenu, type DayInfo } from '../lib/planner/report'
 import { recipeNutrition } from '../lib/nutrition'
 import { WeekBalance } from '../components/WeekBalance'
 import { currentSeason, formatEuro, formatMinutes, formatQuantity, recipeCost } from '../lib/quantities'
-import { CATEGORY_LABEL, canMake, familyLabel } from '../lib/meta'
+import { CATEGORY_ICON, CATEGORY_LABEL, canMake, familyLabel } from '../lib/meta'
 import { isRecipeAllowed } from '../lib/avoid'
 import { normalize } from '../lib/parser'
 import { Illustration } from '../components/Illustration'
-import type { Ingredient, Recipe } from '../lib/types'
+import type { Category, Ingredient, Recipe } from '../lib/types'
 
 
 const fmtDate = (iso: string) => parseISODate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
@@ -84,6 +84,9 @@ export function MenuPage() {
     } catch (e) { setError((e as Error).message) } finally { saving.current-- }
   }, [byId, ingredientMap, pantry, settings, scale])
 
+  // « Autre » : plats déjà proposés pour chaque jour (cette visite de la page), pour ne pas les reproposer
+  const proposed = useRef(new Map<string, string[]>())
+
   const generate = (onlyDay?: number) => {
     // Les jours régénérés prennent les parts du foyer tel qu'il est réglé maintenant.
     // Un menu resté sans jours (ancien bug d'enregistrement) repart d'une semaine vide.
@@ -92,7 +95,18 @@ export function MenuPage() {
       : menu
       ? { ...menu, days: emptyWeek(week, household) }
       : { week_start: week, cake_recipe_id: null, no_cake: false, cake_servings: null, status: 'brouillon', days: emptyWeek(week, household) }
-    const { menu: next, plan } = planMenu(base, recipes, ingredientMap, pantry, history, opts, currentSeason(parseISODate(week)), onlyDay, scale)
+    let planOpts = opts
+    if (onlyDay === undefined) {
+      for (let i = 0; i < 7; i++) proposed.current.delete(`${week}:${i}`)
+    } else {
+      const key = `${week}:${onlyDay}`
+      const seen = proposed.current.get(key) ?? []
+      const cur = menu?.days[onlyDay]?.recipe_id
+      if (cur && !seen.includes(cur)) seen.push(cur)
+      proposed.current.set(key, seen)
+      planOpts = { ...opts, proposed: seen }
+    }
+    const { menu: next, plan } = planMenu(base, recipes, ingredientMap, pantry, history, planOpts, currentSeason(parseISODate(week)), onlyDay, scale)
     setNotes(plan.rejectedPins.map((x) => `📌 « ${x.recipe.title} » n’a pas été placée : ${x.reason}.`))
     persist(next)
   }
@@ -341,8 +355,20 @@ function Picker({ title, items, onPick, onClose, neighbours, recent, ingredients
   ingredients: Map<string, Ingredient>
 }) {
   const [q, setQ] = useState('')
+  const [cat, setCat] = useState<Category | 'liked' | null>(null)
   const nq = normalize(q)
-  const list = items.filter((r) => !nq || normalize(r.title).includes(nq)).sort((a, b) => Number(b.liked) - Number(a.liked) || a.title.localeCompare(b.title, 'fr'))
+  const cats = (Object.keys(CATEGORY_LABEL) as Category[]).filter((c) => items.some((r) => r.category === c))
+  const likedCount = items.filter((r) => r.liked).length
+  const matches = items.filter((r) => !nq || normalize(r.title).includes(nq))
+  const list = matches
+    .filter((r) => !cat || (cat === 'liked' ? r.liked : r.category === cat))
+    .sort((a, b) => Number(b.liked) - Number(a.liked) || a.title.localeCompare(b.title, 'fr'))
+  // Sans filtre : la liste est rangée par catégorie, avec un titre pour chacune
+  const groups: { key: string; title: string | null; recipes: Recipe[] }[] = !cat && cats.length > 1
+    ? [...cats.map((c) => ({ key: c, title: `${CATEGORY_ICON[c]} ${CATEGORY_LABEL[c]}`, recipes: list.filter((r) => r.category === c) })),
+      { key: 'autre', title: 'Autres', recipes: list.filter((r) => !r.category) }].filter((g) => g.recipes.length > 0)
+    : [{ key: 'tout', title: null, recipes: list }]
+  const count = (c: Category | 'liked') => matches.filter((r) => (c === 'liked' ? r.liked : r.category === c)).length
   return (
     <div className="sheet" role="dialog" aria-label={title}>
       <div className="sheet-head">
@@ -350,17 +376,32 @@ function Picker({ title, items, onPick, onClose, neighbours, recent, ingredients
         <button className="link" onClick={onClose}>Fermer</button>
       </div>
       <input className="search" type="search" autoFocus placeholder="Chercher…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <ul className="price-list">
-        {list.map((r) => (
-          <li key={r.id} onClick={() => onPick(r)}>
-            <span>{r.liked && '♥ '}{r.title}<br /><small className="muted">
-              {familyLabel(r.family)} · {Math.round(recipeNutrition(r, ingredients).kcal)} kcal par portion
-              {r.family && neighbours.includes(r.family) && <span className="warn"> · même famille que la veille ou le lendemain</span>}
-              {recent.has(r.id) && <span className="warn"> · servi ces 4 dernières semaines</span>}
-            </small></span>
-          </li>
-        ))}
-      </ul>
+      {(cats.length > 1 || likedCount > 0) && (
+        <div className="chips scroll picker-chips">
+          <button className={`chip ${!cat ? 'on' : ''}`} onClick={() => setCat(null)}>Tout</button>
+          {cats.length > 1 && cats.map((c) => (
+            <button key={c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(cat === c ? null : c)}>{CATEGORY_ICON[c]} {CATEGORY_LABEL[c]} ({count(c)})</button>
+          ))}
+          {likedCount > 0 && <button className={`chip ${cat === 'liked' ? 'on' : ''}`} onClick={() => setCat(cat === 'liked' ? null : 'liked')}>♥ Likées ({count('liked')})</button>}
+        </div>
+      )}
+      {list.length === 0 && <p className="muted small">Aucune recette ne correspond.</p>}
+      {groups.map((g) => (
+        <section key={g.key}>
+          {g.title && <h3 className="picker-group">{g.title} <span className="muted small">({g.recipes.length})</span></h3>}
+          <ul className="price-list">
+            {g.recipes.map((r) => (
+              <li key={r.id} onClick={() => onPick(r)}>
+                <span>{r.liked && '♥ '}{r.title}<br /><small className="muted">
+                  {familyLabel(r.family)} · {Math.round(recipeNutrition(r, ingredients).kcal)} kcal par portion
+                  {r.family && neighbours.includes(r.family) && <span className="warn"> · même famille que la veille ou le lendemain</span>}
+                  {recent.has(r.id) && <span className="warn"> · servi ces 4 dernières semaines</span>}
+                </small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

@@ -97,7 +97,7 @@ de règles pondérées. Le code est dans `src/lib/planner/`.
 **Comment** : construction gloutonne aléatoire, puis recuit simulé (remplacer un plat, échanger deux jours) et
 finition locale, avec 3 départs différents ; environ 16 000 menus évalués en 65 ms. Le coût est recalculé
 exactement (paquets entiers, frigo déduit) et, si le plafond est dépassé, la recherche repart avec une contrainte
-plus serrée. « Autre » sur un jour ne change que ce jour. Le **bilan de la semaine**, sous le menu, montre les kcal de
+plus serrée. « Autre » sur un jour ne change que ce jour, et ne repropose pas un plat déjà montré pour ce jour (les plats proches, même protéine ou même famille, reculent aussi). « Choisir » range les plats par catégorie (viande, poisson, végétarien) avec des filtres. Le **bilan de la semaine**, sous le menu, montre les kcal de
 chacun, la répartition des macros, chaque repère (✓ ou à surveiller, avec les chiffres) et la diversité.
 
 **v1 contre v2** (30 semaines tirées au hasard, 301 fiches, foyer de 2 personnes à 2 500 et 1 900 kcal, budget 90 €

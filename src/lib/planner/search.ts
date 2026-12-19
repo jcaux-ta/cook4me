@@ -196,25 +196,39 @@ export function polishWeek(m: Model, week: Int32Array, kind: SlotKind[], counter
 
 /**
  * Meilleure recette pour un jour, les autres jours étant fixés (bouton « Autre »).
- * Tire parmi les 5 meilleures, en favorisant les mieux notées, pour qu'un nouvel appui
- * propose encore autre chose.
+ * `proposed` : recettes déjà montrées pour ce jour (la recette actuelle comprise). Elles ne
+ * reviennent pas, et celles qui leur ressemblent (même protéine, même famille) reculent :
+ * chaque appui propose vraiment autre chose plutôt que de tourner entre les 5 mêmes plats.
+ * Tire parmi les 5 meilleures, en favorisant les mieux notées.
  */
-export function pickForDay(m: Model, week: Int32Array, day: number, rand: () => number, exclude: Set<number>): number {
+export function pickForDay(m: Model, week: Int32Array, day: number, rand: () => number, exclude: Set<number>, proposed: number[] = []): number {
+  const seen = proposed.filter((k) => k >= 0 && k < m.feats.length).map((k) => m.feats[k])
   const scored: { v: number; c: number }[] = []
   for (const c of m.candidates) {
     if (exclude.has(c) || inWeek(week, c)) continue
     week[day] = c
-    scored.push({ v: evaluate(m, week), c })
+    const f = m.feats[c]
+    let like = 0
+    for (const s of seen) {
+      if (f.mainProtein && f.mainProtein === s.mainProtein) like += SEEN_PROTEIN
+      if (f.family === s.family) like += SEEN_FAMILY
+    }
+    scored.push({ v: evaluate(m, week) + Math.min(like, SEEN_CAP), c })
   }
   week[day] = -1
   if (!scored.length) return -1
   scored.sort((a, b) => a.v - b.v)
   const top = scored.slice(0, 5)
-  const weights = top.map((x) => Math.exp(-(x.v - top[0].v) / 6))
+  const weights = top.map((x) => Math.exp(-(x.v - top[0].v) / 8))
   let x = rand() * weights.reduce((a, b) => a + b, 0)
   for (let k = 0; k < top.length; k++) { x -= weights[k]; if (x <= 0) return top[k].c }
   return top[0].c
 }
+
+/** Recul d'une recette qui ressemble à un plat déjà proposé ce jour-là (voir `pickForDay`). */
+const SEEN_PROTEIN = 15
+const SEEN_FAMILY = 10
+const SEEN_CAP = 45
 
 function shuffle<T>(a: T[], rand: () => number): T[] {
   for (let i = a.length - 1; i > 0; i--) {

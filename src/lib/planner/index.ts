@@ -41,6 +41,13 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
   const skipped = input.days.map((d) => !!d.skipped)
   const toIds = (w: Int32Array) => Array.from(w, (k) => (k >= 0 ? m.feats[k].id : null))
   let evaluations = 0
+  // « Autre » : on écarte la recette actuelle et celles déjà proposées pour ce jour ;
+  // quand on a tout vu, on repart de zéro (seule la recette actuelle est écartée).
+  const pickDay = (w: Int32Array, day: number): number => {
+    const seen = [current[day], ...(o.proposed ?? []).map((id) => built.index.get(id) ?? -1)].filter((k) => k >= 0)
+    const c = pickForDay(m, w, day, rand, new Set(seen), seen)
+    return c >= 0 || seen.length <= 1 ? c : pickForDay(m, w, day, rand, new Set(seen.slice(0, 1)))
+  }
 
   let week: Int32Array
   let kind: SlotKind[]
@@ -48,10 +55,8 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
     const day = input.onlyDay
     week = Int32Array.from(current)
     kind = current.map((_, i) => (i === day ? 0 : 2))
-    const exclude = new Set<number>()
-    if (current[day] >= 0) exclude.add(current[day])
     week[day] = -1
-    const c = pickForDay(m, week, day, rand, exclude)
+    const c = pickDay(week, day)
     week[day] = c >= 0 ? c : current[day]
     evaluations += m.candidates.length
   } else {
@@ -73,10 +78,8 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
       const k = [...best.kind]
       if (input.onlyDay !== undefined) {
         const day = input.onlyDay
-        const exclude = new Set<number>()
-        if (current[day] >= 0) exclude.add(current[day])
         w[day] = -1
-        const c = pickForDay(m, w, day, rand, exclude)
+        const c = pickDay(w, day)
         if (c < 0) break
         w[day] = c
       } else {
