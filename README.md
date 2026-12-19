@@ -71,7 +71,7 @@ pas de lactose hors fromages, lait sans lactose et crème de riz) puis régénè
 
 ## Algorithme de menus (v2)
 
-Le menu de la semaine est un problème d’optimisation : parmi les 255 fiches (plus celles du foyer), choisir les
+Le menu de la semaine est un problème d’optimisation : parmi les 301 fiches (plus celles du foyer), choisir les
 7 plats du soir (chacun fait aussi le déjeuner du lendemain) qui respectent au mieux, **tous ensemble**, une liste
 de règles pondérées. Le code est dans `src/lib/planner/`.
 
@@ -92,12 +92,18 @@ de règles pondérées. Le code est dans `src/lib/planner/`.
   même classe de protéine ou même féculent à la suite ; plats récents écartés pendant plusieurs semaines.
 - **Préférences et contraintes** : aliments évités (groupes comme porc, gluten, fruits à coque, ou ingrédients
   précis), plats épinglés et jours verrouillés, répartition viande / poisson / végétarien, temps de préparation
-  en semaine, appareils, saison, likes, frigo (produits à finir avant leur date), budget visé et plafond.
+  en semaine, appareils, saison, likes, frigo (produits à finir avant leur date).
+- **Budget** : le plafond n’est jamais dépassé. L’objectif est tenu dès qu’une semaine équilibrée y tient : chaque
+  euro au-dessus pèse plus lourd qu’un végétal, un féculent ou une cuisine de plus, mais moins qu’un repère du bilan.
+  Quand l’objectif est trop serré pour l’équilibre (pour deux à 2 500 et 1 900 kcal, en dessous de 80 à 85 € environ),
+  le menu le dépasse le moins possible.
 
 **Comment** : construction gloutonne aléatoire, puis recuit simulé (remplacer un plat, échanger deux jours) et
-finition locale, avec 3 départs différents ; environ 16 000 menus évalués en 65 ms. Le coût est recalculé
-exactement (paquets entiers, frigo déduit) et, si le plafond est dépassé, la recherche repart avec une contrainte
-plus serrée. « Autre » sur un jour ne change que ce jour. Le **bilan de la semaine**, sous le menu, montre les kcal de
+finition locale, avec 3 départs différents ; environ 18 000 menus évalués en 60 ms. Les règles forment des paliers :
+plafond du budget, puis repères du bilan, puis objectif de budget et plats des dernières semaines, puis le confort
+(variété au-delà des repères, cuisines, saison, préférences). Le coût est recalculé exactement (paquets entiers,
+frigo déduit) et, si le plafond est dépassé, la recherche repart avec une contrainte plus serrée, quitte à manquer
+un repère. « Autre » sur un jour ne change que ce jour. Le **bilan de la semaine**, sous le menu, montre les kcal de
 chacun, la répartition des macros, chaque repère (✓ ou à surveiller, avec les chiffres) et la diversité.
 
 **v1 contre v2** (30 semaines tirées au hasard, 301 fiches, foyer de 2 personnes à 2 500 et 1 900 kcal, budget 90 €
@@ -105,24 +111,40 @@ visé, 110 € au plus) :
 
 | | v1 | v2 |
 |---|---|---|
-| Écart moyen aux kcal visées | 17,1 % | 0,7 % |
+| Écart moyen aux kcal visées | 17,1 % | 0,8 % |
 | Jours à ± 5 % des kcal visées | 14 % | 100 % |
 | Semaines dans les repères de macros | 90 % | 100 % |
 | Semaines avec assez de fibres | 73 % | 100 % |
 | Semaines avec 2 poissons dont 1 gras | 43 % | 100 % |
 | Semaines sous 150 g de charcuterie | 57 % | 100 % |
 | Semaines qui respectent **tous** les repères à la fois | 10 % | 100 % |
-| Végétaux différents par semaine | 20,5 | 22,2 |
+| Végétaux différents par semaine | 20,5 | 19,3 |
 | Sources de protéines différentes | 6,2 | 6,9 |
 | Cuisines différentes | 4,9 | 5,6 |
-| Féculents différents | 5,4 | 6,4 |
+| Féculents différents | 5,4 | 5,0 |
 | Même féculent deux jours de suite (par semaine) | 0,6 | 0 |
-| Coût moyen de la semaine | 101,6 € | 100,7 € |
-| Plats différents sur 8 semaines (sur 56) | 47,3 | 53,0 |
+| Coût moyen de la semaine | 101,6 € | 89,2 € |
+| Semaines au-dessus de l’objectif de 90 € | 100 % | 0 % |
+| Plats différents sur 8 semaines (sur 56) | 47,3 | 50,0 |
 
 Les profils testés (sans poisson, végétarien, sans porc ni gluten, solo à 3 200 kcal, famille de 4, petits besoins,
-30 minutes au plus en semaine) gardent aussi tous les repères, sur 10 semaines chacun. Seul un budget de 65 € pour
+30 minutes au plus en semaine) gardent aussi tous les repères, sur 10 semaines chacun. Seul un plafond de 65 € pour
 deux oblige à des compromis, que le bilan signale : il ne suffit pas pour deux repas de poisson par semaine.
+
+**Objectif de budget** (avant → après le réglage des paliers ; 3 suites de 8 semaines par foyer, avec l’historique) :
+
+| Foyer, objectif / plafond | Coût moyen | Semaines au-dessus de l’objectif | Semaines avec tous les repères |
+|---|---|---|---|
+| 2 personnes (2 500 et 1 900 kcal), 100 / 120 € | 108,0 → 99,0 € | 100 % → 0 % | 100 % → 100 % |
+| 2 personnes, 90 / 110 € | 104,9 → 89,2 € | 100 % → 0 % | 100 % → 100 % |
+| 2 personnes, 80 / 100 € | 98,0 → 82,2 € | 100 % → 54 % (4,50 € au-dessus en moyenne) | 88 % → 100 % |
+| 2 personnes, 70 / 90 € (trop serré) | 89,2 → 81,5 € | 100 % → 100 % | 54 % → 100 % |
+| 1 personne (2 000 kcal), 50 / 60 € | 59,2 → 57,2 € | 100 % → 100 % | 21 % → 100 % |
+| Famille de 4, 160 / 190 € | 160,4 → 158,0 € | 46 % → 0 % | 100 % → 100 % |
+
+En échange, à l’objectif de 100 € pour deux, un peu moins de variété au-delà des repères : 20,5 végétaux
+différents par semaine au lieu de 22,6, 5,4 féculents au lieu de 5,9, 51 plats différents sur 8 semaines au lieu
+de 54,7. Aucun plat des 4 dernières semaines ne revient, sauf avec un budget très serré.
 
 Réglages enregistrés pour chaque foyer (table `settings`, sans migration) : `people` (prénom et kcal par jour), `menu_share`,
 `adjust_portions`, `avoided_foods` (ids d’ingrédients ou `groupe:<id>`), `menu_mix`, `weekday_max_minutes`.

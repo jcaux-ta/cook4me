@@ -288,7 +288,7 @@ export function MenuPage() {
             <div className="modal-backdrop" onClick={() => setRegenHelp(false)}>
               <div className="modal" role="dialog" aria-modal="true" aria-label="Régénérer la semaine" onClick={(e) => e.stopPropagation()}>
                 <h3>🔄 Régénérer la semaine</h3>
-                <p>Compose une nouvelle semaine : plats variés (aliments, féculents, cuisines), équilibrés (protéines, fibres, légumes, poisson, légumes secs), aux kcal de chacun et dans le budget. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés, et les soirs où l’on mange dehors 🍽️ restent sans plat.</p>
+                <p>Compose une nouvelle semaine : plats variés (aliments, féculents, cuisines), équilibrés (protéines, fibres, légumes, poisson, légumes secs), aux kcal de chacun, sous l’objectif de budget dès qu’un menu équilibré y tient, et jamais au-dessus du plafond. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés, et les soirs où l’on mange dehors 🍽️ restent sans plat.</p>
                 <div className="actions"><button className="btn" onClick={() => setRegenHelp(false)}>Compris</button></div>
               </div>
             </div>

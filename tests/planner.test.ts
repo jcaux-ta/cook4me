@@ -79,6 +79,15 @@ describe('algorithme v2 : règles', () => {
     }
   })
 
+  it('respecte le plafond même quand il empêche de tenir les repères', () => {
+    // Plafond trop bas pour deux poissons par semaine : le plafond passe avant l'équilibre
+    for (const n of [1, 8]) {
+      const o = opts(n, { people: [{ name: 'A', kcal: 2200 }, { name: 'B', kcal: 2000 }], budgetTarget: 55, budgetCap: 65 })
+      const { menu } = planMenu(week(), base, ings, [], noHistory, o, 'hiver')
+      expect(menuBudget(menu, byId, ings, [], 1, scaleFor(o, ings)).budget.total, `tirage ${n}`).toBeLessThanOrEqual(65 + 1e-6)
+    }
+  })
+
   it('respecte le temps réglé du lundi au vendredi', () => {
     for (const n of [1, 2]) {
       const { menu } = planMenu(week(), base, ings, [], noHistory, opts(n, { weekdayMaxMinutes: 30 }), 'hiver')
@@ -242,6 +251,55 @@ describe('algorithme v2 : équilibre et diversité', () => {
       for (const id of ids) { expect(recent.has(id)).toBe(false); seen.add(id) }
       past.push(ids)
     }
-    expect(seen.size).toBe(42)
+    // Aucun plat des 4 dernières semaines ; pour tenir l'objectif de budget, un plat peut revenir après 5 semaines
+    expect(seen.size).toBeGreaterThanOrEqual(39)
+  })
+})
+
+describe('algorithme v2 : objectif de budget', () => {
+  const costOf = (menu: Menu, o: GenerateOptions, recipes = byId) => menuBudget(menu, recipes, ings, [], 1, scaleFor(o, ings)).budget.total
+  const warnings = (menu: Menu, o: GenerateOptions) => analyzeMenu(menu, byId, ings, scaleFor(o, ings)).checks.filter((c) => c.status === 'warn').map((c) => `${c.label} : ${c.detail}`)
+
+  it('reste sous l’objectif quand un menu équilibré y tient', () => {
+    for (const target of [100, 90]) {
+      for (const n of [1, 2, 3, 4]) {
+        const o = opts(n, { budgetTarget: target, budgetCap: target + 20 })
+        const { menu } = planMenu(week(), base, ings, [], noHistory, o, 'hiver')
+        expect(costOf(menu, o), `objectif ${target} €, tirage ${n}`).toBeLessThanOrEqual(target + 1e-6)
+        expect(warnings(menu, o), `objectif ${target} €, tirage ${n}`).toEqual([])
+      }
+    }
+  })
+
+  it('garde l’équilibre quand l’objectif est trop serré, en le dépassant le moins possible', () => {
+    for (const n of [1, 2, 3]) {
+      const tight = opts(n, { budgetTarget: 60, budgetCap: 110 })
+      const easy = opts(n, { budgetTarget: 100, budgetCap: 110 })
+      const a = planMenu(week(), base, ings, [], noHistory, tight, 'hiver').menu
+      const b = planMenu(week(), base, ings, [], noHistory, easy, 'hiver').menu
+      expect(warnings(a, tight), `tirage ${n}`).toEqual([])
+      expect(costOf(a, tight)).toBeLessThanOrEqual(110 + 1e-6)
+      // au-dessus de 60 €, mais bien moins cher que le menu fait pour 100 €
+      expect(costOf(a, tight), `tirage ${n}`).toBeLessThan(costOf(b, easy) - 10)
+    }
+  })
+
+  it('ne ressert pas un plat « je n’aime pas » pour tenir le budget', () => {
+    const o = opts(3, { budgetTarget: 80, budgetCap: 110 })
+    const first = planMenu(week(), base, ings, [], noHistory, o, 'hiver').menu
+    const cheap = new Set(first.days.map((d) => d.recipe_id!))
+    const rs = base.map((r) => (cheap.has(r.id) ? { ...r, disliked: true } : r))
+    const again = planMenu(week(), rs, ings, [], noHistory, opts(3, { budgetTarget: 80, budgetCap: 110 }), 'hiver').menu
+    expect(again.days.filter((d) => cheap.has(d.recipe_id!))).toEqual([])
+  })
+
+  it('« Régénérer » propose d’autres plats, même avec un budget serré', () => {
+    for (const n of [1, 2, 3]) {
+      const o = opts(n, { budgetTarget: 80, budgetCap: 100 })
+      const first = planMenu(week(), base, ings, [], noHistory, o, 'hiver').menu
+      const again = planMenu(first, base, ings, [], noHistory, opts(n + 50, { budgetTarget: 80, budgetCap: 100 }), 'hiver').menu
+      const kept = again.days.filter((d, i) => d.recipe_id === first.days[i].recipe_id || first.days.some((x) => x.recipe_id === d.recipe_id))
+      expect(kept.length, `tirage ${n}`).toBeLessThanOrEqual(1)
+    }
   })
 })
