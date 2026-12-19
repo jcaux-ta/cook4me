@@ -36,7 +36,9 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
   const o = input.options
   const rand = o.random ?? Math.random
   const n = input.days.length
-  const current = input.days.map((d) => (d.recipe_id ? built.index.get(d.recipe_id) ?? -1 : -1))
+  // Repas sauté : jour vide et figé (ni plat, ni restes pour le lendemain midi)
+  const current = input.days.map((d) => (d.recipe_id && !d.skipped ? built.index.get(d.recipe_id) ?? -1 : -1))
+  const skipped = input.days.map((d) => !!d.skipped)
   const toIds = (w: Int32Array) => Array.from(w, (k) => (k >= 0 ? m.feats[k].id : null))
   let evaluations = 0
 
@@ -56,14 +58,14 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
     const locked = new Int32Array(n).fill(-1)
     input.days.forEach((d, i) => { if (d.locked && current[i] >= 0) locked[i] = current[i] })
     const pinned = built.pinned.filter((p) => !locked.includes(p))
-    const res = optimizeWeek({ model: m, locked, pinned, rand, effort: o.effort })
+    const res = optimizeWeek({ model: m, locked, skipped, pinned, rand, effort: o.effort })
     week = res.week
     kind = res.kind
     evaluations += res.evaluations
   }
 
   // Coût réel au-dessus du plafond : on resserre le plafond de l'algorithme de l'écart constaté.
-  if (exactCost && kind.some((k) => k === 0)) {
+  if (exactCost && kind.some((k) => k === 0) && !(input.onlyDay !== undefined && skipped[input.onlyDay])) {
     let best = { week: Int32Array.from(week), kind: [...kind], exact: exactCost(toIds(week)) }
     for (let t = 0; t < 4 && best.exact > o.budgetCap + 1e-6; t++) {
       m.budgetCap -= Math.max(0.5, best.exact - o.budgetCap)

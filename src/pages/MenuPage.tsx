@@ -158,18 +158,26 @@ export function MenuPage() {
             {menu.days.map((d, i) => {
               const r = d.recipe_id ? byId.get(d.recipe_id) : undefined
               const prevDay = i > 0 ? menu.days[i - 1] : history.previousSunday
-              const prev = prevDay?.include_leftovers ? byId.get(prevDay.recipe_id ?? '') : undefined
+              const prev = prevDay?.include_leftovers && !prevDay.skipped ? byId.get(prevDay.recipe_id ?? '') : undefined
               const cooked = r ? dayPortions(d, r, scale) : null
               const cost = r && cooked ? recipeCost(r, ingredientMap, cooked.household + cooked.guests, settings.price_coefficient).total : 0
               const factor = r ? scale.factor(r) : 1
               return (
-                <li key={d.day} className="day">
+                <li key={d.day} className={`day${d.skipped ? ' skipped' : ''}`}>
                   <div className="day-head">
                     <strong>{DAY_NAMES[i]}</strong> <span className="muted small">{fmtDate(d.day)}</span>
                     <button className={`lock ${d.locked ? 'on' : ''}`} title={d.locked ? 'Imposé : ne change pas quand on régénère' : 'Garder ce plat'} onClick={() => updateDay(i, { locked: !d.locked })}>{d.locked ? '🔒' : '🔓'}</button>
                   </div>
                   {prev && <p className="small muted lunch">Midi : restes de {prev.title.toLowerCase()}</p>}
-                  {r ? (
+                  {d.skipped ? (
+                    <div className="skip-box">
+                      <p><b>🍽️ On mange dehors ce soir</b><br />
+                        <span className="small muted">Hors liste de courses et budget{d.include_leftovers ? ', pas de restes demain midi' : ''}.</span>
+                        {r && <><br /><span className="small muted">Mis de côté : <s>{r.title}</s></span></>}
+                      </p>
+                      <button className="btn small ghost" onClick={() => updateDay(i, { skipped: false })}>{r ? 'Remettre le plat' : 'Annuler'}</button>
+                    </div>
+                  ) : r ? (
                     <Link to={`/recette/${r.id}?parts=${d.servings}&portions=${Math.round((cooked!.household + cooked!.guests) * 100) / 100}`} className="day-recipe">
                       <Illustration recipe={r} size="thumb" />
                       <span>
@@ -181,7 +189,7 @@ export function MenuPage() {
                       </span>
                     </Link>
                   ) : <p className="muted">Aucun plat.</p>}
-                  <div className="day-actions">
+                  {!d.skipped && <div className="day-actions">
                     <span className="portions">
                       <button className="round small" onClick={() => updateDay(i, { servings: Math.max(1, d.servings - 1), guests: 0 })}>−</button>
                       <b>{d.servings}</b> parts{Math.abs(factor - 1) > 0.02 && <small className="muted"> · ×{factor.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</small>}
@@ -190,8 +198,9 @@ export function MenuPage() {
                     <button className="link small" onClick={() => setGuestEdit(guestEdit === i ? null : i)}>{d.guests ? `👥 ${d.guests} invité${d.guests > 1 ? 's' : ''}` : '👥 On reçoit…'}</button>
                     <button className="link small" onClick={() => generate(i)} disabled={d.locked}>🔄 Autre</button>
                     <button className="link small" onClick={() => setPicking(i)}>Choisir</button>
-                  </div>
-                  {guestEdit === i && (
+                    <button className="link small" title="Restaurant, chez des amis… : le plat ne compte plus dans les courses" onClick={() => { updateDay(i, { skipped: true }); setGuestEdit(null) }}>🍽️ On mange dehors</button>
+                  </div>}
+                  {guestEdit === i && !d.skipped && (
                     <div className="guest-box">
                       <label className="row">On reçoit
                         <input type="number" min={0} value={d.guests} onChange={(e) => { const g = Math.max(0, Number(e.target.value) || 0); updateDay(i, { guests: g, servings: servingsForGuests(g, d.include_leftovers, household) }) }} />
@@ -202,7 +211,7 @@ export function MenuPage() {
                       <small className="muted">{d.guests} invité(s) + nous {household}{d.include_leftovers ? ` + ${household} pour demain midi` : ''} = {servingsForGuests(d.guests, d.include_leftovers, household)} parts. Le surplus est compté à part du budget.</small>
                     </div>
                   )}
-                  {d.servings > baseServings(d, household) && guestEdit !== i && <small className="muted">Surplus de {d.servings - baseServings(d, household)} part(s) hors budget.</small>}
+                  {!d.skipped && d.servings > baseServings(d, household) && guestEdit !== i && <small className="muted">Surplus de {d.servings - baseServings(d, household)} part(s) hors budget.</small>}
                 </li>
               )
             })}
@@ -276,7 +285,7 @@ export function MenuPage() {
             <div className="modal-backdrop" onClick={() => setRegenHelp(false)}>
               <div className="modal" role="dialog" aria-modal="true" aria-label="Régénérer la semaine" onClick={(e) => e.stopPropagation()}>
                 <h3>🔄 Régénérer la semaine</h3>
-                <p>Compose une nouvelle semaine : plats variés (aliments, féculents, cuisines), équilibrés (protéines, fibres, légumes, poisson, légumes secs), aux kcal de chacun et dans le budget. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés.</p>
+                <p>Compose une nouvelle semaine : plats variés (aliments, féculents, cuisines), équilibrés (protéines, fibres, légumes, poisson, légumes secs), aux kcal de chacun et dans le budget. Les plats verrouillés 🔒 (et les recettes épinglées 📌) sont gardés, et les soirs où l’on mange dehors 🍽️ restent sans plat.</p>
                 <div className="actions"><button className="btn" onClick={() => setRegenHelp(false)}>Compris</button></div>
               </div>
             </div>

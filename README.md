@@ -162,3 +162,5 @@ modifiées restent tels quels).
 
 `mise-a-jour-7.sql` (après la 6) ajoute 46 recettes rapides de 30 min au plus, préparation et cuisson comprises,
 pensées pour la limite de temps des dîners de semaine : riches en légumes, en légumineuses et en poisson, sans charcuterie.
+
+`mise-a-jour-8.sql` ajoute l’option « on mange dehors » d’un jour du menu (colonne `menu_days.skipped`).

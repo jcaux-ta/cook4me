@@ -163,6 +163,7 @@ create table if not exists menu_days (
   guests integer not null default 0,
   include_leftovers boolean not null default true,  -- 2 portions pour le déjeuner du lendemain
   locked boolean not null default false,             -- imposé ou choisi à la main
+  skipped boolean not null default false,            -- repas sauté (restaurant, amis) : hors courses
   unique (menu_id, day)
 );
 

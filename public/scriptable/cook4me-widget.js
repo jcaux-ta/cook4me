@@ -73,7 +73,7 @@ async function api(path, token) {
 
 async function loadDays(token, from, to) {
   const rows = await api(
-    `menu_days?select=day,include_leftovers,servings,guests,recipe:recipes(id,title),menu:menus(no_cake,cake:recipes(id,title))` +
+    `menu_days?select=day,include_leftovers,skipped,servings,guests,recipe:recipes(id,title),menu:menus(no_cake,cake:recipes(id,title))` +
     `&day=gte.${from}&day=lte.${to}&order=day`, token)
   return new Map(rows.map((r) => [r.day, r]))
 }
@@ -127,13 +127,14 @@ function build(state, family) {
     return w
   }
 
-  const lunch = yesterday && yesterday.include_leftovers && yesterday.recipe ? yesterday.recipe.title : null
+  const lunch = yesterday && yesterday.include_leftovers && !yesterday.skipped && yesterday.recipe ? yesterday.recipe.title : null
   label(w, 'Midi')
   dish(w, lunch ? `Restes de ${lunch.charAt(0).toLowerCase()}${lunch.slice(1)}` : 'Libre', big ? 14 : 12, lunch ? C.ink : C.muted)
   w.addSpacer(6)
   label(w, 'Ce soir')
-  dish(w, today && today.recipe ? today.recipe.title : 'Libre', big ? 16 : 13, today && today.recipe ? C.ink : C.muted)
-  if (today && today.recipe) w.url = `${APP_URL}#/recette/${today.recipe.id}`
+  if (today && today.skipped) dish(w, '🍽️ Repas à l’extérieur', big ? 16 : 13, C.muted)
+  else dish(w, today && today.recipe ? today.recipe.title : 'Libre', big ? 16 : 13, today && today.recipe ? C.ink : C.muted)
+  if (today && today.recipe && !today.skipped) w.url = `${APP_URL}#/recette/${today.recipe.id}`
 
   const menu = (today || yesterday).menu
   if (menu && !menu.no_cake && menu.cake) {
