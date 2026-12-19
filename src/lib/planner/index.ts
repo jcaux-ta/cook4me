@@ -2,7 +2,7 @@ import type { Recipe } from '../types'
 import type { Needs } from '../needs'
 import { buildModel, type PlanInput } from './model'
 import { evaluate, weekCost, type Breakdown } from './objective'
-import { optimizeWeek, pickForDay, reoptimize, type SlotKind } from './search'
+import { optimizeWeek, pickForDay, polishWeek, reoptimize, type SlotKind } from './search'
 
 export { buildModel, isEligible, isMenuCandidate, type PlanInput, type PlanOptions } from './model'
 export { evaluate, weekCost as estimateWeekCost, WEIGHTS, type Breakdown, type Weights } from './objective'
@@ -83,7 +83,16 @@ export function planWeek(input: PlanInput, exactCost?: (ids: (string | null)[]) 
         if (c < 0) break
         w[day] = c
       } else {
+        // Les repères du bilan pèsent lourd : la recherche peut rester coincée sur une semaine équilibrée
+        // mais trop chère. On les allège le temps de repasser sous le plafond, puis la finition rétablit
+        // tout ce que le plafond permet.
+        const W = m.W
+        m.W = { ...W, repereMissed: W.repereMissed / 10 }
         evaluations += reoptimize(m, w, k, rand, o.effort).evaluations
+        m.W = W
+        const counter = { n: 0 }
+        polishWeek(m, w, k, counter)
+        evaluations += counter.n
       }
       const exact = exactCost(toIds(w))
       if (exact < best.exact) best = { week: w, kind: k, exact }

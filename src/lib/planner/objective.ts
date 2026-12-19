@@ -10,11 +10,16 @@ import { TARGETS, type CategoryMix } from './targets'
 // Elle additionne des pénalités pondérées : nutrition (kcal, macronutriments, fibres,
 // légumes, repères du PNNS), diversité (aliments, féculents, saveurs, familles de plats),
 // préférences (likes, saison, frigo, temps en semaine), budget et gaspillage.
-// Les poids sont réglés pour qu'une règle « dure » (même plat deux fois, plafond du budget)
-// l'emporte toujours sur le confort, et que la nutrition passe avant les préférences.
+// Les poids forment des paliers, du plus fort au plus faible :
+// 1. règles « dures » : même plat deux fois, plafond du budget ;
+// 2. repères du bilan (macros, fibres, légumes, poisson, légumes secs, viande, variété) : un repère
+//    manqué pèse autant que 14 € au-dessus de l'objectif : l'équilibre passe avant le budget ;
+// 3. objectif de budget (dès le premier euro au-dessus) et plats des dernières semaines ;
+// 4. confort : variété au-delà des repères, cuisines, féculents, saison, préférences.
+// Un menu ne dépasse donc l'objectif que pour tenir l'équilibre ou ne pas resservir un plat récent.
 
 export const WEIGHTS = {
-  duplicate: 1000,
+  duplicate: 5000,
   familyConsecutive: 150,
   familyRepeat: 25,
   categoryMix: 35,
@@ -44,14 +49,14 @@ export const WEIGHTS = {
   legumeMissing: 18,
   redMeatOver: 0.3, // par g au-delà de 500 g cuits
   charcuterieOver: 2, // par g au-delà de 150 g
-  repereMissed: 15, // par repère du bilan manqué (macros, fibres, légumes, viande, variété) : le bilan le signale
+  repereMissed: 300, // par repère du bilan manqué (macros, fibres, légumes, poisson, légumes secs, viande, variété) : le bilan le signale
   wholeGrain: 3, // bonus par plat à féculent complet (3 au plus)
-  recency: [0, 150, 100, 70, 45, 20, 10, 5, 2], // selon le nombre de semaines depuis le dernier passage
+  recency: [0, 280, 200, 140, 100, 30, 12, 5, 2], // selon le nombre de semaines depuis le dernier passage
   novelty: 1,
   liked: 6,
-  disliked: 30,
+  disliked: 250, // « Je n'aime pas » : presque jamais, même pour tenir le budget
   seasonIn: 3,
-  seasonOut: 15,
+  seasonOut: 25,
   weekdayOver: 200, // plat qui dépasse le temps réglé, du lundi au vendredi
   weekdayTime: 5, // par minute au-delà de la limite
   longWeekday: 6, // plat de plus de 90 min en semaine (sans limite réglée)
@@ -61,12 +66,13 @@ export const WEIGHTS = {
   pantryPresent: 3, // produit du frigo sans quantité notée, utilisé
   pantryUrgent: 10, // produit qui périme cette semaine, utilisé à temps
   pantryLate: 30, // utilisé après sa date
-  draft: 10, // « Régénérer » : plat du brouillon précédent
+  draft: 40, // « Régénérer » : plat du brouillon précédent (on veut d'autres plats, même avec un budget serré)
   noise: 10, // part de hasard (pour que deux menus ne se ressemblent pas)
   costLinear: 0.3, // par €
-  costOverTarget: 2, // par € au-delà de l'objectif
-  capBase: 400, // dépassement du plafond
-  capPerEuro: 40,
+  costOverTarget: 20, // par € au-delà de l'objectif
+  targetOver: 60, // dès que l'objectif est dépassé (la barre du budget passe à l'orange)
+  capBase: 2000, // dépassement du plafond
+  capPerEuro: 100,
   waste: 0.5, // par € de produits frais entamés et non utilisés
   estimated: 4, // recette dont les apports sont surtout estimés
 }
@@ -269,6 +275,7 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
   }
 
   // --- Répétitions dans la semaine --------------------------------------------
+  let protDishes = 0, protRepeats = 0
   for (let i = 0; i < n; i++) {
     const a = week[i]
     if (a < 0) continue
@@ -287,6 +294,7 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     if (sameRecipe) add('doublons', W.duplicate * sameRecipe)
     if (sameFam) add('familles', W.familyRepeat * sameFam)
     if (sameProt) add('proteines', W.proteinSame * (2 * sameProt - 1))
+    if (m.protSp[a] >= 0) { protDishes++; if (sameProt) protRepeats++ }
     if (sameCls >= 2) add('proteines', W.proteinClassExcess * (2 * (sameCls - 1) - 1))
     if (sameStarch) add('feculents', W.starchRepeat * (2 * sameStarch - 1))
     const limit = m.flavorIsDefault[a] ? 3 : 2
@@ -334,7 +342,8 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     for (let k = 0; k < ps.length; k++) if (plantStamp[ps[k]] !== stamp) { plantStamp[ps[k]] = stamp; distinct++ }
   }
   add('vegetaux', -W.plantVariety * Math.min(distinct, W.plantCap))
-  if (distinct < TARGETS.plantsPerWeek) add('vegetaux', W.repereMissed)
+  // Repère « Variété » du bilan : assez de végétaux différents et de sources de protéines différentes
+  if (distinct < TARGETS.plantsPerWeek || protDishes - protRepeats < Math.min(6, protDishes)) add('vegetaux', W.repereMissed)
   for (let i = 0; i < n; i++) {
     const f = week[i]
     if (f < 0) continue
@@ -371,6 +380,8 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
     if (m.allowFish && fishMeals < TARGETS.fishMeals) add('pnns', W.fishMissing * (TARGETS.fishMeals - fishMeals))
     if (m.allowFattyFish && fattyMeals < TARGETS.fattyFishMeals) add('pnns', W.fattyFishMissing * (TARGETS.fattyFishMeals - fattyMeals))
     if (m.allowLegumes && legumeMeals < TARGETS.legumeMeals) add('pnns', W.legumeMissing * (TARGETS.legumeMeals - legumeMeals))
+    if ((m.allowFish && fishMeals < TARGETS.fishMeals) || (m.allowFattyFish && fattyMeals < TARGETS.fattyFishMeals)) add('pnns', W.repereMissed)
+    if (m.allowLegumes && legumeMeals < TARGETS.legumeMeals) add('pnns', W.repereMissed)
     const redCooked = red * TARGETS.meatCookingYield
     if (redCooked > TARGETS.redMeatCooked) add('pnns', W.redMeatOver * (redCooked - TARGETS.redMeatCooked))
     if (charc > TARGETS.charcuterie) add('pnns', W.charcuterieOver * (charc - TARGETS.charcuterie))
@@ -380,7 +391,8 @@ export function evaluate(m: Model, week: Int32Array | number[], out?: Breakdown)
 
   // --- Budget, frigo et gaspillage ---------------------------------------------------
   const c = weekCost(m, week)
-  add('budget', W.costLinear * c.cost + W.costOverTarget * Math.max(0, c.cost - m.budgetTarget))
+  const over = c.cost - m.budgetTarget
+  add('budget', W.costLinear * c.cost + (over > 0 ? W.targetOver + W.costOverTarget * over : 0))
   if (c.cost > m.budgetCap) add('plafond', W.capBase + W.capPerEuro * (c.cost - m.budgetCap))
   add('gaspillage', W.waste * c.waste)
   add('frigo', -W.pantry * c.pantryValue + c.urgency)

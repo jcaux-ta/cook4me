@@ -35,6 +35,7 @@ export function SettingsPage({ email }: { email: string | null }) {
           <label>Objectif (€)<input inputMode="decimal" defaultValue={settings.budget_target} onBlur={num('budget_target')} /></label>
           <label>Plafond strict (€)<input inputMode="decimal" defaultValue={settings.budget_cap} onBlur={num('budget_cap')} /></label>
         </div>
+        <p className="muted small">Le menu reste sous l’objectif dès qu’une semaine équilibrée y tient. Sinon, l’équilibre passe avant : l’objectif est dépassé le moins possible, et le plafond jamais.</p>
         <label>Coefficient de prix du magasin
           <input inputMode="decimal" defaultValue={settings.price_coefficient} onBlur={num('price_coefficient')} />
         </label>
