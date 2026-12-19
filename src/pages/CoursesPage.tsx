@@ -9,7 +9,7 @@ import {
   OTHER_AISLE, STAPLES_AISLE, aisleRank, applyPantryUpdate, buildShoppingList, listIsStale, mergeShoppingList,
   newCoefficient, pantryUpdate, rawEstimate, type ShoppingItem,
 } from '../lib/shopping'
-import { formatEuro, formatQuantity } from '../lib/quantities'
+import { formatEuro, formatPacks, formatQuantity } from '../lib/quantities'
 import type { BaseUnit, Ingredient } from '../lib/types'
 import { matchIngredient } from '../lib/parser'
 import { ProductInput, resolveProduct } from '../components/ProductInput'
@@ -27,6 +27,9 @@ function itemDetail(i: ShoppingItem, ing: Ingredient | undefined): string | null
   // Vendu à la pièce (botte, citron…) : on affiche ce qu'on achète, pas une demi-botte
   const need = formatQuantity(ing.pack_size === 1 && i.packs ? i.packs : i.quantity, ing.unit as BaseUnit, ing)
   if (i.aisle === STAPLES_AISLE) return `pour la semaine : ${need}`
+  // Boîte de conserve : on précise laquelle (« 3 boîtes de 400 g (250 g égouttés) »)
+  const packs = ing.pack_size === 1 && i.packs ? formatPacks(i.packs, ing) : null
+  if (packs) return packs
   if (i.packs && ing.pack_label && (ing.pack_size ?? 0) > 1) return `${i.packs} × ${ing.pack_label} · besoin ${need}`
   if (ing.unit === 'piece' && ing.piece_weight && !i.packs) return `${need} · environ ${formatQuantity(Math.round(i.quantity * ing.piece_weight / 10) * 10, 'g')}`
   if (ing.unit === 'piece' && !ing.piece_singular) return `quantité : ${need}`
