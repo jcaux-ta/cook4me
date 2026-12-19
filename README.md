@@ -95,35 +95,34 @@ de règles pondérées. Le code est dans `src/lib/planner/`.
   en semaine, appareils, saison, likes, frigo (produits à finir avant leur date), budget visé et plafond.
 
 **Comment** : construction gloutonne aléatoire, puis recuit simulé (remplacer un plat, échanger deux jours) et
-finition locale, avec 3 départs différents ; environ 15 000 menus évalués en 70 ms. Le coût est recalculé
+finition locale, avec 3 départs différents ; environ 16 000 menus évalués en 65 ms. Le coût est recalculé
 exactement (paquets entiers, frigo déduit) et, si le plafond est dépassé, la recherche repart avec une contrainte
 plus serrée. « Autre » sur un jour ne change que ce jour. Le **bilan de la semaine**, sous le menu, montre les kcal de
 chacun, la répartition des macros, chaque repère (✓ ou à surveiller, avec les chiffres) et la diversité.
 
-**v1 contre v2** (30 semaines tirées au hasard, 255 fiches, foyer de 2 personnes à 2 500 et 1 900 kcal, budget 90 €
+**v1 contre v2** (30 semaines tirées au hasard, 301 fiches, foyer de 2 personnes à 2 500 et 1 900 kcal, budget 90 €
 visé, 110 € au plus) :
 
 | | v1 | v2 |
 |---|---|---|
-| Écart moyen aux kcal visées | 16,4 % | 0,6 % |
-| Jours à ± 5 % des kcal visées | 16 % | 100 % |
-| Semaines dans les repères de macros | 83 % | 100 % |
-| Semaines avec assez de fibres | 60 % | 100 % |
-| Semaines avec 2 poissons dont 1 gras | 13 % | 100 % |
-| Semaines sous 150 g de charcuterie | 53 % | 100 % |
-| Semaines qui respectent **tous** les repères | 7 % | 100 % |
-| Végétaux différents par semaine | 20,2 | 22,5 |
-| Sources de protéines différentes | 6,1 | 7,0 |
-| Cuisines différentes | 4,9 | 5,8 |
-| Féculents différents | 5,4 | 6,0 |
+| Écart moyen aux kcal visées | 17,1 % | 0,7 % |
+| Jours à ± 5 % des kcal visées | 14 % | 100 % |
+| Semaines dans les repères de macros | 90 % | 100 % |
+| Semaines avec assez de fibres | 73 % | 100 % |
+| Semaines avec 2 poissons dont 1 gras | 43 % | 100 % |
+| Semaines sous 150 g de charcuterie | 57 % | 100 % |
+| Semaines qui respectent **tous** les repères à la fois | 10 % | 100 % |
+| Végétaux différents par semaine | 20,5 | 22,2 |
+| Sources de protéines différentes | 6,2 | 6,9 |
+| Cuisines différentes | 4,9 | 5,6 |
+| Féculents différents | 5,4 | 6,4 |
 | Même féculent deux jours de suite (par semaine) | 0,6 | 0 |
-| Coût moyen de la semaine | 102,5 € | 100,9 € |
+| Coût moyen de la semaine | 101,6 € | 100,7 € |
 | Plats différents sur 8 semaines (sur 56) | 47,3 | 53,0 |
 
-Les profils testés (sans poisson, végétarien, sans porc ni gluten, solo à 3 200 kcal, famille de 4, petits besoins)
-gardent aussi tous les repères. Deux réglages très serrés obligent à des compromis, que le bilan signale :
-un budget de 65 € pour deux (pas assez pour deux poissons) et 30 minutes au plus en semaine (la bibliothèque
-n’a que 36 plats aussi rapides).
+Les profils testés (sans poisson, végétarien, sans porc ni gluten, solo à 3 200 kcal, famille de 4, petits besoins,
+30 minutes au plus en semaine) gardent aussi tous les repères, sur 10 semaines chacun. Seul un budget de 65 € pour
+deux oblige à des compromis, que le bilan signale : il ne suffit pas pour deux repas de poisson par semaine.
 
 Réglages enregistrés pour chaque foyer (table `settings`, sans migration) : `people` (prénom et kcal par jour), `menu_share`,
 `adjust_portions`, `avoided_foods` (ids d’ingrédients ou `groupe:<id>`), `menu_mix`, `weekday_max_minutes`.
